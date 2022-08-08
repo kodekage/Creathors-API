@@ -1,0 +1,32 @@
+version: '3.7'
+
+services:
+  db:
+    image: postgres:13.1
+    restart: always
+    ports:
+      - '5432:5432'
+    environment:
+      POSTGRES_PASSWORD: 'creathor'
+      POSTGRES_USER: 'creathor'
+      POSTGRES_DB: 'creathor_db'
+      PG_DATA: /var/lib/postgresql/data
+      TZ: 'Africa/Lagos'
+      PGTZ: 'Africa/Lagos'
+    volumes:
+      - ./pgdata:/var/lib/postgresql/data
+      - ./initdb.d:/docker-entrypoint-initdb.d
+
+  redis:
+    build: docker/redis/.
+    restart: always
+    ports:
+      - '6380:6379'
+    volumes:
+      - ./redisdata:/data
+    command: redis-server --appendonly yes
+
+volumes:
+  pgdata:
+    external: false
+  pgadmin-data:
