@@ -102,7 +102,7 @@ model UserWallet {
 
 model WalletType {
   id          String       @id @default(uuid())
-  name        String       @db.VarChar(200)
+  name        String       @db.VarChar(100) @unique
   description String
   slug        String       @db.VarChar(100)
   createdAt   DateTime     @default(now())
@@ -173,8 +173,8 @@ model Currency {
   id                String              @id @default(uuid())
   name              String              @db.VarChar(100)
   shortName         String              @db.VarChar(50)
-  code              String              @db.VarChar(10)
-  symbol            String              @db.VarChar(20)
+  code              String              @db.VarChar(10) @unique
+  symbol            String              @db.VarChar(20) @unique
   description       String              @db.VarChar(200)
   status            Status
   createdAt         DateTime            @default(now())
