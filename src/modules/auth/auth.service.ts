@@ -58,19 +58,7 @@ export class AuthService {
   }
 
   public async signUp(body: AuthSignupDto) {
-    const user = this.prismaService.user
-      .create({
-        data: {
-          name: body.name,
-          email: body.email,
-          password: body.password,
-        },
-      })
-      .catch((error) => {
-        throw new BadRequestException(error);
-      });
-
-    return user;
+    return body;
   }
 
   public async refreshToken(body: DecodedJwt) {

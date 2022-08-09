@@ -3,9 +3,196 @@
 
 generator client {
   provider = "prisma-client-js"
+  previewFeatures = ["referentialIntegrity"]
 }
 
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
+}
+
+model TipLink {
+  id             String           @id @default(uuid())
+  title          String           @db.VarChar(200)      @unique
+  slug           String           @db.VarChar(200)
+  description    String
+  status         Status
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  userTipLink    UserTipLink[]
+  tipTransaction TipTransaction[]
+
+  @@map("tip_links")
+}
+
+model UserTipLink {
+  id        String    @id @default(uuid())
+  totalTips Int       @default(0)
+  income    Decimal?
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+
+  tipLink   TipLink   @relation(fields: [tipLinkId], references: [id], onDelete: Cascade)
+  tipLinkId String
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@map("users_tip_links")
+}
+
+model TipTransaction {
+  id         String               @id @default(uuid())
+  amount     Decimal
+  reference  String               @db.VarChar(20)
+  status     TipTransactionStatus
+
+  customer   Customer             @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  customerId String
+
+  tipLink    TipLink              @relation(fields: [tipLinkId], references: [id], onDelete: Cascade)
+  tipLinkId  String
+
+  createdAt  DateTime             @default(now())
+  updatedAt  DateTime             @updatedAt
+
+  @@map("tip_transactions")
+}
+
+model User {
+  id                    String                  @id @default(uuid())
+  firstName             String                  @db.VarChar(250)
+  lastName              String                  @db.VarChar(250)
+  userName              String                  @db.VarChar(250) @unique
+  email                 String                  @db.VarChar()    @unique
+  phoneNumber           String                  @db.VarChar(25)  @unique
+  password              String                  @db.VarChar()
+  createdAt             DateTime                @default(now())
+  updatedAt             DateTime                @updatedAt
+
+  userTipLink           UserTipLink[]
+  userWallet            UserWallet[]
+  withdrawalAccount     WithdrawalAccount[]
+  withdrawalTransaction WithdrawalTransaction[]
+
+  @@map("users")
+}
+
+model UserWallet {
+  id                    String                  @id @default(uuid())
+  balance               Decimal?
+  createdAt             DateTime                @default(now())
+  updatedAt             DateTime                @updatedAt
+  
+  walletType            WalletType              @relation(fields: [walletTypeId], references: [id], onDelete: Cascade)
+  walletTypeId          String
+
+  currency              Currency                @relation(fields: [currencyId], references: [id], onDelete: Cascade)
+  currencyId            String
+
+  user                  User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId                String
+
+  withdrawalTransaction WithdrawalTransaction[]
+
+  @@map("user_wallets")
+}
+
+model WalletType {
+  id          String       @id @default(uuid())
+  name        String       @db.VarChar(200)
+  description String
+  slug        String       @db.VarChar(100)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  userWallet  UserWallet[]
+
+  @@map("wallet_types")
+}
+
+model WithdrawalAccount {
+  id String @id @default(uuid())
+  accountName           String                  @db.VarChar(200)
+  accountNumber         String                  @db.VarChar(50)
+  bankName              String                  @db.VarChar(200)
+  bankCode              String                  @db.VarChar(10)
+
+  currency              Currency                @relation(fields: [currencyId], references: [id], onDelete: Cascade)
+  currencyId            String
+
+  user                  User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId                String
+
+  createdAt             DateTime                @default(now())
+  updatedAt             DateTime                @updatedAt
+
+  withdrawalTransaction WithdrawalTransaction[]
+
+  @@map("withdrawal_accounts")
+}
+
+model WithdrawalTransaction {
+  id String @id @default(uuid())
+  amount Decimal
+  reference String @db.VarChar(20)
+
+  user                User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId              String
+
+  userWallet          UserWallet        @relation(fields: [userWalletId], references: [id], onDelete: Cascade)
+  userWalletId        String
+
+  withdrawalAccount   WithdrawalAccount @relation(fields: [withdrawalAccountId], references: [id], onDelete: Cascade)
+  withdrawalAccountId String
+
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+
+  @@map("withdrawal_transactions")
+}
+
+model Customer {
+  id                String           @id @default(uuid())
+  name              String           @db.VarChar(500)
+  email             String           @db.VarChar()    @unique
+  phoneNumber       String           @db.VarChar(25)  @unique
+  totalVolume       Decimal?
+  totalTransactions Int?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  tipTransaction    TipTransaction[]
+
+  @@map("customers")
+}
+
+model Currency {
+  id                String              @id @default(uuid())
+  name              String              @db.VarChar(100)
+  shortName         String              @db.VarChar(50)
+  code              String              @db.VarChar(10)
+  symbol            String              @db.VarChar(20)
+  description       String              @db.VarChar(200)
+  status            Status
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  userWallet        UserWallet[]
+  withdrawalAccount WithdrawalAccount[]
+
+  @@map("currencies")
+}
+
+enum Status {
+  ENABLED
+  DISABLED
+}
+
+enum TipTransactionStatus {
+  INITIATED
+  SUCCESSFUL
+  CANCELLED
 }
