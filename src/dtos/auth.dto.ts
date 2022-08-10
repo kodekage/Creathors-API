@@ -66,6 +66,32 @@ export class AuthSignupDto {
 export class AuthLogoutQueryDto {
   @IsJWT()
   @IsNotEmpty()
-  @ApiProperty({ description: 'refresh token' })
+  @ApiProperty({ description: 'Refresh token' })
   public readonly refreshToken: string;
+}
+
+export class AuthForgotPasswordDto {
+  @IsEmail()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'Email to send reset password link' })
+  public readonly email: string;
+}
+
+export class AuthResetTokenDto {
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'Password reset token' })
+  public readonly token: string;
+}
+
+export class AuthResetPasswordDto {
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'New user password' })
+  public password: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'New user password' })
+  public confirmPassword: string;
 }

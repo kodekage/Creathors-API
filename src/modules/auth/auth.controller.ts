@@ -10,9 +10,12 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import { Request } from 'express';
+import { query, Request } from 'express';
 import {
+  AuthForgotPasswordDto,
   AuthLogoutQueryDto,
+  AuthResetPasswordDto,
+  AuthResetTokenDto,
   AuthSigninDto,
   AuthSignupDto,
 } from 'src/dtos/auth.dto';
@@ -62,5 +65,22 @@ export class AuthController {
   public refreshToken(@Req() req: Request): Promise<ResponseDto<Tokens>> {
     const user = req.user as DecodedJwt;
     return this.authService.refreshToken(user);
+  }
+
+  @Post('forgot-password')
+  @HttpCode(HttpStatus.CREATED)
+  public forgotPassword(
+    @Body() body: AuthForgotPasswordDto,
+  ): Promise<ResponseDto<{ link: string }>> {
+    return this.authService.forgotPassword(body);
+  }
+
+  @Post('reset-password')
+  @HttpCode(HttpStatus.OK)
+  public resetPassword(
+    @Query() query: AuthResetTokenDto,
+    @Body() body: AuthResetPasswordDto,
+  ): Promise<ResponseDto<null>> {
+    return this.authService.resetPassword(query, body);
   }
 }
