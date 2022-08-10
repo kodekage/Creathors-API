@@ -20,8 +20,8 @@ model TipLink {
   createdAt      DateTime         @default(now())
   updatedAt      DateTime         @updatedAt
 
-  userTipLink    UserTipLink[]
-  tipTransaction TipTransaction[]
+  userTipLinks    UserTipLink[]
+  tipTransactions TipTransaction[]
 
   @@map("tip_links")
 }
@@ -72,10 +72,10 @@ model User {
   createdAt             DateTime                @default(now())
   updatedAt             DateTime                @updatedAt
 
-  userTipLink           UserTipLink[]
-  userWallet            UserWallet[]
-  withdrawalAccount     WithdrawalAccount[]
-  withdrawalTransaction WithdrawalTransaction[]
+  userTipLinks           UserTipLink[]
+  userWallets            UserWallet[]
+  withdrawalAccounts     WithdrawalAccount[]
+  withdrawalTransactions WithdrawalTransaction[]
 
   @@map("users")
 }
@@ -95,7 +95,7 @@ model UserWallet {
   user                  User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId                String
 
-  withdrawalTransaction WithdrawalTransaction[]
+  withdrawalTransactions WithdrawalTransaction[]
 
   @@map("user_wallets")
 }
@@ -108,7 +108,7 @@ model WalletType {
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
 
-  userWallet  UserWallet[]
+  userWallets  UserWallet[]
 
   @@map("wallet_types")
 }
@@ -129,7 +129,7 @@ model WithdrawalAccount {
   createdAt             DateTime                @default(now())
   updatedAt             DateTime                @updatedAt
 
-  withdrawalTransaction WithdrawalTransaction[]
+  withdrawalTransactions WithdrawalTransaction[]
 
   @@map("withdrawal_accounts")
 }
@@ -164,7 +164,7 @@ model Customer {
   createdAt         DateTime         @default(now())
   updatedAt         DateTime         @updatedAt
 
-  tipTransaction    TipTransaction[]
+  tipTransactions    TipTransaction[]
 
   @@map("customers")
 }
@@ -180,8 +180,8 @@ model Currency {
   createdAt         DateTime            @default(now())
   updatedAt         DateTime            @updatedAt
 
-  userWallet        UserWallet[]
-  withdrawalAccount WithdrawalAccount[]
+  userWallets        UserWallet[]
+  withdrawalAccounts WithdrawalAccount[]
 
   @@map("currencies")
 }

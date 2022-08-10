@@ -4,12 +4,25 @@ import {
   ForbiddenException,
   Inject,
   Injectable,
+  NotFoundException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { User } from '@prisma/client';
+import { Prisma, User } from '@prisma/client';
+import * as argon2 from 'argon2';
 import { Cache } from 'cache-manager';
-import { AuthSigninDto, AuthSignupDto } from 'src/dto/auth.dto';
-import { PrismaService } from 'src/prisma.service';
+import { PinoLogger } from 'nestjs-pino';
+import {
+  AuthLogoutQueryDto,
+  AuthSigninDto,
+  AuthSignupDto,
+} from 'src/dtos/auth.dto';
+import { ResponseDto } from 'src/dtos/response.dto';
+import { ApiResponseStatus } from 'src/enums/apiResponseStatus';
+import {
+  IAuthUserSigninResponse,
+  IAuthUserSignupResponse,
+} from 'src/interfaces/auth';
+import { PrismaService } from 'src/services/prisma.service';
 import { v4 as uuidV4 } from 'uuid';
 
 export type JwtPayload = {
@@ -33,51 +46,7 @@ export type DecodedJwt = {
 
 @Injectable()
 export class AuthService {
-  constructor(
-    private prismaService: PrismaService,
-    @Inject(CACHE_MANAGER) private cacheManager: Cache,
-    private jwtService: JwtService,
-  ) {}
-
-  public async signIn(body: AuthSigninDto) {
-    const user = (await this.prismaService.user
-      .findFirst({
-        where: {
-          email: body.email,
-        },
-      })
-      .catch((e) => {
-        throw new BadRequestException(e.message);
-      })) as User;
-
-    console.log('\n\n', 'user signed in', '\n\n');
-
-    const tokens: Tokens = await this.generateTokens(user.id, user.email);
-
-    return { ...user, ...tokens };
-  }
-
-  public async signUp(body: AuthSignupDto) {
-    return body;
-  }
-
-  public async refreshToken(body: DecodedJwt) {
-    const user = await this.prismaService.user.findFirst({
-      where: { id: body.sub },
-    });
-
-    if (!user) throw new ForbiddenException('Access Denied');
-
-    // Invalidate refresh token
-    await this.cacheManager.del(body.jti);
-
-    console.log('\n\n', 'refreshToken Generated', '\n\n');
-
-    // generate new set of tokens
-    const tokens: Tokens = await this.generateTokens(body.sub, body.email);
-
-    return tokens;
-  }
+  private readonly logContext: (functionName: string) => string;
 
   private async generateTokens(userId: string, email: string): Promise<Tokens> {
     const jwtPayload: JwtPayload = {
@@ -114,6 +83,161 @@ export class AuthService {
       accessToken,
       accessTokenExpiry: decodedAccessToken.exp,
       refreshToken,
+    };
+  }
+
+  constructor(
+    private prismaService: PrismaService,
+    @Inject(CACHE_MANAGER) private cacheManager: Cache,
+    private jwtService: JwtService,
+    private logger: PinoLogger,
+  ) {
+    this.logContext = (functionName: string): string => {
+      return `auth-service.${functionName}`;
+    };
+  }
+
+  public async signIn(
+    body: AuthSigninDto,
+  ): Promise<ResponseDto<IAuthUserSigninResponse>> {
+    const user = await this.prismaService.user
+      .findFirstOrThrow({
+        where: { email: body.email },
+        select: { password: true, id: true, firstName: true, lastName: true },
+      })
+      .catch((error) => {
+        this.logger.error(
+          { method: this.logContext('signIn') },
+          'User not found',
+        );
+        throw new NotFoundException(error);
+      });
+
+    const validPassword = await argon2.verify(user.password, body.password);
+
+    const tokens: Tokens =
+      validPassword && (await this.generateTokens(user.id, body.email));
+
+    const result: IAuthUserSigninResponse = {
+      id: user.id,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      email: body.email,
+      accessToken: tokens.accessToken,
+      accessTokenExpiry: tokens.accessTokenExpiry,
+      refreshToken: tokens.refreshToken,
+    };
+
+    return {
+      status: ApiResponseStatus.SUCCESS,
+      data: result,
+      message: 'user logged in',
+    };
+  }
+
+  public async signUp(
+    body: AuthSignupDto,
+  ): Promise<ResponseDto<IAuthUserSignupResponse>> {
+    this.logger.info(
+      { method: this.logContext('signUp') },
+      'Creating new user',
+    );
+    const hashPassword = await argon2.hash(body.password);
+    const containsWithdrawalAccount = !!body.withdrawalAccount;
+
+    const wallets = await this.prismaService.walletType.findMany({
+      select: { id: true },
+    });
+    const defaultCurrency = await this.prismaService.currency.findFirst({
+      where: { code: 'NGN' },
+      select: { id: true },
+    });
+
+    const user: IAuthUserSignupResponse = await this.prismaService.user.create({
+      select: {
+        userName: true,
+        email: true,
+      },
+      data: {
+        firstName: body.firstName,
+        lastName: body.lastName,
+        email: body.email,
+        password: hashPassword,
+        phoneNumber: body.phoneNumber,
+        userName: body.userName,
+        userWallets: {
+          createMany: {
+            data: wallets.map((wallet) => ({
+              balance: new Prisma.Decimal(0),
+              walletTypeId: wallet.id,
+              currencyId:
+                body.withdrawalAccount?.currencyId || defaultCurrency.id,
+            })),
+          },
+        },
+        withdrawalAccounts: containsWithdrawalAccount && {
+          create: [
+            {
+              bankCode: body.withdrawalAccount?.bankCode,
+              bankName: body.withdrawalAccount?.bankName,
+              accountName: body.withdrawalAccount?.name,
+              accountNumber: body.withdrawalAccount?.number,
+              currencyId: body.withdrawalAccount?.currencyId,
+            },
+          ],
+        },
+      },
+    });
+
+    return {
+      status: ApiResponseStatus.CREATED,
+      data: user,
+      message: 'User account created',
+    };
+  }
+
+  public async refreshToken(body: DecodedJwt): Promise<ResponseDto<Tokens>> {
+    const isTokenValid = await this.cacheManager.get(body.jti);
+
+    if (!isTokenValid) throw new ForbiddenException('invalid token');
+
+    await this.prismaService.user
+      .findFirstOrThrow({
+        where: { id: body.sub },
+      })
+      .catch((error) => {
+        this.logger.error(
+          { method: this.logContext('refreshToken'), error },
+          'User not found',
+        );
+        throw new ForbiddenException('you do not have access to this resource');
+      });
+
+    // Invalidate refresh token
+    await this.cacheManager.del(body.jti);
+
+    // generate new set of tokens
+    const tokens: Tokens = await this.generateTokens(body.sub, body.email);
+
+    return {
+      status: ApiResponseStatus.SUCCESS,
+      data: tokens,
+      message: 'tokens refreshed',
+    };
+  }
+
+  public async logOut(query: AuthLogoutQueryDto): Promise<ResponseDto<null>> {
+    const decodedToken = (await this.jwtService.decode(
+      query.refreshToken,
+    )) as DecodedJwt;
+
+    // Invalidate refresh token
+    await this.cacheManager.del(decodedToken.jti);
+
+    return {
+      status: ApiResponseStatus.SUCCESS,
+      data: null,
+      message: 'refresh token invalidated',
     };
   }
 }

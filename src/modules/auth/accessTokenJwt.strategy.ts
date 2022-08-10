@@ -12,7 +12,6 @@ export class AccessTokenStrategy extends PassportStrategy(
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       secretOrKey: 'access_token',
-      passReqToCallback: true,
     });
   }
 
