@@ -10,7 +10,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import { query, Request } from 'express';
+import { Request } from 'express';
 import {
   AuthLogoutQueryDto,
   AuthSigninDto,
