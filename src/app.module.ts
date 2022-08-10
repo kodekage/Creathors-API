@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { JwtSecretConfiguration } from './configs/jwt';
 import { MailgunConfiguration } from './configs/mailer';
 import { RedisConfiguration } from './configs/redis';
 import { AuthModule } from './modules/auth/auth.module';
@@ -9,7 +10,7 @@ import { AuthModule } from './modules/auth/auth.module';
     AuthModule,
     ConfigModule.forRoot({
       isGlobal: true,
-      load: [RedisConfiguration, MailgunConfiguration],
+      load: [RedisConfiguration, MailgunConfiguration, JwtSecretConfiguration],
     }),
   ],
 })
