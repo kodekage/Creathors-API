@@ -1,7 +1,6 @@
 import { v4 } from 'uuid';
 import { Params } from 'nestjs-pino';
 import * as expressContext from 'express-ctx';
-import { Request } from 'express';
 
 /**
  * Maps log levels correctly for stackdriver
