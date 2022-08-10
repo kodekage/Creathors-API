@@ -3,16 +3,19 @@ import { ExtractJwt, Strategy } from 'passport-jwt';
 import { Request } from 'express';
 import { ForbiddenException, Injectable } from '@nestjs/common';
 import { DecodedJwt } from './auth.service';
+import { IJwtSecret } from 'src/interfaces/jwt';
+import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class RefreshTokenStrategy extends PassportStrategy(
   Strategy,
   'jwt-refresh',
 ) {
-  constructor() {
+  constructor(protected readonly configService: ConfigService) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
-      secretOrKey: 'refresh_token',
+      secretOrKey:
+        configService.get<IJwtSecret>('jwtSecret').refreshTokenSecret,
       passReqToCallback: true,
     });
   }

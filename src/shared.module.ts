@@ -2,10 +2,14 @@ import { CacheModule, Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import * as redisStore from 'cache-manager-redis-store';
 import { RedisConfig } from './types/redis';
-import { PrismaService } from './prisma.service';
+import { PrismaService } from './services/prisma.service';
+import { LoggerModule } from 'nestjs-pino';
+import { logConfiguration } from './configs/logger';
+import { MailgunService } from './services/mailgun.service';
 
 @Module({
   imports: [
+    LoggerModule.forRoot(logConfiguration),
     CacheModule.registerAsync({
       useFactory: async (configService: ConfigService) => ({
         name: 'redis',
@@ -15,7 +19,7 @@ import { PrismaService } from './prisma.service';
       inject: [ConfigService],
     }),
   ],
-  providers: [PrismaService],
-  exports: [PrismaService, CacheModule],
+  providers: [PrismaService, MailgunService],
+  exports: [PrismaService, MailgunService, CacheModule],
 })
 export class SharedModule {}
