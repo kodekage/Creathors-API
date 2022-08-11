@@ -1,18 +1,23 @@
 import { HttpStatus } from '@nestjs/common';
+import { ApiProperty } from '@nestjs/swagger';
 import { ApiResponseStatus } from 'src/enums/apiResponseStatus';
 
 class BaseResponseDto {
-  public readonly message: string;
-  public readonly status: ApiResponseStatus;
+  @ApiProperty({ description: 'Response message' })
+  public message: string;
+
+  @ApiProperty({ description: 'Response status' })
+  public status: ApiResponseStatus;
 }
 
 export class ResponseDto<T> extends BaseResponseDto {
-  public readonly data: T;
+  @ApiProperty({ description: 'Response data object' })
+  public data: T;
 }
 
 export class ErrorResponseDto<T> extends BaseResponseDto {
-  public readonly statusCode: HttpStatus;
-  public readonly details?: T;
-  public readonly source: string;
-  public readonly title?: string;
+  public statusCode: HttpStatus;
+  public details?: T;
+  public source: string;
+  public title?: string;
 }

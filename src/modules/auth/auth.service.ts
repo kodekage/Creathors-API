@@ -23,39 +23,27 @@ import {
 } from 'src/dtos/auth.dto';
 import { ResponseDto } from 'src/dtos/response.dto';
 import { ApiResponseStatus } from 'src/enums/apiResponseStatus';
-import {
-  IAuthUserSigninResponse,
-  IAuthUserSignupResponse,
-} from 'src/interfaces/auth';
 import { PrismaService } from 'src/services/prisma.service';
 import { v4 as uuidV4 } from 'uuid';
 import { ConfigService } from '@nestjs/config';
 import { IServiceUrlsConfiguration } from 'src/interfaces/serviceUrls';
-
-export type JwtPayload = {
-  email: string;
-  sub: string;
-};
-
-export type Tokens = {
-  accessToken: string;
-  accessTokenExpiry: number;
-  refreshToken: string;
-};
-
-export type DecodedJwt = {
-  sub: string;
-  email: string;
-  iat: number;
-  exp: number;
-  jti: string;
-};
+import {
+  AuthForgotPasswordResponse,
+  AuthTokens,
+  AuthUserSigninResponse,
+  AuthUserSignupResponse,
+} from 'src/responses/auth.response';
+import { DecodedJwt, JwtPayload } from 'src/types/auth';
+import { IJwtSecret } from 'src/interfaces/jwt';
 
 @Injectable()
 export class AuthService {
   private readonly logContext: (functionName: string) => string;
 
-  private async generateTokens(userId: string, email: string): Promise<Tokens> {
+  private async generateTokens(
+    userId: string,
+    email: string,
+  ): Promise<AuthTokens> {
     const jwtPayload: JwtPayload = {
       sub: userId,
       email: email,
@@ -63,12 +51,14 @@ export class AuthService {
 
     const [accessToken, refreshToken] = await Promise.all([
       this.jwtService.signAsync(jwtPayload, {
-        secret: 'access_token',
+        secret:
+          this.configService.get<IJwtSecret>('jwtSecret').accessTokenSecret,
         expiresIn: '5m',
         jwtid: uuidV4(),
       }),
       this.jwtService.signAsync(jwtPayload, {
-        secret: 'refresh_token',
+        secret:
+          this.configService.get<IJwtSecret>('jwtSecret').refreshTokenSecret,
         expiresIn: '7d',
         jwtid: uuidV4(),
       }),
@@ -107,7 +97,7 @@ export class AuthService {
 
   public async signIn(
     body: AuthSigninDto,
-  ): Promise<ResponseDto<IAuthUserSigninResponse>> {
+  ): Promise<ResponseDto<AuthUserSigninResponse>> {
     const user = await this.prismaService.user
       .findFirstOrThrow({
         where: { email: body.email },
@@ -123,10 +113,10 @@ export class AuthService {
 
     const validPassword = await argon2.verify(user.password, body.password);
 
-    const tokens: Tokens =
+    const tokens: AuthTokens =
       validPassword && (await this.generateTokens(user.id, body.email));
 
-    const result: IAuthUserSigninResponse = {
+    const result: AuthUserSigninResponse = {
       id: user.id,
       firstName: user.firstName,
       lastName: user.lastName,
@@ -145,7 +135,7 @@ export class AuthService {
 
   public async signUp(
     body: AuthSignupDto,
-  ): Promise<ResponseDto<IAuthUserSignupResponse>> {
+  ): Promise<ResponseDto<AuthUserSignupResponse>> {
     this.logger.info(
       { method: this.logContext('signUp') },
       'Creating new user',
@@ -161,7 +151,7 @@ export class AuthService {
       select: { id: true },
     });
 
-    const user: IAuthUserSignupResponse = await this.prismaService.user.create({
+    const user: AuthUserSignupResponse = await this.prismaService.user.create({
       select: {
         userName: true,
         email: true,
@@ -204,7 +194,9 @@ export class AuthService {
     };
   }
 
-  public async refreshToken(body: DecodedJwt): Promise<ResponseDto<Tokens>> {
+  public async refreshToken(
+    body: DecodedJwt,
+  ): Promise<ResponseDto<AuthTokens>> {
     const isTokenValid = await this.cacheManager.get(body.jti);
 
     if (!isTokenValid) throw new ForbiddenException('invalid token');
@@ -225,7 +217,7 @@ export class AuthService {
     await this.cacheManager.del(body.jti);
 
     // generate new set of tokens
-    const tokens: Tokens = await this.generateTokens(body.sub, body.email);
+    const tokens: AuthTokens = await this.generateTokens(body.sub, body.email);
 
     return {
       status: ApiResponseStatus.SUCCESS,
@@ -251,7 +243,7 @@ export class AuthService {
 
   public async forgotPassword(
     body: AuthForgotPasswordDto,
-  ): Promise<ResponseDto<{ link: string }>> {
+  ): Promise<ResponseDto<AuthForgotPasswordResponse>> {
     this.prismaService.user
       .findFirstOrThrow({
         where: { email: body.email },
