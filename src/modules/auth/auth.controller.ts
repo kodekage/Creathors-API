@@ -27,7 +27,7 @@ import {
   IAuthUserSignupResponse,
 } from 'src/interfaces/auth';
 import { AuthService, DecodedJwt, Tokens } from './auth.service';
-import { RefreshTokenAuthGuard } from './refreshToken.guard';
+import { RefreshTokenAuthGuard } from './guards/refreshToken.guard';
 
 @Controller('auth')
 @UseFilters(PrismaClientKnownErrorsExceptionFiler, HttpExceptionFilter)
