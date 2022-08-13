@@ -113,6 +113,8 @@ export class AuthService {
 
     const validPassword = await argon2.verify(user.password, body.password);
 
+    if (!validPassword) throw new NotFoundException('invalid user');
+
     const tokens: AuthTokens =
       validPassword && (await this.generateTokens(user.id, body.email));
 
