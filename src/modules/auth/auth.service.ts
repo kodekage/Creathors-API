@@ -23,7 +23,7 @@ import {
 } from 'src/dtos/auth.dto';
 import { ResponseDto } from 'src/dtos/response.dto';
 import { ApiResponseStatus } from 'src/enums/apiResponseStatus';
-import { PrismaService } from 'src/services/prisma.service';
+import { PrismaService } from 'src/lib/services/prisma.service';
 import { v4 as uuidV4 } from 'uuid';
 import { ConfigService } from '@nestjs/config';
 import { IServiceUrlsConfiguration } from 'src/interfaces/serviceUrls';
@@ -32,7 +32,7 @@ import {
   AuthTokens,
   AuthUserSigninResponse,
   AuthUserSignupResponse,
-} from 'src/responses/auth.response';
+} from 'src/lib/responses/auth.response';
 import { DecodedJwt, JwtPayload } from 'src/types/auth';
 import { IJwtSecret } from 'src/interfaces/jwt';
 
@@ -95,9 +95,7 @@ export class AuthService {
     };
   }
 
-  public async signIn(
-    body: AuthSigninDto,
-  ): Promise<ResponseDto<AuthUserSigninResponse>> {
+  public async signIn(body: AuthSigninDto): Promise<AuthUserSigninResponse> {
     const user = await this.prismaService.user
       .findFirstOrThrow({
         where: { email: body.email },
@@ -128,16 +126,10 @@ export class AuthService {
       refreshToken: tokens.refreshToken,
     };
 
-    return {
-      status: ApiResponseStatus.SUCCESS,
-      data: result,
-      message: 'user logged in',
-    };
+    return result;
   }
 
-  public async signUp(
-    body: AuthSignupDto,
-  ): Promise<ResponseDto<AuthUserSignupResponse>> {
+  public async signUp(body: AuthSignupDto): Promise<AuthUserSignupResponse> {
     this.logger.info(
       { method: this.logContext('signUp') },
       'Creating new user',
@@ -189,16 +181,10 @@ export class AuthService {
       },
     });
 
-    return {
-      status: ApiResponseStatus.CREATED,
-      data: user,
-      message: 'User account created',
-    };
+    return user;
   }
 
-  public async refreshToken(
-    body: DecodedJwt,
-  ): Promise<ResponseDto<AuthTokens>> {
+  public async refreshToken(body: DecodedJwt): Promise<AuthTokens> {
     const isTokenValid = await this.cacheManager.get(body.jti);
 
     if (!isTokenValid) throw new ForbiddenException('invalid token');
@@ -221,14 +207,10 @@ export class AuthService {
     // generate new set of tokens
     const tokens: AuthTokens = await this.generateTokens(body.sub, body.email);
 
-    return {
-      status: ApiResponseStatus.SUCCESS,
-      data: tokens,
-      message: 'tokens refreshed',
-    };
+    return tokens;
   }
 
-  public async logOut(query: AuthLogoutQueryDto): Promise<ResponseDto<null>> {
+  public async logOut(query: AuthLogoutQueryDto): Promise<null> {
     const decodedToken = (await this.jwtService.decode(
       query.refreshToken,
     )) as DecodedJwt;
@@ -236,16 +218,12 @@ export class AuthService {
     // Invalidate refresh token
     await this.cacheManager.del(decodedToken.jti);
 
-    return {
-      status: ApiResponseStatus.SUCCESS,
-      data: null,
-      message: 'refresh token invalidated',
-    };
+    return null;
   }
 
   public async forgotPassword(
     body: AuthForgotPasswordDto,
-  ): Promise<ResponseDto<AuthForgotPasswordResponse>> {
+  ): Promise<AuthForgotPasswordResponse> {
     this.prismaService.user
       .findFirstOrThrow({
         where: { email: body.email },
@@ -271,18 +249,14 @@ export class AuthService {
     // cache token for 10mins
     await this.cacheManager.set(CACHE_KEY, body.email, { ttl: 60 * 10 });
 
-    return {
-      status: ApiResponseStatus.SUCCESS,
-      data: { link: passwordResetUrl },
-      message: 'Password reset link generated',
-    };
+    return { link: passwordResetUrl };
   }
 
   // TODO: Notify Users when password is successfully reset
   public async resetPassword(
     query: AuthResetTokenDto,
     body: AuthResetPasswordDto,
-  ): Promise<ResponseDto<null>> {
+  ): Promise<null> {
     const CACHE_KEY = `PasswordReset_${query.token}`;
     const tokenEmail: string = await this.cacheManager.get(CACHE_KEY);
 
@@ -302,10 +276,6 @@ export class AuthService {
     // Inavlidate token in redis
     await this.cacheManager.del(CACHE_KEY);
 
-    return {
-      status: ApiResponseStatus.SUCCESS,
-      data: null,
-      message: 'Password reset succeeded',
-    };
+    return null;
   }
 }

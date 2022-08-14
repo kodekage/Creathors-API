@@ -2,10 +2,10 @@ import { CacheModule, Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import * as redisStore from 'cache-manager-redis-store';
 import { RedisConfig } from './types/redis';
-import { PrismaService } from './services/prisma.service';
+import { PrismaService } from './lib/services/prisma.service';
 import { LoggerModule } from 'nestjs-pino';
 import { logConfiguration } from './configs/logger';
-import { MailgunService } from './services/mailgun.service';
+import { MailgunService } from './lib/services/mailgun.service';
 
 @Module({
   imports: [
