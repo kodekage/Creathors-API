@@ -28,7 +28,7 @@ export class ApiResponseInterceptor<T>
     );
 
     return next.handle().pipe(
-      map((data: any) => ({
+      map((data) => ({
         data,
         message: responseMessage || 'success',
         status:
