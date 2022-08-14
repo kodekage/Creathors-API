@@ -21,8 +21,6 @@ import {
   AuthSigninDto,
   AuthSignupDto,
 } from 'src/dtos/auth.dto';
-import { ResponseDto } from 'src/dtos/response.dto';
-import { ApiResponseStatus } from 'src/enums/apiResponseStatus';
 import { PrismaService } from 'src/lib/services/prisma.service';
 import { v4 as uuidV4 } from 'uuid';
 import { ConfigService } from '@nestjs/config';
