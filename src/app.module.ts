@@ -5,6 +5,8 @@ import { MailgunConfiguration } from './configs/mailer';
 import { RedisConfiguration } from './configs/redis';
 import { ServiceUrlsConfiguration } from './configs/serviceUrls';
 import { AuthModule } from './modules/auth/auth.module';
+import { RefreshTokenAuthGuard } from './modules/auth/guards/refreshToken.guard';
+import { RefreshTokenStrategy } from './modules/auth/strategies/refreshTokenJwt.strategy';
 
 @Module({
   imports: [
@@ -19,5 +21,6 @@ import { AuthModule } from './modules/auth/auth.module';
       ],
     }),
   ],
+  providers: [RefreshTokenStrategy, RefreshTokenAuthGuard],
 })
 export class AppModule {}

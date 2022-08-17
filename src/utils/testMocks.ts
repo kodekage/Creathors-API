@@ -1,0 +1,74 @@
+import { createMock } from '@golevelup/ts-jest';
+import { PinoLogger } from 'nestjs-pino';
+import { MailgunService } from 'src/lib/services/mailgun.service';
+import { ExecutionContext } from '@nestjs/common';
+
+export const MockPrismaService = {
+  user: {
+    findMany: jest.fn().mockResolvedValue([]),
+    findUnique: jest.fn().mockResolvedValue({}),
+    update: jest.fn().mockResolvedValue({}),
+    create: jest.fn().mockResolvedValue({}),
+    delete: jest.fn().mockResolvedValue({}),
+    findFirstOrThrow: jest.fn().mockResolvedValue({}),
+  },
+  currency: {
+    findMany: jest.fn().mockResolvedValue([]),
+    findUnique: jest.fn().mockResolvedValue({}),
+    findFirst: jest.fn(),
+    update: jest.fn().mockResolvedValue({}),
+    create: jest.fn().mockResolvedValue({}),
+    delete: jest.fn().mockResolvedValue({}),
+  },
+  walletType: {
+    findMany: jest.fn().mockResolvedValue([]),
+    findUnique: jest.fn().mockResolvedValue({}),
+    update: jest.fn().mockResolvedValue({}),
+    create: jest.fn().mockResolvedValue({}),
+    delete: jest.fn().mockResolvedValue({}),
+  },
+};
+
+export const MockMailgunService = createMock<MailgunService>();
+export const MockPinoLogger = createMock<PinoLogger>();
+export const MockJwtService = {
+  signAsync: jest.fn().mockResolvedValue({}),
+  decode: jest.fn().mockResolvedValue({}),
+};
+
+export const MockConfigService = {
+  get: jest.fn().mockReturnValue({
+    refreshTokenSecret: 'xxxx',
+    dashboardServiceUrl: 'http://localhost:5000',
+  }),
+};
+
+export const MockCacheManager = {
+  set: jest.fn(),
+  get: jest.fn(),
+  del: jest.fn(),
+  reset: jest.fn(),
+  store: {
+    get: jest.fn(),
+    set: jest.fn(),
+  },
+  wrap: jest.fn(),
+};
+
+export const MockRefreshTokenAuthGuard = {
+  canActivate: jest.fn((context: ExecutionContext) => {
+    const req = context.switchToHttp().getRequest();
+    req.user = {
+      sub: 'd6bbfd9f-69fa-4728-954a-81e45b8aad2d',
+      email: 'test@test.test',
+      iat: 1234567,
+      exp: 1234567,
+      jti: 'd6bbfd9f-69fa-4728-954a-81e45b8aad2d',
+    };
+
+    return true;
+  }),
+};
+
+export const mockRefreshToken =
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI4NTRlNGRmMC00YzNjLTQxYmQtOTM0YS1kY2Y0NjAxMDQ5MTIiLCJlbWFpbCI6Im9wYXJhcHJvc3Blcjc5QGdtYWlsLmNvbSIsImlhdCI6MTY2MDcyNjE3OSwiZXhwIjoxNjYxMzMwOTc5LCJqdGkiOiJmMWIxNzI5Mi0xYzgyLTQ4YjYtYWQwZC0zYWNlNDEwYzc3NGYifQ.9DqKc8TY_mnAvXsnWcO9Jg_07XOZ_TwTovE2ywB82vo';
