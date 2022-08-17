@@ -4,11 +4,11 @@ import { AuthController } from './auth.controller';
 import { SharedModule } from 'src/shared.module';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
-import { RefreshTokenStrategy } from './strategies/refreshTokenJwt.strategy';
+import { ConfigService } from '@nestjs/config';
 
 @Module({
   imports: [SharedModule, PassportModule, JwtModule.register({})],
-  providers: [AuthService, RefreshTokenStrategy],
+  providers: [AuthService, ConfigService],
   controllers: [AuthController],
 })
 export class AuthModule {}
