@@ -29,7 +29,6 @@ import { AppModule } from 'src/app.module';
 import { Constants } from 'src/lib/constants';
 import { RefreshTokenAuthGuard } from './guards/refreshToken.guard';
 import * as argon2 from 'argon2';
-import * as crypto from 'crypto';
 
 describe('Auth', () => {
   let app: INestApplication;
@@ -271,10 +270,6 @@ describe('Auth', () => {
   test('/auth/forgot-password should return password reset link for requests with valid email', async () => {
     // Arrange
     const body = { email: 'test@test.test' };
-    jest.spyOn(crypto, 'randomBytes').mockImplementation(() => ({
-      toString: jest.fn().mockReturnValueOnce('12345'),
-    }));
-    const link = 'http://localhost:5000/auth/reset-password?token=12345';
 
     return (
       // Act
@@ -285,10 +280,10 @@ describe('Auth', () => {
         // Assert
         .expect(201)
         .expect((response) => {
+          const url = new URL(response.body.data.link);
+
           expect(response.body.message).toBe(Constants.ForgotPasswordMessage);
-          expect(response.body.data).toStrictEqual({
-            link,
-          });
+          expect(url.searchParams.get('token')).toBeDefined();
         })
     );
   });
