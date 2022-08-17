@@ -155,6 +155,14 @@ export class AuthService {
         password: hashPassword,
         phoneNumber: body.phoneNumber,
         userName: body.userName,
+        userNotificationConfiguration: {
+          create: {
+            loginPushAlert: true,
+            loginEmailAlert: true,
+            transactionEmailAlert: true,
+            transactionPushAlert: true,
+          },
+        },
         userWallets: {
           createMany: {
             data: wallets.map((wallet) => ({
@@ -178,6 +186,18 @@ export class AuthService {
         },
       },
     });
+
+    // await this.prismaService.userNotificationConfiguration.upsert({
+    //   where: { userId: user.id },
+    //   update: {},
+    //   create: {
+    //     userId: user.id,
+    //     loginPushAlert: true,
+    //     loginEmailAlert: true,
+    //     transactionEmailAlert: true,
+    //     transactionPushAlert: true,
+    //   },
+    // });
 
     return user;
   }

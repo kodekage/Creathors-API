@@ -62,22 +62,40 @@ model TipTransaction {
 }
 
 model User {
-  id                    String                  @id @default(uuid())
-  firstName             String                  @db.VarChar(250)
-  lastName              String                  @db.VarChar(250)
-  userName              String                  @db.VarChar(250) @unique
-  email                 String                  @db.VarChar()    @unique
-  phoneNumber           String                  @db.VarChar(25)  @unique
-  password              String                  @db.VarChar()
-  createdAt             DateTime                @default(now())
-  updatedAt             DateTime                @updatedAt
+  id                            String                        @id @default(uuid())
+  firstName                     String                        @db.VarChar(250)
+  lastName                      String                        @db.VarChar(250)
+  userName                      String                        @db.VarChar(250) @unique
+  email                         String                        @db.VarChar()    @unique
+  phoneNumber                   String                        @db.VarChar(25)  @unique
+  password                      String                        @db.VarChar()
+  createdAt                     DateTime                      @default(now())
+  updatedAt                     DateTime                      @updatedAt
 
-  userTipLinks           UserTipLink[]
-  userWallets            UserWallet[]
-  withdrawalAccounts     WithdrawalAccount[]
-  withdrawalTransactions WithdrawalTransaction[]
+  userTipLinks                  UserTipLink[]
+  userWallets                   UserWallet[]
+  withdrawalAccounts            WithdrawalAccount[]
+  withdrawalTransactions        WithdrawalTransaction[]
+  userNotificationConfiguration UserNotificationConfiguration?
 
   @@map("users")
+}
+
+model UserNotificationConfiguration {
+  id                    String @id @default(uuid())
+  loginPushAlert        Boolean @db.Boolean
+  loginEmailAlert       Boolean @db.Boolean
+  transactionPushAlert  Boolean @db.Boolean
+  transactionEmailAlert Boolean @db.Boolean
+
+  user                  User @relation(fields: [userId], references: [id])
+  userId                String @unique
+
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+
+  @@map("user_notification_configurations")
 }
 
 model UserWallet {
