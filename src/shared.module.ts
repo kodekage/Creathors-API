@@ -5,7 +5,8 @@ import { RedisConfig } from './types/redis';
 import { PrismaService } from './lib/services/prisma.service';
 import { LoggerModule } from 'nestjs-pino';
 import { logConfiguration } from './configs/logger';
-import { MailgunService } from './lib/services/mailgun.service';
+import { NotificationService } from './lib/services/notification.service';
+import { MailgunRepository } from './lib/repositories/mailer/mailgun.repository';
 
 @Module({
   imports: [
@@ -20,7 +21,7 @@ import { MailgunService } from './lib/services/mailgun.service';
       inject: [ConfigService],
     }),
   ],
-  providers: [PrismaService, MailgunService],
-  exports: [PrismaService, MailgunService, CacheModule],
+  providers: [PrismaService, NotificationService, MailgunRepository],
+  exports: [PrismaService, NotificationService, CacheModule],
 })
 export class SharedModule {}

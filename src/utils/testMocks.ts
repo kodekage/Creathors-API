@@ -1,7 +1,7 @@
 import { createMock } from '@golevelup/ts-jest';
 import { PinoLogger } from 'nestjs-pino';
-import { MailgunService } from 'src/lib/services/mailgun.service';
 import { ExecutionContext } from '@nestjs/common';
+import { NotificationService } from 'src/lib/services/notification.service';
 
 export const MockPrismaService = {
   user: {
@@ -29,7 +29,7 @@ export const MockPrismaService = {
   },
 };
 
-export const MockMailgunService = createMock<MailgunService>();
+export const MockNotificationService = createMock<NotificationService>();
 export const MockPinoLogger = createMock<PinoLogger>();
 export const MockJwtService = {
   signAsync: jest.fn().mockResolvedValue({}),
@@ -39,7 +39,9 @@ export const MockJwtService = {
 export const MockConfigService = {
   get: jest.fn().mockReturnValue({
     refreshTokenSecret: 'xxxx',
+    accessTokenSecret: 'xxxx',
     dashboardServiceUrl: 'http://localhost:5000',
+    key: 'xxxx',
   }),
 };
 

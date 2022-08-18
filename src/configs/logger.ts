@@ -58,7 +58,7 @@ export const logConfiguration: Params = {
         ? {
             target: 'pino-pretty',
             options: {
-              levelFirst: true,
+              // levelFirst: true,
               colorize: true,
               ignore: 'req',
             },
