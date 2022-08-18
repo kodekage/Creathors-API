@@ -33,6 +33,7 @@ import {
 } from 'src/lib/responses/auth.response';
 import { DecodedJwt, JwtPayload } from 'src/types/auth';
 import { IJwtSecret } from 'src/interfaces/jwt';
+import { NotificationService } from 'src/lib/services/notification.service';
 
 @Injectable()
 export class AuthService {
@@ -87,6 +88,7 @@ export class AuthService {
     private jwtService: JwtService,
     private logger: PinoLogger,
     private configService: ConfigService,
+    private notificationService: NotificationService,
   ) {
     this.logContext = (functionName: string): string => {
       return `auth-service.${functionName}`;
@@ -187,18 +189,6 @@ export class AuthService {
       },
     });
 
-    // await this.prismaService.userNotificationConfiguration.upsert({
-    //   where: { userId: user.id },
-    //   update: {},
-    //   create: {
-    //     userId: user.id,
-    //     loginPushAlert: true,
-    //     loginEmailAlert: true,
-    //     transactionEmailAlert: true,
-    //     transactionPushAlert: true,
-    //   },
-    // });
-
     return user;
   }
 
@@ -242,7 +232,7 @@ export class AuthService {
   public async forgotPassword(
     body: AuthForgotPasswordDto,
   ): Promise<AuthForgotPasswordResponse> {
-    this.prismaService.user
+    await this.prismaService.user
       .findFirstOrThrow({
         where: { email: body.email },
       })
@@ -262,7 +252,10 @@ export class AuthService {
     const passwordResetUrl = `${apiBaseUrl}/auth/reset-password?token=${token}`;
     const CACHE_KEY = `PasswordReset_${token}`;
 
-    // TODO: Add logic for notifying users about password rest link
+    await this.notificationService.sendPasswordResetTokenNotification(
+      passwordResetUrl,
+      body.email,
+    );
 
     // cache token for 10mins
     await this.cacheManager.set(CACHE_KEY, body.email, { ttl: 60 * 10 });
@@ -270,7 +263,6 @@ export class AuthService {
     return { link: passwordResetUrl };
   }
 
-  // TODO: Notify Users when password is successfully reset
   public async resetPassword(
     query: AuthResetTokenDto,
     body: AuthResetPasswordDto,
@@ -290,6 +282,10 @@ export class AuthService {
         password: newPasswordHash,
       },
     });
+
+    await this.notificationService.sendSuccessfulPasswordResetNotification(
+      tokenEmail,
+    );
 
     // Inavlidate token in redis
     await this.cacheManager.del(CACHE_KEY);

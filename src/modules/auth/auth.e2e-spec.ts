@@ -10,7 +10,6 @@ import {
 import * as request from 'supertest';
 import { AuthModule } from './auth.module';
 import { PrismaService } from 'src/lib/services/prisma.service';
-import { MailgunService } from 'src/lib/services/mailgun.service';
 import { PinoLogger } from 'nestjs-pino';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
@@ -19,7 +18,7 @@ import {
   MockCacheManager,
   MockConfigService,
   MockJwtService,
-  MockMailgunService,
+  MockNotificationService,
   MockPinoLogger,
   MockPrismaService,
   mockRefreshToken,
@@ -29,6 +28,7 @@ import { AppModule } from 'src/app.module';
 import { Constants } from 'src/lib/constants';
 import { RefreshTokenAuthGuard } from './guards/refreshToken.guard';
 import * as argon2 from 'argon2';
+import { NotificationService } from 'src/lib/services/notification.service';
 
 describe('Auth', () => {
   let app: INestApplication;
@@ -47,8 +47,8 @@ describe('Auth', () => {
     })
       .overrideProvider(PrismaService)
       .useValue(MockPrismaService)
-      .overrideProvider(MailgunService)
-      .useValue(MockMailgunService)
+      .overrideProvider(NotificationService)
+      .useValue(MockNotificationService)
       .overrideProvider(PinoLogger)
       .useValue(MockPinoLogger)
       .overrideProvider(JwtService)

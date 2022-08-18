@@ -4,10 +4,10 @@ import * as formData from 'form-data';
 import Mailgun from 'mailgun.js';
 import Client from 'mailgun.js/client';
 import { PinoLogger } from 'nestjs-pino';
-import { IMailGunConfig } from '../../interfaces/mailer';
+import { IMailerService, IMailGunConfig } from '../../../interfaces/mailer';
 
 @Injectable()
-export class MailgunService {
+export class MailgunRepository implements IMailerService {
   private transporter: Client;
   private adminEmail: string;
   private domain: string;
@@ -30,7 +30,7 @@ export class MailgunService {
       this.configService.get<IMailGunConfig>('mailgunService').domain;
 
     this.logContext = (functionName: string): string => {
-      return `mailgun-service.${functionName}`;
+      return `mailgun-repository.${functionName}`;
     };
   }
 
@@ -40,7 +40,7 @@ export class MailgunService {
     message: string,
     html: string,
   ) {
-    await this.transporter.messages
+    const response = await this.transporter.messages
       .create(this.domain, {
         from: `Creathor <${this.adminEmail}>`,
         to: receiver,
@@ -49,7 +49,22 @@ export class MailgunService {
         html,
       })
       .catch((error) => {
+        this.logger.error(
+          {
+            method: this.logContext('sendEmail'),
+            error,
+          },
+          'Mailgun Error',
+        );
         throw new BadRequestException(error);
       });
+
+    this.logger.debug(
+      {
+        method: this.logContext('sendEmail'),
+        response,
+      },
+      'Mailgun Response',
+    );
   }
 }
