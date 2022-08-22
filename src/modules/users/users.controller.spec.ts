@@ -22,9 +22,11 @@ describe('UsersController', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [UsersController],
-      providers: [UsersService, { provide: PrismaService, useValue: MockPrismaService}],
-    })
-    .compile();
+      providers: [
+        UsersService,
+        { provide: PrismaService, useValue: MockPrismaService },
+      ],
+    }).compile();
 
     usersController = module.get<UsersController>(UsersController);
     usersService = module.get<UsersService>(UsersService);
@@ -38,7 +40,7 @@ describe('UsersController', () => {
     test('should be defined', () => {
       expect(usersController.getUserInformation).toBeDefined();
     });
-  
+
     test('should return user account information', async () => {
       // Arrange
       const expected: UserInformationResponse = {
@@ -47,9 +49,11 @@ describe('UsersController', () => {
         lastName: 'Opara',
         email: 'test@test.test',
         phoneNumber: '08100724509',
-        userName: 'test'
-      }
-      jest.spyOn(usersService, 'getUserInformation').mockImplementation(async () => expected);
+        userName: 'test',
+      };
+      jest
+        .spyOn(usersService, 'getUserInformation')
+        .mockImplementation(async () => expected);
 
       // Act
       const result = await usersController.getUserInformation(user);
@@ -57,8 +61,8 @@ describe('UsersController', () => {
       // Assert
       expect(usersService.getUserInformation).toBeCalled();
       expect(result).toBe(expected);
-    })
-  })
+    });
+  });
 
   describe('editUserInformation', () => {
     test('should return edited user data for successful edits', async () => {
@@ -67,9 +71,11 @@ describe('UsersController', () => {
         firstName: 'Prosper',
         lastName: 'Opara',
         email: 'test@test.test',
-        phoneNumber: '08100724509'
-      }
-      jest.spyOn(usersService, 'editUserInformation').mockResolvedValueOnce(editData)
+        phoneNumber: '08100724509',
+      };
+      jest
+        .spyOn(usersService, 'editUserInformation')
+        .mockResolvedValueOnce(editData);
 
       // Act
       const result = await usersController.editUserInformation(user, editData);
@@ -77,6 +83,6 @@ describe('UsersController', () => {
       // Assert
       expect(usersService.editUserInformation).toBeCalled();
       expect(result).toStrictEqual(editData);
-    })
+    });
   });
 });

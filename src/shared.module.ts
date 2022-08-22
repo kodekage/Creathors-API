@@ -32,7 +32,8 @@ import { RefreshTokenAuthGuard } from './modules/auth/guards/refreshToken.guard'
     RefreshTokenStrategy,
     AccessTokenStrategy,
     RefreshTokenAuthGuard,
-    AccessTokenAuthGuard,],
+    AccessTokenAuthGuard,
+  ],
   exports: [PrismaService, NotificationService, CacheModule],
 })
 export class SharedModule {}

@@ -1,4 +1,14 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Put, UseFilters, UseGuards, UseInterceptors } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Put,
+  UseFilters,
+  UseGuards,
+  UseInterceptors,
+} from '@nestjs/common';
 import { ApiResponse, ApiTags } from '@nestjs/swagger';
 import { ResponseDto } from 'src/dtos/response.dto';
 import { EditUserInformationDto } from 'src/dtos/users.dto';
@@ -22,7 +32,9 @@ export class UsersController {
   @UseGuards(AccessTokenAuthGuard)
   @HttpCode(HttpStatus.OK)
   @ApiResponse({ type: () => ResponseDto<UserInformationResponse> })
-  public getUserInformation(@RequestUser() user: DecodedJwt): Promise<UserInformationResponse> {
+  public getUserInformation(
+    @RequestUser() user: DecodedJwt,
+  ): Promise<UserInformationResponse> {
     return this.userService.getUserInformation(user.sub);
   }
 
@@ -30,7 +42,10 @@ export class UsersController {
   @UseGuards(AccessTokenAuthGuard)
   @HttpCode(HttpStatus.OK)
   @ApiResponse({ type: () => ResponseDto<EditUserInformationDto> })
-  public editUserInformation(@RequestUser() user: DecodedJwt, @Body() body: EditUserInformationDto): Promise<EditUserInformationDto> {
+  public editUserInformation(
+    @RequestUser() user: DecodedJwt,
+    @Body() body: EditUserInformationDto,
+  ): Promise<EditUserInformationDto> {
     return this.userService.editUserInformation(user.sub, body);
   }
 }

@@ -22,10 +22,16 @@ export class AccessTokenStrategy extends PassportStrategy(
   }
 
   validate(payload: DecodedJwt): DecodedJwt {
-    const user = this.prismaService.user.findFirstOrThrow({ where: { id: payload.sub }}).catch((error) => {throw new UnauthorizedException()})
-    
-    if (!user) { throw new UnauthorizedException() }
-    
+    const user = this.prismaService.user
+      .findFirstOrThrow({ where: { id: payload.sub } })
+      .catch(() => {
+        throw new UnauthorizedException();
+      });
+
+    if (!user) {
+      throw new UnauthorizedException();
+    }
+
     return payload;
   }
 }
