@@ -7,6 +7,10 @@ import { LoggerModule } from 'nestjs-pino';
 import { logConfiguration } from './configs/logger';
 import { NotificationService } from './lib/services/notification.service';
 import { MailgunRepository } from './lib/repositories/mailer/mailgun.repository';
+import { RefreshTokenStrategy } from './modules/auth/strategies/refreshTokenJwt.strategy';
+import { AccessTokenStrategy } from './modules/auth/strategies/accessTokenJwt.strategy';
+import { AccessTokenAuthGuard } from './modules/auth/guards/accessToken.guard';
+import { RefreshTokenAuthGuard } from './modules/auth/guards/refreshToken.guard';
 
 @Module({
   imports: [
@@ -21,7 +25,14 @@ import { MailgunRepository } from './lib/repositories/mailer/mailgun.repository'
       inject: [ConfigService],
     }),
   ],
-  providers: [PrismaService, NotificationService, MailgunRepository],
+  providers: [
+    PrismaService,
+    NotificationService,
+    MailgunRepository,
+    RefreshTokenStrategy,
+    AccessTokenStrategy,
+    RefreshTokenAuthGuard,
+    AccessTokenAuthGuard,],
   exports: [PrismaService, NotificationService, CacheModule],
 })
 export class SharedModule {}
