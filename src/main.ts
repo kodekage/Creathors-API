@@ -7,7 +7,8 @@ import { AppModule } from './app.module';
 import { corsConfig } from './configs/cors';
 
 async function bootstrap() {
-  const cors: boolean | CorsOptions = process.env.NODE_ENV !== 'production' ? true : corsConfig
+  const cors: boolean | CorsOptions =
+    process.env.NODE_ENV !== 'production' ? true : corsConfig;
 
   const app = await NestFactory.create(AppModule, { cors });
 

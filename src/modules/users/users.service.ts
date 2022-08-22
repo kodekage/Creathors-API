@@ -1,7 +1,4 @@
-import {
-  BadRequestException,
-  Injectable
-} from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { EditUserInformationDto } from 'src/dtos/users.dto';
 import { UserInformationResponse } from 'src/lib/responses/users.response';
 import { PrismaService } from 'src/lib/services/prisma.service';
