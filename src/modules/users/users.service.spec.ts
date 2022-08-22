@@ -1,7 +1,10 @@
 import { BadRequestException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import * as argon2 from 'argon2';
-import { ChangePasswordSecuritySettingsDto, EditUserInformationDto } from 'src/dtos/users.dto';
+import {
+  ChangePasswordSecuritySettingsDto,
+  EditUserInformationDto,
+} from 'src/dtos/users.dto';
 import { UserInformationResponse } from 'src/lib/responses/users.response';
 import { PrismaService } from 'src/lib/services/prisma.service';
 import { MockPrismaService } from 'src/utils/testMocks';
@@ -91,8 +94,11 @@ describe('UsersService', () => {
         currentPassword: 'test',
         newPassword: 'testing',
         confirmNewPassword: 'testing',
-      }
-      MockPrismaService.user.findFirst.mockResolvedValueOnce({ id: userId, password: 'wrong'});
+      };
+      MockPrismaService.user.findFirst.mockResolvedValueOnce({
+        id: userId,
+        password: 'wrong',
+      });
       jest.spyOn(argon2, 'verify').mockResolvedValueOnce(false);
 
       // Act
@@ -101,25 +107,27 @@ describe('UsersService', () => {
       // Arrange
       expect(MockPrismaService.user.findFirst).toBeCalled();
       expect(MockPrismaService.user.update).not.toBeCalled();
-      expect(result).rejects.toThrowError('the current password field value is incorrect');
-    })
+      expect(result).rejects.toThrowError(
+        'the current password field value is incorrect',
+      );
+    });
 
     test('should not update password if new passwords mismatch', async () => {
-            // Arrange
-            const body: ChangePasswordSecuritySettingsDto = {
-              currentPassword: 'test',
-              newPassword: 'testing',
-              confirmNewPassword: 'testingss',
-            }
-            jest.spyOn(argon2, 'verify').mockResolvedValueOnce(true);
-      
-            // Act
-            const result = userService.changeUserPassword(userId, body);
-      
-            // Arrange
-            expect(MockPrismaService.user.update).not.toBeCalled();
-            expect(result).rejects.toThrowError('password mis-match');
-    })
+      // Arrange
+      const body: ChangePasswordSecuritySettingsDto = {
+        currentPassword: 'test',
+        newPassword: 'testing',
+        confirmNewPassword: 'testingss',
+      };
+      jest.spyOn(argon2, 'verify').mockResolvedValueOnce(true);
+
+      // Act
+      const result = userService.changeUserPassword(userId, body);
+
+      // Arrange
+      expect(MockPrismaService.user.update).not.toBeCalled();
+      expect(result).rejects.toThrowError('password mis-match');
+    });
 
     test('should update password', async () => {
       // Arrange
@@ -135,7 +143,7 @@ describe('UsersService', () => {
 
       // Arrange
       expect(MockPrismaService.user.update).toBeCalled();
-      expect(result).toBeNull()
-    })
-  })
+      expect(result).toBeNull();
+    });
+  });
 });

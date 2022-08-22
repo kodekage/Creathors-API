@@ -1,5 +1,8 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { ChangePasswordSecuritySettingsDto, EditUserInformationDto } from 'src/dtos/users.dto';
+import {
+  ChangePasswordSecuritySettingsDto,
+  EditUserInformationDto,
+} from 'src/dtos/users.dto';
 import { UserInformationResponse } from 'src/lib/responses/users.response';
 import { PrismaService } from 'src/lib/services/prisma.service';
 import { DecodedJwt } from 'src/types/auth';
@@ -93,15 +96,20 @@ describe('UsersController', () => {
         currentPassword: 'test',
         newPassword: 'testing',
         confirmNewPassword: 'testing',
-      }
-      jest.spyOn(usersService, 'changeUserPassword').mockResolvedValueOnce(null);
+      };
+      jest
+        .spyOn(usersService, 'changeUserPassword')
+        .mockResolvedValueOnce(null);
 
       // Act
-      const result = await usersController.changeUserPasswordSecuritySetting(user, body);
+      const result = await usersController.changeUserPasswordSecuritySetting(
+        user,
+        body,
+      );
 
       // Assert
       expect(usersService.changeUserPassword).toBeCalled();
       expect(result).toBeNull();
-    })
-  })
+    });
+  });
 });

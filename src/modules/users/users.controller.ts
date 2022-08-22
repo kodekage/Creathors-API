@@ -11,7 +11,10 @@ import {
 } from '@nestjs/common';
 import { ApiResponse, ApiTags } from '@nestjs/swagger';
 import { ResponseDto } from 'src/dtos/response.dto';
-import { ChangePasswordSecuritySettingsDto, EditUserInformationDto } from 'src/dtos/users.dto';
+import {
+  ChangePasswordSecuritySettingsDto,
+  EditUserInformationDto,
+} from 'src/dtos/users.dto';
 import { RequestUser } from 'src/lib/decorators/requestUser.docorator';
 import { HttpExceptionFilter } from 'src/lib/exceptions/httpExecption.filter';
 import { PrismaClientKnownErrorsExceptionFiler } from 'src/lib/exceptions/prismaException.filter';
@@ -52,8 +55,11 @@ export class UsersController {
   @Put('security/change-password')
   @UseGuards(AccessTokenAuthGuard)
   @HttpCode(HttpStatus.OK)
-  @ApiResponse({ type: () => ResponseDto<null>})
-  public changeUserPasswordSecuritySetting(@RequestUser() user: DecodedJwt, @Body() body: ChangePasswordSecuritySettingsDto): Promise<null> {
+  @ApiResponse({ type: () => ResponseDto<null> })
+  public changeUserPasswordSecuritySetting(
+    @RequestUser() user: DecodedJwt,
+    @Body() body: ChangePasswordSecuritySettingsDto,
+  ): Promise<null> {
     return this.userService.changeUserPassword(user.sub, body);
   }
 }
