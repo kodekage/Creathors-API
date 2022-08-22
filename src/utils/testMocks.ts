@@ -11,6 +11,7 @@ export const MockPrismaService = {
     create: jest.fn().mockResolvedValue({}),
     delete: jest.fn().mockResolvedValue({}),
     findFirstOrThrow: jest.fn().mockResolvedValue({}),
+    findFirst: jest.fn().mockResolvedValue({}),
   },
   currency: {
     findMany: jest.fn().mockResolvedValue([]),
