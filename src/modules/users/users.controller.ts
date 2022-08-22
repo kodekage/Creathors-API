@@ -20,7 +20,7 @@ export class UsersController {
 
   @Get('info')
   @UseGuards(AccessTokenAuthGuard)
-  @HttpCode(HttpStatus.CREATED)
+  @HttpCode(HttpStatus.OK)
   @ApiResponse({ type: () => ResponseDto<UserInformationResponse> })
   public getUserInformation(@RequestUser() user: DecodedJwt): Promise<UserInformationResponse> {
     return this.userService.getUserInformation(user.sub);

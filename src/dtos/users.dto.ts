@@ -8,3 +8,4 @@ export class EditUserInformationDto extends PickType(AuthSignupDto, [
     'lastName',
     'phoneNumber'
   ]) {}
+  
