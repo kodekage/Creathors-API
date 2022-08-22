@@ -1,11 +1,15 @@
 import { ValidationPipe, VersioningType } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { CorsOptions } from '@nestjs/common/interfaces/external/cors-options.interface';
 import { middleware } from 'express-ctx';
 import { AppModule } from './app.module';
+import { corsConfig } from './configs/cors';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const cors: boolean | CorsOptions = process.env.NODE_ENV !== 'production' ? true : corsConfig
+
+  const app = await NestFactory.create(AppModule, { cors });
 
   app.setGlobalPrefix('api');
   app.enableVersioning({
