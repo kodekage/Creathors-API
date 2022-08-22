@@ -1,5 +1,6 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
-import { EditUserInformationDto } from 'src/dtos/users.dto';
+import * as argon2 from 'argon2';
+import { ChangePasswordSecuritySettingsDto, EditUserInformationDto } from 'src/dtos/users.dto';
 import { UserInformationResponse } from 'src/lib/responses/users.response';
 import { PrismaService } from 'src/lib/services/prisma.service';
 
@@ -50,5 +51,18 @@ export class UsersService {
     };
 
     return data;
+  }
+
+  public async changeUserPassword(userId: string, body: ChangePasswordSecuritySettingsDto): Promise<null> {
+    const user = await this.prismaService.user.findFirst({ where: { id: userId }, select: { id: true, password: true }});
+    const validPassword = await argon2.verify(user.password, body.currentPassword);
+
+    if (!validPassword) throw new BadRequestException('the current password field value is incorrect');
+    if (body.newPassword !== body.confirmNewPassword) throw new BadRequestException('password mis-match');
+    
+    const newPasswordHash = await argon2.hash(body.newPassword);
+    await this.prismaService.user.update({ where: { id: userId }, data: { password: newPasswordHash}});
+
+    return null
   }
 }
