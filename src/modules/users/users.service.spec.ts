@@ -27,7 +27,7 @@ describe('UsersService', () => {
 
   describe('getUserInformation', () => {
     test('should return profile info', async () => {
-      // Act
+      // Arrange
       const expected: UserInformationResponse = {
         id: 'c4ae9199-2c5b-4d53-94dd-47855995e261',
         firstName: 'Prosper',
@@ -41,17 +41,19 @@ describe('UsersService', () => {
       // Act
       const result = await userService.getUserInformation(expected.id)
 
+      // Assert
       expect(MockPrismaService.user.findFirst).toBeCalled();
       expect(result).toEqual(expected);
     })
 
     test('should throw bad request error if query errors', async () => {
-      // Act
+      // Arrange
       MockPrismaService.user.findFirst.mockRejectedValueOnce(new BadRequestException('bad request'))
 
       // Act
       const result = userService.getUserInformation(userId)
 
+      // Assert
       expect(MockPrismaService.user.findFirst).toBeCalled();
       expect(result).rejects.toThrowError();
     })
