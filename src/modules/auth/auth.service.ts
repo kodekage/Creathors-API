@@ -175,17 +175,19 @@ export class AuthService {
             })),
           },
         },
-        withdrawalAccounts: containsWithdrawalAccount && {
-          create: [
-            {
-              bankCode: body.withdrawalAccount?.bankCode,
-              bankName: body.withdrawalAccount?.bankName,
-              accountName: body.withdrawalAccount?.name,
-              accountNumber: body.withdrawalAccount?.number,
-              currencyId: body.withdrawalAccount?.currencyId,
-            },
-          ],
-        },
+        withdrawalAccounts: containsWithdrawalAccount
+          ? {
+              create: [
+                {
+                  bankCode: body.withdrawalAccount?.bankCode,
+                  bankName: body.withdrawalAccount?.bankName,
+                  accountName: body.withdrawalAccount?.name,
+                  accountNumber: body.withdrawalAccount?.number,
+                  currencyId: body.withdrawalAccount?.currencyId,
+                },
+              ],
+            }
+          : {},
       },
     });
 
