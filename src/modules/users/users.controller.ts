@@ -16,17 +16,12 @@ import {
   EditUserInformationDto,
 } from 'src/dtos/users.dto';
 import { RequestUser } from 'src/lib/decorators/requestUser.docorator';
-import { HttpExceptionFilter } from 'src/lib/exceptions/httpExecption.filter';
-import { PrismaClientKnownErrorsExceptionFiler } from 'src/lib/exceptions/prismaException.filter';
-import { ApiResponseInterceptor } from 'src/lib/interceptors/response.interceptor';
 import { UserInformationResponse } from 'src/lib/responses/users.response';
 import { DecodedJwt } from 'src/types/auth';
 import { AccessTokenAuthGuard } from '../auth/guards/accessToken.guard';
 import { UsersService } from './users.service';
 
 @Controller('users')
-@UseInterceptors(ApiResponseInterceptor)
-@UseFilters(PrismaClientKnownErrorsExceptionFiler, HttpExceptionFilter)
 @ApiTags('Users')
 export class UsersController {
   constructor(private userService: UsersService) {}

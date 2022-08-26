@@ -12,7 +12,7 @@ import { UsersService } from './users.service';
 
 describe('UsersService', () => {
   let userService: UsersService;
-  const userId: string = 'c4ae9199-2c5b-4d53-94dd-47855995e261';
+  const userId = 'c4ae9199-2c5b-4d53-94dd-47855995e261';
 
   beforeEach(async () => {
     jest.clearAllMocks();

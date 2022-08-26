@@ -6,12 +6,23 @@ import {
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { Request, Response } from 'express';
+import { PinoLogger } from 'nestjs-pino';
 import { ErrorResponseDto } from 'src/dtos/response.dto';
 import { ApiResponseStatus } from 'src/enums/apiResponseStatus';
 import { KnownPrismaExecptionErrors } from 'src/enums/prisma';
 
 @Catch(Prisma.PrismaClientKnownRequestError)
 export class PrismaClientKnownErrorsExceptionFiler implements ExceptionFilter {
+  private readonly logContext: (functionName: string) => string;
+
+  constructor(
+    private logger: PinoLogger,
+  ) {
+    this.logContext = (functionName: string): string => {
+      return `PrismaClientKnownErrorsExceptionFiler.${functionName}`;
+    };
+  }
+
   catch(exception: Prisma.PrismaClientKnownRequestError, host: ArgumentsHost) {
     const ctx = host.switchToHttp();
     const response = ctx.getResponse<Response>();
@@ -31,6 +42,13 @@ export class PrismaClientKnownErrorsExceptionFiler implements ExceptionFilter {
           })),
           source: request.url,
         };
+        this.logger.error(
+          {
+            method: this.logContext('catch'),
+            error,
+          },
+          KnownPrismaExecptionErrors.FOREIGN_KEY_CONSTRIANTS,
+        );
         return response.status(HttpStatus.BAD_REQUEST).json(error);
       case 'P2003':
         error = {
@@ -41,6 +59,14 @@ export class PrismaClientKnownErrorsExceptionFiler implements ExceptionFilter {
           details: exception.meta,
           source: request.url,
         };
+
+        this.logger.error(
+          {
+            method: this.logContext('catch'),
+            error,
+          },
+          KnownPrismaExecptionErrors.FOREIGN_KEY_CONSTRIANTS,
+        );
         return response.status(HttpStatus.BAD_REQUEST).json(error);
     }
 

@@ -4,7 +4,7 @@ import { WithdrawalsController } from './withdrawals.controller';
 import { SharedModule } from 'src/modules/shared.module';
 
 @Module({
-  imports: [],
+  imports: [SharedModule],
   providers: [WithdrawalsService],
   controllers: [WithdrawalsController],
 })

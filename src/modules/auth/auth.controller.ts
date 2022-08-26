@@ -23,9 +23,6 @@ import {
   AuthSignupDto,
 } from 'src/dtos/auth.dto';
 import { ResponseDto } from 'src/dtos/response.dto';
-import { HttpExceptionFilter } from 'src/lib/exceptions/httpExecption.filter';
-import { PrismaClientKnownErrorsExceptionFiler } from 'src/lib/exceptions/prismaException.filter';
-import { ApiResponseInterceptor } from 'src/lib/interceptors/response.interceptor';
 import {
   AuthForgotPasswordResponse,
   AuthTokens,
@@ -37,8 +34,6 @@ import { AuthService } from './auth.service';
 import { RefreshTokenAuthGuard } from './guards/refreshToken.guard';
 
 @Controller('auth')
-@UseInterceptors(ApiResponseInterceptor)
-@UseFilters(PrismaClientKnownErrorsExceptionFiler, HttpExceptionFilter)
 @ApiTags('Auth')
 export class AuthController {
   constructor(private authService: AuthService) {}

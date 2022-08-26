@@ -2,6 +2,7 @@ import { createMock } from '@golevelup/ts-jest';
 import { PinoLogger } from 'nestjs-pino';
 import { ExecutionContext } from '@nestjs/common';
 import { NotificationService } from 'src/lib/services/notification.service';
+import { DecodedJwt } from 'src/types/auth';
 
 export const MockPrismaService = {
   user: {
@@ -28,6 +29,13 @@ export const MockPrismaService = {
     create: jest.fn().mockResolvedValue({}),
     delete: jest.fn().mockResolvedValue({}),
   },
+  withdrawalAccount: {
+    findMany: jest.fn().mockResolvedValue([]),
+    findUnique: jest.fn().mockResolvedValue({}),
+    update: jest.fn().mockResolvedValue({}),
+    create: jest.fn().mockResolvedValue({}),
+    delete: jest.fn().mockResolvedValue({}),
+  }
 };
 
 export const MockNotificationService = createMock<NotificationService>();
@@ -75,3 +83,11 @@ export const MockRefreshTokenAuthGuard = {
 
 export const mockRefreshToken =
   'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI4NTRlNGRmMC00YzNjLTQxYmQtOTM0YS1kY2Y0NjAxMDQ5MTIiLCJlbWFpbCI6Im9wYXJhcHJvc3Blcjc5QGdtYWlsLmNvbSIsImlhdCI6MTY2MDcyNjE3OSwiZXhwIjoxNjYxMzMwOTc5LCJqdGkiOiJmMWIxNzI5Mi0xYzgyLTQ4YjYtYWQwZC0zYWNlNDEwYzc3NGYifQ.9DqKc8TY_mnAvXsnWcO9Jg_07XOZ_TwTovE2ywB82vo';
+
+export const mockUser: DecodedJwt = {
+  sub: 'c4ae9199-2c5b-4d53-94dd-47855995e261',
+  jti: 'c4ae9199-2c5b-4d53-94dd-47855995e261',
+  exp: 123456789,
+  iat: 123456709,
+  email: 'test@test.test',
+};

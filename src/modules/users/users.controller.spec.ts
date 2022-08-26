@@ -56,7 +56,7 @@ describe('UsersController', () => {
       };
       jest
         .spyOn(usersService, 'getUserInformation')
-        .mockImplementation(async () => expected);
+        .mockImplementationOnce(async () => expected);
 
       // Act
       const result = await usersController.getUserInformation(user);
