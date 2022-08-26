@@ -12,8 +12,12 @@ import { ResponseDto } from 'src/dtos/response.dto';
 import {
   ChangePasswordSecuritySettingsDto,
   EditUserInformationDto,
+  EditUserNotificationPreferenceDto,
+  UserNotificationPreferenceDto,
 } from 'src/dtos/users.dto';
+import { Constants } from 'src/lib/constants';
 import { RequestUser } from 'src/lib/decorators/requestUser.docorator';
+import { ResponseMessage } from 'src/lib/decorators/responseMessage.decorator';
 import { UserInformationResponse } from 'src/lib/responses/users.response';
 import { DecodedJwt } from 'src/types/auth';
 import { AccessTokenAuthGuard } from '../auth/guards/accessToken.guard';
@@ -22,9 +26,11 @@ import { UsersService } from './users.service';
 @Controller('users')
 @ApiTags('Users')
 export class UsersController {
+  [x: string]: any;
   constructor(private userService: UsersService) {}
 
   @Get('info')
+  @ResponseMessage(Constants.UserInfoMessage)
   @UseGuards(AccessTokenAuthGuard)
   @HttpCode(HttpStatus.OK)
   @ApiResponse({ type: () => ResponseDto<UserInformationResponse> })
@@ -35,6 +41,7 @@ export class UsersController {
   }
 
   @Put('info/edit')
+  @ResponseMessage(Constants.EditUserInfoMessage)
   @UseGuards(AccessTokenAuthGuard)
   @HttpCode(HttpStatus.OK)
   @ApiResponse({ type: () => ResponseDto<EditUserInformationDto> })
@@ -46,6 +53,7 @@ export class UsersController {
   }
 
   @Put('security/change-password')
+  @ResponseMessage(Constants.ChangeUserPasswrodMessage)
   @UseGuards(AccessTokenAuthGuard)
   @HttpCode(HttpStatus.OK)
   @ApiResponse({ type: () => ResponseDto<null> })
@@ -54,5 +62,28 @@ export class UsersController {
     @Body() body: ChangePasswordSecuritySettingsDto,
   ): Promise<null> {
     return this.userService.changeUserPassword(user.sub, body);
+  }
+
+  @Get('notification-preferences')
+  @ResponseMessage(Constants.GetNotificationPreferenceMessage)
+  @UseGuards(AccessTokenAuthGuard)
+  @HttpCode(HttpStatus.OK)
+  @ApiResponse({ type: () => ResponseDto<UserNotificationPreferenceDto> })
+  public getUserNotificationPreference(
+    @RequestUser() user: DecodedJwt,
+  ): Promise<UserNotificationPreferenceDto> {
+    return this.userService.getNotificationPreference(user.sub);
+  }
+
+  @Put('notification-preferences')
+  @ResponseMessage(Constants.UpdateUserNotificationPreferenceMessage)
+  @UseGuards(AccessTokenAuthGuard)
+  @HttpCode(HttpStatus.OK)
+  @ApiResponse({ type: () => ResponseDto<UserNotificationPreferenceDto> })
+  public editUserNotificationPreference(
+    @RequestUser() user: DecodedJwt,
+    @Body() body: EditUserNotificationPreferenceDto,
+  ): Promise<UserNotificationPreferenceDto> {
+    return this.userService.editNotificationPreference(user.sub, body);
   }
 }

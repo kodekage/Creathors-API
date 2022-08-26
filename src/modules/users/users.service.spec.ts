@@ -4,10 +4,12 @@ import * as argon2 from 'argon2';
 import {
   ChangePasswordSecuritySettingsDto,
   EditUserInformationDto,
+  EditUserNotificationPreferenceDto,
+  UserNotificationPreferenceDto,
 } from 'src/dtos/users.dto';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
 import { UserInformationResponse } from 'src/lib/responses/users.response';
-import { MockPrismaService } from 'src/utils/testMocks';
+import { MockPrismaService, mockUser } from 'src/utils/testMocks';
 import { UsersService } from './users.service';
 
 describe('UsersService', () => {
@@ -144,6 +146,78 @@ describe('UsersService', () => {
       // Arrange
       expect(MockPrismaService.user.update).toBeCalled();
       expect(result).toBeNull();
+    });
+  });
+
+  describe('getNotificationPreference', () => {
+    test('should return user notification settings', async () => {
+      // Arrange
+      const expected: UserNotificationPreferenceDto = {
+        id: 'c4ae9199-2c5b-4d53-94dd-47855995e261',
+        login: {
+          email: true,
+          push: true,
+        },
+        transaction: {
+          email: false,
+          push: true,
+        },
+      };
+      MockPrismaService.userNotificationConfiguration.findFirst.mockResolvedValueOnce(
+        {
+          id: expected.id,
+          loginEmailAlert: true,
+          loginPushAlert: true,
+          transactionEmailAlert: false,
+          transactionPushAlert: true,
+        },
+      );
+
+      // Act
+      const result = await userService.getNotificationPreference(mockUser.sub);
+
+      // Assert
+      expect(
+        MockPrismaService.userNotificationConfiguration.findFirst,
+      ).toBeCalled();
+      expect(result).toEqual(expected);
+    });
+  });
+
+  describe('editNotificationPreference', () => {
+    test('should update user notification settings', async () => {
+      // Arrange
+      const data: EditUserNotificationPreferenceDto = {
+        login: {
+          email: true,
+          push: true,
+        },
+        transaction: {
+          email: false,
+          push: true,
+        },
+      };
+      MockPrismaService.userNotificationConfiguration.update.mockResolvedValueOnce(
+        {
+          id: mockUser.sub,
+          loginEmailAlert: true,
+          loginPushAlert: true,
+          transactionEmailAlert: false,
+          transactionPushAlert: true,
+        },
+      );
+
+      // Act
+      const result = await userService.editNotificationPreference(
+        mockUser.sub,
+        data,
+      );
+
+      // Assert
+      expect(
+        MockPrismaService.userNotificationConfiguration.update,
+      ).toBeCalled();
+      expect(result).toEqual({ ...data, id: mockUser.sub });
     });
   });
 });

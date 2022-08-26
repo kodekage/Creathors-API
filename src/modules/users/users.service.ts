@@ -3,6 +3,8 @@ import * as argon2 from 'argon2';
 import {
   ChangePasswordSecuritySettingsDto,
   EditUserInformationDto,
+  EditUserNotificationPreferenceDto,
+  UserNotificationPreferenceDto,
 } from 'src/dtos/users.dto';
 import { IUsersService } from 'src/interfaces/iUsersService';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
@@ -84,5 +86,54 @@ export class UsersService implements IUsersService {
     });
 
     return null;
+  }
+
+  public async getNotificationPreference(
+    userId: string,
+  ): Promise<UserNotificationPreferenceDto> {
+    const user =
+      await this.prismaRepository.userNotificationConfiguration.findFirst({
+        where: { userId },
+      });
+
+    return {
+      id: user.id,
+      login: {
+        email: user.loginEmailAlert,
+        push: user.loginPushAlert,
+      },
+      transaction: {
+        email: user.transactionEmailAlert,
+        push: user.transactionPushAlert,
+      },
+    };
+  }
+
+  public async editNotificationPreference(
+    userId: string,
+    data: EditUserNotificationPreferenceDto,
+  ): Promise<UserNotificationPreferenceDto> {
+    const user =
+      await this.prismaRepository.userNotificationConfiguration.update({
+        where: { userId },
+        data: {
+          loginEmailAlert: data.login.email,
+          loginPushAlert: data.login.push,
+          transactionEmailAlert: data.transaction.email,
+          transactionPushAlert: data.transaction.push,
+        },
+      });
+
+    return {
+      id: user.id,
+      login: {
+        email: user.loginEmailAlert,
+        push: user.loginPushAlert,
+      },
+      transaction: {
+        email: user.transactionEmailAlert,
+        push: user.transactionPushAlert,
+      },
+    };
   }
 }
