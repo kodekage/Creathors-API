@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { PinoLogger } from 'nestjs-pino';
 import { WithdrawalAccountDto } from 'src/dtos/account.dto';
 import { IWithdrawalAccountsService } from 'src/interfaces/iWithdrawalAccountsService';
@@ -96,7 +96,9 @@ export class WithdrawalAccountsService implements IWithdrawalAccountsService {
     return response;
   }
 
-  public async removeWithdrawalAccount(accountId: string): Promise<WithdrawalAccountResponse> {
+  public async removeWithdrawalAccount(
+    accountId: string,
+  ): Promise<WithdrawalAccountResponse> {
     this.logger.info(
       { method: this.logContext('removeWithdrawalAccount') },
       'Removing withdrawal account',
@@ -111,8 +113,8 @@ export class WithdrawalAccountsService implements IWithdrawalAccountsService {
         bankCode: true,
         bankName: true,
       },
-      where: { id: accountId }
-    })
+      where: { id: accountId },
+    });
 
     const response: WithdrawalAccountResponse = {
       id: account.id,

@@ -5,9 +5,7 @@ import {
   HttpCode,
   HttpStatus,
   Put,
-  UseFilters,
   UseGuards,
-  UseInterceptors,
 } from '@nestjs/common';
 import { ApiResponse, ApiTags } from '@nestjs/swagger';
 import { ResponseDto } from 'src/dtos/response.dto';

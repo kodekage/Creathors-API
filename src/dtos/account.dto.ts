@@ -1,6 +1,5 @@
-import { ApiProperty, PickType } from '@nestjs/swagger';
+import { ApiProperty } from '@nestjs/swagger';
 import { IsNotEmpty, IsString, IsUUID } from 'class-validator';
-import { WithdrawalAccountResponse } from 'src/lib/responses/withdrawalAccount.response';
 
 export class WithdrawalAccountDto {
   @IsString()

@@ -3,7 +3,6 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { PinoLogger } from 'nestjs-pino';
 import { WithdrawalAccountDto } from 'src/dtos/account.dto';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
-import { WithdrawalAccountResponse } from 'src/lib/responses/withdrawalAccount.response';
 import {
   MockPinoLogger,
   MockPrismaService,
@@ -114,13 +113,11 @@ describe('WithdrawalAccountsService', () => {
   describe('removeWithdrawalAccount', () => {
     test('should remove user withrawal accounts for a valid user', async () => {
       // Arrange
-      MockPrismaService.withdrawalAccount.delete.mockResolvedValueOnce(
-        {
-          ...mockWithdrawalAccountResponse,
-          accountNumber: mockWithdrawalAccountResponse.number,
-          accountName: mockWithdrawalAccountResponse.name,
-        },
-      );
+      MockPrismaService.withdrawalAccount.delete.mockResolvedValueOnce({
+        ...mockWithdrawalAccountResponse,
+        accountNumber: mockWithdrawalAccountResponse.number,
+        accountName: mockWithdrawalAccountResponse.name,
+      });
 
       // Act
       const result = await withdrawalAccountsService.removeWithdrawalAccount(
@@ -131,5 +128,5 @@ describe('WithdrawalAccountsService', () => {
       expect(MockPrismaService.withdrawalAccount.delete).toBeCalled();
       expect(result).toEqual(mockWithdrawalAccountResponse);
     });
-  })
+  });
 });

@@ -10,7 +10,10 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiResponse, ApiTags } from '@nestjs/swagger';
-import { RemoveWithdrawalAccountDto, WithdrawalAccountDto } from 'src/dtos/account.dto';
+import {
+  RemoveWithdrawalAccountDto,
+  WithdrawalAccountDto,
+} from 'src/dtos/account.dto';
 import { ResponseDto } from 'src/dtos/response.dto';
 import { Constants } from 'src/lib/constants';
 import { RequestUser } from 'src/lib/decorators/requestUser.docorator';
@@ -53,8 +56,9 @@ export class WithdrawalAccountsController {
   @UseGuards(AccessTokenAuthGuard)
   @HttpCode(HttpStatus.OK)
   @ApiResponse({ type: () => ResponseDto<WithdrawalAccountResponse> })
-  public removeUserWithdrawalAccount(@Param() params: RemoveWithdrawalAccountDto): Promise<WithdrawalAccountResponse> {
+  public removeUserWithdrawalAccount(
+    @Param() params: RemoveWithdrawalAccountDto,
+  ): Promise<WithdrawalAccountResponse> {
     return this.withdrawalAccountsService.removeWithdrawalAccount(params.id);
   }
-
 }
