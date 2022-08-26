@@ -4,17 +4,18 @@ import {
   ChangePasswordSecuritySettingsDto,
   EditUserInformationDto,
 } from 'src/dtos/users.dto';
+import { IUsersService } from 'src/interfaces/iUsersService';
+import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
 import { UserInformationResponse } from 'src/lib/responses/users.response';
-import { PrismaService } from 'src/lib/services/prisma.service';
 
 @Injectable()
-export class UsersService {
-  constructor(private prismaService: PrismaService) {}
+export class UsersService implements IUsersService {
+  constructor(private prismaRepository: PrismaRepository) {}
 
   public async getUserInformation(
     userId: string,
   ): Promise<UserInformationResponse> {
-    const user = await this.prismaService.user
+    const user = await this.prismaRepository.user
       .findFirst({ where: { id: userId } })
       .catch((error) => {
         throw new BadRequestException(error);
@@ -36,7 +37,7 @@ export class UsersService {
     userId: string,
     body: EditUserInformationDto,
   ): Promise<EditUserInformationDto> {
-    const user = await this.prismaService.user.update({
+    const user = await this.prismaRepository.user.update({
       where: { id: userId },
       data: {
         email: body.email,
@@ -60,7 +61,7 @@ export class UsersService {
     userId: string,
     body: ChangePasswordSecuritySettingsDto,
   ): Promise<null> {
-    const user = await this.prismaService.user.findFirst({
+    const user = await this.prismaRepository.user.findFirst({
       where: { id: userId },
       select: { id: true, password: true },
     });
@@ -77,7 +78,7 @@ export class UsersService {
       throw new BadRequestException('password mis-match');
 
     const newPasswordHash = await argon2.hash(body.newPassword);
-    await this.prismaService.user.update({
+    await this.prismaRepository.user.update({
       where: { id: userId },
       data: { password: newPasswordHash },
     });
