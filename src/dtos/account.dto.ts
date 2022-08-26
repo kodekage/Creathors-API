@@ -27,3 +27,10 @@ export class WithdrawalAccountDto {
   @ApiProperty({ description: 'User withdrawal bank account name' })
   public name: string;
 }
+
+export class RemoveWithdrawalAccountDto {
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'Withdrawal account id' })
+  public readonly id: string;
+}

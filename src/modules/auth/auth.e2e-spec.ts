@@ -9,7 +9,6 @@ import {
 } from '@nestjs/common';
 import * as request from 'supertest';
 import { AuthModule } from './auth.module';
-import { PrismaService } from 'src/lib/services/prisma.service';
 import { PinoLogger } from 'nestjs-pino';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
@@ -24,11 +23,12 @@ import {
   mockRefreshToken,
   MockRefreshTokenAuthGuard,
 } from 'src/utils/testMocks';
-import { AppModule } from 'src/app.module';
+import { AppModule } from 'src/modules/app.module';
 import { Constants } from 'src/lib/constants';
 import { RefreshTokenAuthGuard } from './guards/refreshToken.guard';
 import * as argon2 from 'argon2';
 import { NotificationService } from 'src/lib/services/notification.service';
+import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
 
 describe('Auth', () => {
   let app: INestApplication;
@@ -45,7 +45,7 @@ describe('Auth', () => {
         },
       ],
     })
-      .overrideProvider(PrismaService)
+      .overrideProvider(PrismaRepository)
       .useValue(MockPrismaService)
       .overrideProvider(NotificationService)
       .useValue(MockNotificationService)

@@ -5,14 +5,14 @@ import {
   ChangePasswordSecuritySettingsDto,
   EditUserInformationDto,
 } from 'src/dtos/users.dto';
+import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
 import { UserInformationResponse } from 'src/lib/responses/users.response';
-import { PrismaService } from 'src/lib/services/prisma.service';
 import { MockPrismaService } from 'src/utils/testMocks';
 import { UsersService } from './users.service';
 
 describe('UsersService', () => {
   let userService: UsersService;
-  const userId: string = 'c4ae9199-2c5b-4d53-94dd-47855995e261';
+  const userId = 'c4ae9199-2c5b-4d53-94dd-47855995e261';
 
   beforeEach(async () => {
     jest.clearAllMocks();
@@ -20,7 +20,7 @@ describe('UsersService', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         UsersService,
-        { provide: PrismaService, useValue: MockPrismaService },
+        { provide: PrismaRepository, useValue: MockPrismaService },
       ],
     }).compile();
 

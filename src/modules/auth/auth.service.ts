@@ -21,7 +21,6 @@ import {
   AuthSigninDto,
   AuthSignupDto,
 } from 'src/dtos/auth.dto';
-import { PrismaService } from 'src/lib/services/prisma.service';
 import { v4 as uuidV4 } from 'uuid';
 import { ConfigService } from '@nestjs/config';
 import { IServiceUrlsConfiguration } from 'src/interfaces/serviceUrls';
@@ -33,10 +32,11 @@ import {
 } from 'src/lib/responses/auth.response';
 import { DecodedJwt, JwtPayload } from 'src/types/auth';
 import { IJwtSecret } from 'src/interfaces/jwt';
+import { IAuthService } from 'src/interfaces/iAuthService';
 import { NotificationService } from 'src/lib/services/notification.service';
-
+import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
 @Injectable()
-export class AuthService {
+export class AuthService implements IAuthService {
   private readonly logContext: (functionName: string) => string;
 
   private async generateTokens(
@@ -83,7 +83,7 @@ export class AuthService {
   }
 
   constructor(
-    private prismaService: PrismaService,
+    private prismaRepository: PrismaRepository,
     @Inject(CACHE_MANAGER) private cacheManager: Cache,
     private jwtService: JwtService,
     private logger: PinoLogger,
@@ -96,7 +96,7 @@ export class AuthService {
   }
 
   public async signIn(body: AuthSigninDto): Promise<AuthUserSigninResponse> {
-    const user = await this.prismaService.user
+    const user = await this.prismaRepository.user
       .findFirstOrThrow({
         where: { email: body.email },
         select: { password: true, id: true, firstName: true, lastName: true },
@@ -137,59 +137,60 @@ export class AuthService {
     const hashPassword = await argon2.hash(body.password);
     const containsWithdrawalAccount = !!body.withdrawalAccount;
 
-    const wallets = await this.prismaService.walletType.findMany({
+    const wallets = await this.prismaRepository.walletType.findMany({
       select: { id: true },
     });
-    const defaultCurrency = await this.prismaService.currency.findFirst({
+    const defaultCurrency = await this.prismaRepository.currency.findFirst({
       where: { code: 'NGN' },
       select: { id: true },
     });
 
-    const user: AuthUserSignupResponse = await this.prismaService.user.create({
-      select: {
-        userName: true,
-        email: true,
-      },
-      data: {
-        firstName: body.firstName,
-        lastName: body.lastName,
-        email: body.email,
-        password: hashPassword,
-        phoneNumber: body.phoneNumber,
-        userName: body.userName,
-        userNotificationConfiguration: {
-          create: {
-            loginPushAlert: true,
-            loginEmailAlert: true,
-            transactionEmailAlert: true,
-            transactionPushAlert: true,
-          },
+    const user: AuthUserSignupResponse =
+      await this.prismaRepository.user.create({
+        select: {
+          userName: true,
+          email: true,
         },
-        userWallets: {
-          createMany: {
-            data: wallets.map((wallet) => ({
-              balance: new Prisma.Decimal(0),
-              walletTypeId: wallet.id,
-              currencyId:
-                body.withdrawalAccount?.currencyId || defaultCurrency.id,
-            })),
+        data: {
+          firstName: body.firstName,
+          lastName: body.lastName,
+          email: body.email,
+          password: hashPassword,
+          phoneNumber: body.phoneNumber,
+          userName: body.userName,
+          userNotificationConfiguration: {
+            create: {
+              loginPushAlert: true,
+              loginEmailAlert: true,
+              transactionEmailAlert: true,
+              transactionPushAlert: true,
+            },
           },
+          userWallets: {
+            createMany: {
+              data: wallets.map((wallet) => ({
+                balance: new Prisma.Decimal(0),
+                walletTypeId: wallet.id,
+                currencyId:
+                  body.withdrawalAccount?.currencyId || defaultCurrency.id,
+              })),
+            },
+          },
+          withdrawalAccounts: containsWithdrawalAccount
+            ? {
+                create: [
+                  {
+                    bankCode: body.withdrawalAccount?.bankCode,
+                    bankName: body.withdrawalAccount?.bankName,
+                    accountName: body.withdrawalAccount?.name,
+                    accountNumber: body.withdrawalAccount?.number,
+                    currencyId: body.withdrawalAccount?.currencyId,
+                  },
+                ],
+              }
+            : {},
         },
-        withdrawalAccounts: containsWithdrawalAccount
-          ? {
-              create: [
-                {
-                  bankCode: body.withdrawalAccount?.bankCode,
-                  bankName: body.withdrawalAccount?.bankName,
-                  accountName: body.withdrawalAccount?.name,
-                  accountNumber: body.withdrawalAccount?.number,
-                  currencyId: body.withdrawalAccount?.currencyId,
-                },
-              ],
-            }
-          : {},
-      },
-    });
+      });
 
     return user;
   }
@@ -199,7 +200,7 @@ export class AuthService {
 
     if (!isTokenValid) throw new ForbiddenException('invalid token');
 
-    await this.prismaService.user
+    await this.prismaRepository.user
       .findFirstOrThrow({
         where: { id: body.sub },
       })
@@ -234,7 +235,7 @@ export class AuthService {
   public async forgotPassword(
     body: AuthForgotPasswordDto,
   ): Promise<AuthForgotPasswordResponse> {
-    await this.prismaService.user
+    await this.prismaRepository.user
       .findFirstOrThrow({
         where: { email: body.email },
       })
@@ -278,7 +279,7 @@ export class AuthService {
 
     const newPasswordHash = await argon2.hash(body.password);
 
-    await this.prismaService.user.update({
+    await this.prismaRepository.user.update({
       where: { email: tokenEmail },
       data: {
         password: newPasswordHash,

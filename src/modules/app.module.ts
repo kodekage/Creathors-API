@@ -1,0 +1,29 @@
+import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
+import { JwtSecretConfiguration } from '../configs/jwt';
+import { MailgunConfiguration } from '../configs/mailer';
+import { RedisConfiguration } from '../configs/redis';
+import { ServiceUrlsConfiguration } from '../configs/serviceUrls';
+import { WalletsModule } from './accounts/wallets/wallets.module';
+import { WithdrawalAccountsModule } from './accounts/withdrawals/withdrawals.module';
+import { AuthModule } from './auth/auth.module';
+import { UsersModule } from './users/users.module';
+
+@Module({
+  imports: [
+    AuthModule,
+    UsersModule,
+    WalletsModule,
+    WithdrawalAccountsModule,
+    ConfigModule.forRoot({
+      isGlobal: true,
+      load: [
+        RedisConfiguration,
+        MailgunConfiguration,
+        JwtSecretConfiguration,
+        ServiceUrlsConfiguration,
+      ],
+    }),
+  ],
+})
+export class AppModule {}

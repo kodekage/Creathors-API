@@ -3,8 +3,8 @@ import {
   ChangePasswordSecuritySettingsDto,
   EditUserInformationDto,
 } from 'src/dtos/users.dto';
+import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
 import { UserInformationResponse } from 'src/lib/responses/users.response';
-import { PrismaService } from 'src/lib/services/prisma.service';
 import { DecodedJwt } from 'src/types/auth';
 import { MockPrismaService } from 'src/utils/testMocks';
 import { UsersController } from './users.controller';
@@ -27,7 +27,7 @@ describe('UsersController', () => {
       controllers: [UsersController],
       providers: [
         UsersService,
-        { provide: PrismaService, useValue: MockPrismaService },
+        { provide: PrismaRepository, useValue: MockPrismaService },
       ],
     }).compile();
 
@@ -56,7 +56,7 @@ describe('UsersController', () => {
       };
       jest
         .spyOn(usersService, 'getUserInformation')
-        .mockImplementation(async () => expected);
+        .mockImplementationOnce(async () => expected);
 
       // Act
       const result = await usersController.getUserInformation(user);

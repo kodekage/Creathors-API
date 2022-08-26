@@ -4,7 +4,7 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { IJwtSecret } from 'src/interfaces/jwt';
 import { DecodedJwt } from 'src/types/auth';
-import { PrismaService } from 'src/lib/services/prisma.service';
+import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
 
 @Injectable()
 export class AccessTokenStrategy extends PassportStrategy(
@@ -13,7 +13,7 @@ export class AccessTokenStrategy extends PassportStrategy(
 ) {
   constructor(
     configService: ConfigService,
-    private prismaService: PrismaService,
+    private prismaRepository: PrismaRepository,
   ) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
@@ -22,7 +22,7 @@ export class AccessTokenStrategy extends PassportStrategy(
   }
 
   validate(payload: DecodedJwt): DecodedJwt {
-    const user = this.prismaService.user
+    const user = this.prismaRepository.user
       .findFirstOrThrow({ where: { id: payload.sub } })
       .catch(() => {
         throw new UnauthorizedException();

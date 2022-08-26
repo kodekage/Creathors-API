@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { SharedModule } from 'src/shared.module';
+import { SharedModule } from 'src/modules/shared.module';
 import { UsersController } from './users.controller';
 import { UsersService } from './users.service';
 

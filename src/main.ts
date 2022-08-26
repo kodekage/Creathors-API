@@ -3,7 +3,7 @@ import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { CorsOptions } from '@nestjs/common/interfaces/external/cors-options.interface';
 import { middleware } from 'express-ctx';
-import { AppModule } from './app.module';
+import { AppModule } from './modules/app.module';
 import { corsConfig } from './configs/cors';
 
 async function bootstrap() {

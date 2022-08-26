@@ -88,7 +88,7 @@ model UserNotificationConfiguration {
   transactionPushAlert  Boolean @db.Boolean
   transactionEmailAlert Boolean @db.Boolean
 
-  user                  User @relation(fields: [userId], references: [id])
+  user                  User @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId                String @unique
 
   createdAt             DateTime @default(now())
@@ -134,7 +134,7 @@ model WalletType {
 model WithdrawalAccount {
   id String @id @default(uuid())
   accountName           String                  @db.VarChar(200)
-  accountNumber         String                  @db.VarChar(50)
+  accountNumber         String                  @db.VarChar(50) @unique
   bankName              String                  @db.VarChar(200)
   bankCode              String                  @db.VarChar(10)
 
