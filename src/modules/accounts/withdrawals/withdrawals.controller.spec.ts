@@ -1,6 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { PinoLogger } from 'nestjs-pino';
-import { WithdrawalAccountDto } from 'src/dtos/account.dto';
+import { async } from 'rxjs';
+import { RemoveWithdrawalAccountDto, WithdrawalAccountDto } from 'src/dtos/account.dto';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
 import { WithdrawalAccountResponse } from 'src/lib/responses/withdrawalAccount.response';
 import {
@@ -84,4 +85,22 @@ describe('WithdrawalAccountsController', () => {
       expect(result).toStrictEqual([mockWithdrawalAccountResponse]);
     });
   });
+
+  describe('removeUserWithdrawalAccount', () => {
+    test('should remove user withrawal accounts for a valid user', async () => {
+      // Arrange
+      const params: RemoveWithdrawalAccountDto = {
+        id: mockWithdrawalAccountResponse.id,
+      } 
+      jest
+      .spyOn(withdrawalAccountsService, 'removeWithdrawalAccount').mockImplementationOnce(async () => mockWithdrawalAccountResponse)
+
+      // Act
+      const result = await withdrawalAccountsController.removeUserWithdrawalAccount(params);
+
+      // Assert
+      expect(withdrawalAccountsService.removeWithdrawalAccount).toBeCalled();
+      expect(result).toEqual(mockWithdrawalAccountResponse);
+    });
+  })
 });

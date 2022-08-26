@@ -95,4 +95,37 @@ export class WithdrawalAccountsService implements IWithdrawalAccountsService {
 
     return response;
   }
+
+  public async removeWithdrawalAccount(accountId: string): Promise<WithdrawalAccountResponse> {
+    this.logger.info(
+      { method: this.logContext('removeWithdrawalAccount') },
+      'Removing withdrawal account',
+    );
+
+    const account = await this.prismaRepository.withdrawalAccount.delete({
+      select: {
+        currency: true,
+        id: true,
+        accountName: true,
+        accountNumber: true,
+        bankCode: true,
+        bankName: true,
+      },
+      where: { id: accountId }
+    })
+
+    const response: WithdrawalAccountResponse = {
+      id: account.id,
+      name: account.accountName,
+      number: account.accountNumber,
+      bankCode: account.bankCode,
+      bankName: account.bankName,
+      currency: {
+        code: account.currency.code,
+        symbol: account.currency.symbol,
+      },
+    };
+
+    return response;
+  }
 }

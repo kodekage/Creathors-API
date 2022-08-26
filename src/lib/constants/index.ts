@@ -11,4 +11,5 @@ export class Constants {
   public static readonly WithsrawalAccountCreated =
     'Withdrawal account created';
   public static readonly WithsrawalAccountFetched = 'Withdrawal account list';
+  public static readonly WithsrawalAccountRemoved = 'Withdrawal account deleted';
 }

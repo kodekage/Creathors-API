@@ -110,4 +110,26 @@ describe('WithdrawalAccountsService', () => {
       expect(result).toEqual([mockWithdrawalAccountResponse]);
     });
   });
+
+  describe('removeWithdrawalAccount', () => {
+    test('should remove user withrawal accounts for a valid user', async () => {
+      // Arrange
+      MockPrismaService.withdrawalAccount.delete.mockResolvedValueOnce(
+        {
+          ...mockWithdrawalAccountResponse,
+          accountNumber: mockWithdrawalAccountResponse.number,
+          accountName: mockWithdrawalAccountResponse.name,
+        },
+      );
+
+      // Act
+      const result = await withdrawalAccountsService.removeWithdrawalAccount(
+        mockWithdrawalAccountResponse.id,
+      );
+
+      // Assert
+      expect(MockPrismaService.withdrawalAccount.delete).toBeCalled();
+      expect(result).toEqual(mockWithdrawalAccountResponse);
+    });
+  })
 });
