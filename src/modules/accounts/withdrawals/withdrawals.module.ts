@@ -1,11 +1,11 @@
 import { Module } from '@nestjs/common';
-import { WithdrawalsService } from './withdrawals.service';
-import { WithdrawalsController } from './withdrawals.controller';
+import { WithdrawalAccountsService } from './withdrawals.service';
+import { WithdrawalAccountsController } from './withdrawalAccounts.controller';
 import { SharedModule } from 'src/modules/shared.module';
 
 @Module({
   imports: [SharedModule],
-  providers: [WithdrawalsService],
-  controllers: [WithdrawalsController],
+  providers: [WithdrawalAccountsService],
+  controllers: [WithdrawalAccountsController],
 })
-export class WithdrawalsModule {}
+export class WithdrawalAccountsModule {}

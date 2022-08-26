@@ -3,6 +3,7 @@ import { PinoLogger } from 'nestjs-pino';
 import { ExecutionContext } from '@nestjs/common';
 import { NotificationService } from 'src/lib/services/notification.service';
 import { DecodedJwt } from 'src/types/auth';
+import { WithdrawalAccountResponse } from 'src/lib/responses/withdrawalAccount.response';
 
 export const MockPrismaService = {
   user: {
@@ -35,7 +36,7 @@ export const MockPrismaService = {
     update: jest.fn().mockResolvedValue({}),
     create: jest.fn().mockResolvedValue({}),
     delete: jest.fn().mockResolvedValue({}),
-  }
+  },
 };
 
 export const MockNotificationService = createMock<NotificationService>();
@@ -90,4 +91,16 @@ export const mockUser: DecodedJwt = {
   exp: 123456789,
   iat: 123456709,
   email: 'test@test.test',
+};
+
+export const mockWithdrawalAccountResponse: WithdrawalAccountResponse = {
+  id: mockUser.sub,
+  name: 'Prosper Opara',
+  number: '0690000031',
+  bankCode: '044',
+  bankName: 'Access Bank',
+  currency: {
+    code: 'NGN',
+    symbol: 'NGN',
+  },
 };

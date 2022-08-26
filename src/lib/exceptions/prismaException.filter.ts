@@ -15,9 +15,7 @@ import { KnownPrismaExecptionErrors } from 'src/enums/prisma';
 export class PrismaClientKnownErrorsExceptionFiler implements ExceptionFilter {
   private readonly logContext: (functionName: string) => string;
 
-  constructor(
-    private logger: PinoLogger,
-  ) {
+  constructor(private logger: PinoLogger) {
     this.logContext = (functionName: string): string => {
       return `PrismaClientKnownErrorsExceptionFiler.${functionName}`;
     };

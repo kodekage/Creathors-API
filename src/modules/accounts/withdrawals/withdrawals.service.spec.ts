@@ -4,26 +4,35 @@ import { PinoLogger } from 'nestjs-pino';
 import { WithdrawalAccountDto } from 'src/dtos/account.dto';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
 import { WithdrawalAccountResponse } from 'src/lib/responses/withdrawalAccount.response';
-import { MockPinoLogger, MockPrismaService, mockUser } from 'src/utils/testMocks';
-import { WithdrawalsService } from './withdrawals.service';
+import {
+  MockPinoLogger,
+  MockPrismaService,
+  mockUser,
+  mockWithdrawalAccountResponse,
+} from 'src/utils/testMocks';
+import { WithdrawalAccountsService } from './withdrawals.service';
 
-describe('WithdrawalsService', () => {
-  let withdrawalService: WithdrawalsService;
+describe('WithdrawalAccountsService', () => {
+  let withdrawalAccountsService: WithdrawalAccountsService;
 
   beforeEach(async () => {
+    jest.clearAllMocks();
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
-        WithdrawalsService,
+        WithdrawalAccountsService,
         { provide: PrismaRepository, useValue: MockPrismaService },
         { provide: PinoLogger, useValue: MockPinoLogger },
       ],
     }).compile();
 
-    withdrawalService = module.get<WithdrawalsService>(WithdrawalsService);
+    withdrawalAccountsService = module.get<WithdrawalAccountsService>(
+      WithdrawalAccountsService,
+    );
   });
 
-  it('should be defined', () => {
-    expect(withdrawalService).toBeDefined();
+  test('should be defined', () => {
+    expect(withdrawalAccountsService).toBeDefined();
   });
 
   describe('addWithdrawalAccount', () => {
@@ -36,25 +45,21 @@ describe('WithdrawalsService', () => {
         bankName: 'Access Bank',
         currencyId: '0d9af578-f8da-4480-9440-f3190a3a7f3b',
       };
-      const expected: WithdrawalAccountResponse = {
-        id: mockUser.sub,
-        name: 'Prosper Opara',
-        number: '0690000031',
-        bankCode: '044',
-        bankName: 'Access Bank',
-        currency: {
-          code: 'NGN',
-          symbol: 'NGN',
-        },
-      };
-      MockPrismaService.withdrawalAccount.create.mockResolvedValueOnce({ ...expected, accountNumber: expected.number, accountName: expected.name });
+      MockPrismaService.withdrawalAccount.create.mockResolvedValueOnce({
+        ...mockWithdrawalAccountResponse,
+        accountNumber: mockWithdrawalAccountResponse.number,
+        accountName: mockWithdrawalAccountResponse.name,
+      });
 
       // Act
-      const result = await withdrawalService.addWithdrawalAccount(mockUser.sub, body);
+      const result = await withdrawalAccountsService.addWithdrawalAccount(
+        mockUser.sub,
+        body,
+      );
 
       // Arrange
       expect(MockPrismaService.withdrawalAccount.create).toBeCalled();
-      expect(result).toEqual(expected);
+      expect(result).toEqual(mockWithdrawalAccountResponse);
     });
 
     test('should throw error when attempting to add already existing account number', async () => {
@@ -66,14 +71,43 @@ describe('WithdrawalsService', () => {
         bankName: 'Access Bank',
         currencyId: '0d9af578-f8da-4480-9440-f3190a3a7f3b',
       };
-      MockPrismaService.withdrawalAccount.create.mockRejectedValueOnce(new BadRequestException('Request body contains already existing data'),);
+      MockPrismaService.withdrawalAccount.create.mockRejectedValueOnce(
+        new BadRequestException('Request body contains already existing data'),
+      );
 
       // Act
-      const result = withdrawalService.addWithdrawalAccount(mockUser.sub, body);
+      const result = withdrawalAccountsService.addWithdrawalAccount(
+        mockUser.sub,
+        body,
+      );
 
       // Arrange
       expect(MockPrismaService.withdrawalAccount.create).toBeCalled();
-      expect(result).rejects.toThrowError('Request body contains already existing data')
+      expect(result).rejects.toThrowError(
+        'Request body contains already existing data',
+      );
+    });
+  });
+
+  describe('getWithdrawalAccounts', () => {
+    test('should return list of user withrawal accounts', async () => {
+      // Arrange
+      MockPrismaService.withdrawalAccount.findMany.mockResolvedValueOnce([
+        {
+          ...mockWithdrawalAccountResponse,
+          accountNumber: mockWithdrawalAccountResponse.number,
+          accountName: mockWithdrawalAccountResponse.name,
+        },
+      ]);
+
+      // Act
+      const result = await withdrawalAccountsService.getWithdrawalAccounts(
+        mockUser.sub,
+      );
+
+      // Assert
+      expect(MockPrismaService.withdrawalAccount.findMany).toBeCalled();
+      expect(result).toEqual([mockWithdrawalAccountResponse]);
     });
   });
 });

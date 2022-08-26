@@ -5,7 +5,7 @@ import { MailgunConfiguration } from '../configs/mailer';
 import { RedisConfiguration } from '../configs/redis';
 import { ServiceUrlsConfiguration } from '../configs/serviceUrls';
 import { WalletsModule } from './accounts/wallets/wallets.module';
-import { WithdrawalsModule } from './accounts/withdrawals/withdrawals.module';
+import { WithdrawalAccountsModule } from './accounts/withdrawals/withdrawals.module';
 import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
 
@@ -14,7 +14,7 @@ import { UsersModule } from './users/users.module';
     AuthModule,
     UsersModule,
     WalletsModule,
-    WithdrawalsModule,
+    WithdrawalAccountsModule,
     ConfigModule.forRoot({
       isGlobal: true,
       load: [
