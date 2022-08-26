@@ -11,7 +11,7 @@ import {
   mockUser,
   mockWithdrawalAccountResponse,
 } from 'src/utils/testMocks';
-import { WithdrawalAccountsController } from './withdrawalAccounts.controller';
+import { WithdrawalAccountsController } from './withdrawal.controller';
 import { WithdrawalAccountsService } from './withdrawals.service';
 
 describe('WithdrawalAccountsController', () => {
