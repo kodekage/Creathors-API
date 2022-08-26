@@ -11,7 +11,7 @@ export class AuthUserSigninResponse extends PickType(AuthSignupDto, [
   'email',
   'firstName',
   'lastName',
-]) {
+] as const) {
   @IsString()
   @IsNotEmpty()
   @ApiProperty({ description: 'User id' })

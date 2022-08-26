@@ -2,11 +2,13 @@ import { Test, TestingModule } from '@nestjs/testing';
 import {
   ChangePasswordSecuritySettingsDto,
   EditUserInformationDto,
+  EditUserNotificationPreferenceDto,
+  UserNotificationPreferenceDto,
 } from 'src/dtos/users.dto';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
 import { UserInformationResponse } from 'src/lib/responses/users.response';
 import { DecodedJwt } from 'src/types/auth';
-import { MockPrismaService } from 'src/utils/testMocks';
+import { MockPrismaService, mockUser } from 'src/utils/testMocks';
 import { UsersController } from './users.controller';
 import { UsersService } from './users.service';
 
@@ -110,6 +112,84 @@ describe('UsersController', () => {
       // Assert
       expect(usersService.changeUserPassword).toBeCalled();
       expect(result).toBeNull();
+    });
+  });
+
+  describe('getUserNotificationPreference', () => {
+    test('should return user notification settings', async () => {
+      // Arrange
+      const expected: UserNotificationPreferenceDto = {
+        id: 'c4ae9199-2c5b-4d53-94dd-47855995e261',
+        login: {
+          email: true,
+          push: true,
+        },
+        transaction: {
+          email: false,
+          push: true,
+        },
+      };
+      jest
+        .spyOn(usersService, 'getNotificationPreference')
+        .mockResolvedValueOnce({
+          id: 'c4ae9199-2c5b-4d53-94dd-47855995e261',
+          login: {
+            email: true,
+            push: true,
+          },
+          transaction: {
+            email: false,
+            push: true,
+          },
+        });
+
+      // Act
+      const result = await usersController.getUserNotificationPreference(
+        mockUser,
+      );
+
+      // Assert
+      expect(usersService.getNotificationPreference).toBeCalled();
+      expect(result).toEqual(expected);
+    });
+  });
+
+  describe('editUserNotificationPreference', () => {
+    test('should return updated user notification preference', async () => {
+      // Arrange
+      const data: EditUserNotificationPreferenceDto = {
+        login: {
+          email: true,
+          push: true,
+        },
+        transaction: {
+          email: false,
+          push: true,
+        },
+      };
+      jest
+        .spyOn(usersService, 'editNotificationPreference')
+        .mockResolvedValueOnce({
+          id: 'c4ae9199-2c5b-4d53-94dd-47855995e261',
+          login: {
+            email: true,
+            push: true,
+          },
+          transaction: {
+            email: false,
+            push: true,
+          },
+        });
+
+      // Act
+      const result = await usersController.editUserNotificationPreference(
+        mockUser,
+        data,
+      );
+
+      // Assert
+      expect(usersService.editNotificationPreference).toBeCalled();
+      expect(result).toEqual({ id: mockUser.sub, ...data });
     });
   });
 });

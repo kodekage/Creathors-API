@@ -29,7 +29,7 @@ export class WithdrawalAccountsController {
   constructor(private withdrawalAccountsService: WithdrawalAccountsService) {}
 
   @Post('')
-  @ResponseMessage(Constants.WithsrawalAccountCreated)
+  @ResponseMessage(Constants.WithdrawalAccountCreatedMessage)
   @UseGuards(AccessTokenAuthGuard)
   @HttpCode(HttpStatus.CREATED)
   @ApiResponse({ type: () => ResponseDto<WithdrawalAccountResponse> })
@@ -41,7 +41,7 @@ export class WithdrawalAccountsController {
   }
 
   @Get('')
-  @ResponseMessage(Constants.WithsrawalAccountFetched)
+  @ResponseMessage(Constants.WithdrawalAccountFetchedMessage)
   @UseGuards(AccessTokenAuthGuard)
   @HttpCode(HttpStatus.OK)
   @ApiResponse({ type: () => ResponseDto<WithdrawalAccountResponse[]> })
@@ -52,7 +52,7 @@ export class WithdrawalAccountsController {
   }
 
   @Delete(':id')
-  @ResponseMessage(Constants.WithsrawalAccountRemoved)
+  @ResponseMessage(Constants.WithdrawalAccountRemovedMessage)
   @UseGuards(AccessTokenAuthGuard)
   @HttpCode(HttpStatus.OK)
   @ApiResponse({ type: () => ResponseDto<WithdrawalAccountResponse> })

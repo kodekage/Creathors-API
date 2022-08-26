@@ -8,9 +8,18 @@ export class Constants {
     'Password reset link generated';
   public static readonly PasswordResetMessage = 'Password reset succeeded';
 
-  public static readonly WithsrawalAccountCreated =
+  public static readonly WithdrawalAccountCreatedMessage =
     'Withdrawal account created';
-  public static readonly WithsrawalAccountFetched = 'Withdrawal account list';
-  public static readonly WithsrawalAccountRemoved =
+  public static readonly WithdrawalAccountFetchedMessage =
+    'Withdrawal account list';
+  public static readonly WithdrawalAccountRemovedMessage =
     'Withdrawal account deleted';
+
+  public static readonly UserInfoMessage = 'User info fetched';
+  public static readonly EditUserInfoMessage = 'User info edited';
+  public static readonly ChangeUserPasswrodMessage = 'User password changed';
+  public static readonly GetNotificationPreferenceMessage =
+    'User notification preference';
+  public static readonly UpdateUserNotificationPreferenceMessage =
+    'Updated user notification preference';
 }
