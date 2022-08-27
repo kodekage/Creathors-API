@@ -2,7 +2,7 @@ import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { IJwtSecret } from 'src/interfaces/jwt';
+import { IJwtSecret } from 'src/interfaces/iJwtSecrets';
 import { DecodedJwt } from 'src/types/auth';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
 

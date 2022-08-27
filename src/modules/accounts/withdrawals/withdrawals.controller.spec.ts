@@ -2,10 +2,13 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { PinoLogger } from 'nestjs-pino';
 import {
   RemoveWithdrawalAccountDto,
+  VerifyWithdrawalAccountDto,
   WithdrawalAccountDto,
 } from 'src/dtos/account.dto';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
+import { FlutterwaveService } from 'src/modules/paymentProviders/flutterwave/flutterwave.service';
 import {
+  MockPaymentProvider,
   MockPinoLogger,
   MockPrismaService,
   mockUser,
@@ -27,6 +30,7 @@ describe('WithdrawalAccountsController', () => {
         WithdrawalAccountsService,
         { provide: PrismaRepository, useValue: MockPrismaService },
         { provide: PinoLogger, useValue: MockPinoLogger },
+        { provide: FlutterwaveService, useValue: MockPaymentProvider },
       ],
     }).compile();
 
@@ -104,6 +108,31 @@ describe('WithdrawalAccountsController', () => {
       // Assert
       expect(withdrawalAccountsService.removeWithdrawalAccount).toBeCalled();
       expect(result).toEqual(mockWithdrawalAccountResponse);
+    });
+  });
+
+  describe('verifyUserWithdrawalAccount', () => {
+    test('should successfully validate valid user withdrawal account', async () => {
+      // Arrange
+      const data: VerifyWithdrawalAccountDto = {
+        accountNumber: '1234567890',
+        bankCode: '046',
+      };
+      const response = {
+        accountName: 'Prosper Opara',
+        accountNumber: '1234567890',
+      };
+      jest
+        .spyOn(withdrawalAccountsService, 'verifyWithdrawalAccount')
+        .mockResolvedValueOnce(response);
+
+      // Act
+      const result =
+        await withdrawalAccountsController.verifyUserWithdrawalAccount(data);
+
+      // Assert
+      expect(withdrawalAccountsService.verifyWithdrawalAccount).toBeCalled();
+      expect(result).toEqual(response);
     });
   });
 });

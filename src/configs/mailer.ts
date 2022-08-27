@@ -1,5 +1,5 @@
 import { registerAs } from '@nestjs/config';
-import { IMailGunConfig } from 'src/interfaces/mailer';
+import { IMailGunConfig } from 'src/interfaces/iMailerService';
 
 export const MailgunConfiguration = registerAs(
   'mailgunService',

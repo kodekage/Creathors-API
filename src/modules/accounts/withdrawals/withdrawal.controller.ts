@@ -12,12 +12,14 @@ import {
 import { ApiResponse, ApiTags } from '@nestjs/swagger';
 import {
   RemoveWithdrawalAccountDto,
+  VerifyWithdrawalAccountDto,
   WithdrawalAccountDto,
 } from 'src/dtos/account.dto';
 import { ResponseDto } from 'src/dtos/response.dto';
 import { Constants } from 'src/lib/constants';
 import { RequestUser } from 'src/lib/decorators/requestUser.docorator';
 import { ResponseMessage } from 'src/lib/decorators/responseMessage.decorator';
+import { VerifyBankAccountResponse } from 'src/lib/responses/paymentProviders.response';
 import { WithdrawalAccountResponse } from 'src/lib/responses/withdrawalAccount.response';
 import { AccessTokenAuthGuard } from 'src/modules/auth/guards/accessToken.guard';
 import { DecodedJwt } from 'src/types/auth';
@@ -60,5 +62,18 @@ export class WithdrawalAccountsController {
     @Param() params: RemoveWithdrawalAccountDto,
   ): Promise<WithdrawalAccountResponse> {
     return this.withdrawalAccountsService.removeWithdrawalAccount(params.id);
+  }
+
+  @Post('verify')
+  @ResponseMessage(Constants.VerifyWithdrawalAccountMessage)
+  @HttpCode(HttpStatus.OK)
+  @ApiResponse({ type: () => ResponseDto<VerifyBankAccountResponse[]> })
+  public verifyUserWithdrawalAccount(
+    @Body() body: VerifyWithdrawalAccountDto,
+  ): Promise<VerifyBankAccountResponse> {
+    return this.withdrawalAccountsService.verifyWithdrawalAccount(
+      body.accountNumber,
+      body.bankCode,
+    );
   }
 }

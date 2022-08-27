@@ -1,5 +1,5 @@
 import { registerAs } from '@nestjs/config';
-import { IServiceUrlsConfiguration } from 'src/interfaces/serviceUrls';
+import { IServiceUrlsConfiguration } from 'src/interfaces/iServiceUrlsConfiguration';
 
 export const ServiceUrlsConfiguration = registerAs(
   'serviceUrlConfig',

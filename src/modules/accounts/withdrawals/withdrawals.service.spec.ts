@@ -3,7 +3,9 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { PinoLogger } from 'nestjs-pino';
 import { WithdrawalAccountDto } from 'src/dtos/account.dto';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
+import { FlutterwaveService } from 'src/modules/paymentProviders/flutterwave/flutterwave.service';
 import {
+  MockPaymentProvider,
   MockPinoLogger,
   MockPrismaService,
   mockUser,
@@ -22,6 +24,7 @@ describe('WithdrawalAccountsService', () => {
         WithdrawalAccountsService,
         { provide: PrismaRepository, useValue: MockPrismaService },
         { provide: PinoLogger, useValue: MockPinoLogger },
+        { provide: FlutterwaveService, useValue: MockPaymentProvider },
       ],
     }).compile();
 
@@ -127,6 +130,52 @@ describe('WithdrawalAccountsService', () => {
       // Assert
       expect(MockPrismaService.withdrawalAccount.delete).toBeCalled();
       expect(result).toEqual(mockWithdrawalAccountResponse);
+    });
+  });
+
+  describe('verifyWithdrawalAccount', () => {
+    test('should successfully validate valid user withdrawal account', async () => {
+      // Arrange
+      const data = {
+        accountNumber: '1234567890',
+        bankCode: '046',
+      };
+      const response = {
+        accountName: 'Prosper Opara',
+        accountNumber: '1234567890',
+      };
+      MockPaymentProvider.verifyBankAccount.mockResolvedValueOnce(response);
+
+      // Act
+      const result = await withdrawalAccountsService.verifyWithdrawalAccount(
+        data.accountNumber,
+        data.bankCode,
+      );
+
+      // Assert
+      expect(MockPaymentProvider.verifyBankAccount).toBeCalled();
+      expect(result).toEqual(response);
+    });
+
+    test('should throw bad request for invalid user withdrawal account', async () => {
+      // Arrange
+      const data = {
+        accountNumber: '',
+        bankCode: '046',
+      };
+      MockPaymentProvider.verifyBankAccount.mockRejectedValueOnce(
+        new BadRequestException(),
+      );
+
+      // Act
+      const result = withdrawalAccountsService.verifyWithdrawalAccount(
+        data.accountNumber,
+        data.bankCode,
+      );
+
+      // Assert
+      expect(MockPaymentProvider.verifyBankAccount).toBeCalled();
+      expect(result).rejects.toThrowError();
     });
   });
 });

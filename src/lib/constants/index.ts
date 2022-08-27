@@ -14,6 +14,8 @@ export class Constants {
     'Withdrawal account list';
   public static readonly WithdrawalAccountRemovedMessage =
     'Withdrawal account deleted';
+  public static readonly VerifyWithdrawalAccountMessage =
+    'User withdrawal account verified';
 
   public static readonly UserInfoMessage = 'User info fetched';
   public static readonly EditUserInfoMessage = 'User info edited';

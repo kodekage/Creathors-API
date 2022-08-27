@@ -90,6 +90,10 @@ export const MockRefreshTokenAuthGuard = {
   }),
 };
 
+export const MockPaymentProvider = {
+  verifyBankAccount: jest.fn().mockResolvedValue({}),
+};
+
 export const mockRefreshToken =
   'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI4NTRlNGRmMC00YzNjLTQxYmQtOTM0YS1kY2Y0NjAxMDQ5MTIiLCJlbWFpbCI6Im9wYXJhcHJvc3Blcjc5QGdtYWlsLmNvbSIsImlhdCI6MTY2MDcyNjE3OSwiZXhwIjoxNjYxMzMwOTc5LCJqdGkiOiJmMWIxNzI5Mi0xYzgyLTQ4YjYtYWQwZC0zYWNlNDEwYzc3NGYifQ.9DqKc8TY_mnAvXsnWcO9Jg_07XOZ_TwTovE2ywB82vo';
 

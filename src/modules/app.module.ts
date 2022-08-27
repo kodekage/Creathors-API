@@ -1,5 +1,8 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { LoggerModule } from 'nestjs-pino';
+import { logConfiguration } from 'src/configs/logger';
+import { FlutterwaveConfiguration } from 'src/configs/paymentProviders';
 import { JwtSecretConfiguration } from '../configs/jwt';
 import { MailgunConfiguration } from '../configs/mailer';
 import { RedisConfiguration } from '../configs/redis';
@@ -22,8 +25,10 @@ import { UsersModule } from './users/users.module';
         MailgunConfiguration,
         JwtSecretConfiguration,
         ServiceUrlsConfiguration,
+        FlutterwaveConfiguration,
       ],
     }),
+    LoggerModule.forRoot(logConfiguration),
   ],
 })
 export class AppModule {}

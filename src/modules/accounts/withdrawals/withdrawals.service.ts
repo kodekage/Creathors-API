@@ -3,7 +3,9 @@ import { PinoLogger } from 'nestjs-pino';
 import { WithdrawalAccountDto } from 'src/dtos/account.dto';
 import { IWithdrawalAccountsService } from 'src/interfaces/iWithdrawalAccountsService';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
+import { VerifyBankAccountResponse } from 'src/lib/responses/paymentProviders.response';
 import { WithdrawalAccountResponse } from 'src/lib/responses/withdrawalAccount.response';
+import { FlutterwaveService } from 'src/modules/paymentProviders/flutterwave/flutterwave.service';
 
 @Injectable()
 export class WithdrawalAccountsService implements IWithdrawalAccountsService {
@@ -12,6 +14,7 @@ export class WithdrawalAccountsService implements IWithdrawalAccountsService {
   constructor(
     private prismaRepository: PrismaRepository,
     private logger: PinoLogger,
+    private paymentProvider: FlutterwaveService,
   ) {
     this.logContext = (functionName: string): string => {
       return `withdrawal-service.${functionName}`;
@@ -129,5 +132,17 @@ export class WithdrawalAccountsService implements IWithdrawalAccountsService {
     };
 
     return response;
+  }
+
+  public async verifyWithdrawalAccount(
+    accountNumber: string,
+    bankCode: string,
+  ): Promise<VerifyBankAccountResponse> {
+    const result = await this.paymentProvider.verifyBankAccount(
+      accountNumber,
+      bankCode,
+    );
+
+    return result;
   }
 }

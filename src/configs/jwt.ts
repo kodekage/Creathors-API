@@ -1,5 +1,5 @@
 import { registerAs } from '@nestjs/config';
-import { IJwtSecret } from 'src/interfaces/jwt';
+import { IJwtSecret } from 'src/interfaces/iJwtSecrets';
 
 export const JwtSecretConfiguration = registerAs(
   'jwtSecret',

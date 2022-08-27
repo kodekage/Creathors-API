@@ -2,8 +2,6 @@ import { CacheModule, Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import * as redisStore from 'cache-manager-redis-store';
 import { RedisConfig } from '../types/redis';
-import { LoggerModule } from 'nestjs-pino';
-import { logConfiguration } from '../configs/logger';
 import { NotificationService } from '../lib/services/notification.service';
 import { MailgunRepository } from '../lib/repositories/mailer/mailgun.repository';
 import { RefreshTokenStrategy } from './auth/strategies/refreshTokenJwt.strategy';
@@ -15,10 +13,10 @@ import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
 import { HttpExceptionFilter } from 'src/lib/exceptions/httpExecption.filter';
 import { PrismaClientKnownErrorsExceptionFiler } from 'src/lib/exceptions/prismaException.filter';
 import { ApiResponseInterceptor } from 'src/lib/interceptors/response.interceptor';
+import { FlutterwaveModule } from './paymentProviders/flutterwave/flutterwave.module';
 
 @Module({
   imports: [
-    LoggerModule.forRoot(logConfiguration),
     CacheModule.registerAsync({
       imports: [ConfigModule],
       useFactory: async (configService: ConfigService) => ({
@@ -28,6 +26,7 @@ import { ApiResponseInterceptor } from 'src/lib/interceptors/response.intercepto
       }),
       inject: [ConfigService],
     }),
+    FlutterwaveModule,
   ],
   providers: [
     PrismaRepository,
@@ -50,6 +49,11 @@ import { ApiResponseInterceptor } from 'src/lib/interceptors/response.intercepto
       useClass: ApiResponseInterceptor,
     },
   ],
-  exports: [PrismaRepository, NotificationService, CacheModule],
+  exports: [
+    PrismaRepository,
+    NotificationService,
+    CacheModule,
+    FlutterwaveModule,
+  ],
 })
 export class SharedModule {}

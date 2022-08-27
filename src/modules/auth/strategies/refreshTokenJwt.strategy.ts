@@ -2,7 +2,7 @@ import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { Request } from 'express';
 import { ForbiddenException, Injectable } from '@nestjs/common';
-import { IJwtSecret } from 'src/interfaces/jwt';
+import { IJwtSecret } from 'src/interfaces/iJwtSecrets';
 import { ConfigService } from '@nestjs/config';
 import { DecodedJwt } from 'src/types/auth';
 

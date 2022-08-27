@@ -1,4 +1,5 @@
 import { WithdrawalAccountDto } from 'src/dtos/account.dto';
+import { VerifyBankAccountResponse } from 'src/lib/responses/paymentProviders.response';
 import { WithdrawalAccountResponse } from 'src/lib/responses/withdrawalAccount.response';
 
 export interface IWithdrawalAccountsService {
@@ -28,4 +29,16 @@ export interface IWithdrawalAccountsService {
   removeWithdrawalAccount(
     accountId: string,
   ): Promise<WithdrawalAccountResponse>;
+
+  /**
+   *  Method for verifying user account details to confirm
+   *  account validity.
+   *
+   * @param accountNumber
+   * @param bankCode
+   */
+  verifyWithdrawalAccount(
+    accountNumber: string,
+    bankCode: string,
+  ): Promise<VerifyBankAccountResponse>;
 }

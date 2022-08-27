@@ -4,7 +4,10 @@ import * as formData from 'form-data';
 import Mailgun from 'mailgun.js';
 import Client from 'mailgun.js/client';
 import { PinoLogger } from 'nestjs-pino';
-import { IMailerService, IMailGunConfig } from '../../../interfaces/mailer';
+import {
+  IMailerService,
+  IMailGunConfig,
+} from '../../../interfaces/iMailerService';
 
 @Injectable()
 export class MailgunRepository implements IMailerService {

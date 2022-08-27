@@ -34,3 +34,15 @@ export class RemoveWithdrawalAccountDto {
   @ApiProperty({ description: 'Withdrawal account id' })
   public readonly id: string;
 }
+
+export class VerifyWithdrawalAccountDto {
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'User withdrawal bank account number' })
+  public accountNumber: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'User withdrawal bank code' })
+  public bankCode: string;
+}

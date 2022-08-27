@@ -23,7 +23,7 @@ import {
 } from 'src/dtos/auth.dto';
 import { v4 as uuidV4 } from 'uuid';
 import { ConfigService } from '@nestjs/config';
-import { IServiceUrlsConfiguration } from 'src/interfaces/serviceUrls';
+import { IServiceUrlsConfiguration } from 'src/interfaces/iServiceUrlsConfiguration';
 import {
   AuthForgotPasswordResponse,
   AuthTokens,
@@ -31,10 +31,10 @@ import {
   AuthUserSignupResponse,
 } from 'src/lib/responses/auth.response';
 import { DecodedJwt, JwtPayload } from 'src/types/auth';
-import { IJwtSecret } from 'src/interfaces/jwt';
-import { IAuthService } from 'src/interfaces/iAuthService';
+import { IJwtSecret } from 'src/interfaces/iJwtSecrets';
 import { NotificationService } from 'src/lib/services/notification.service';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
+import { IAuthService } from 'src/interfaces/iAuthService';
 @Injectable()
 export class AuthService implements IAuthService {
   private readonly logContext: (functionName: string) => string;
