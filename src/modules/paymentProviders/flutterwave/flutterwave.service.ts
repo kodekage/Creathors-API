@@ -32,12 +32,12 @@ export class FlutterwaveService implements IPaymentProvider {
       account_bank: bankCode,
     };
     try {
-      const response: AxiosResponse<FLWAccountVerificationResponse> =
+      const response: AxiosResponse<{ data: FLWAccountVerificationResponse }> =
         await this.httpService.post('/accounts/resolve', payload).toPromise();
 
       return {
-        accountName: response.data.account_name,
-        accountNumber: response.data.account_number,
+        accountName: response.data.data.account_name,
+        accountNumber: response.data.data.account_number,
       };
     } catch (error) {
       this.logger.error({
