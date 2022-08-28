@@ -9,14 +9,14 @@ import {
   Post,
   UseGuards,
 } from '@nestjs/common';
-import { ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiExtraModels, ApiTags } from '@nestjs/swagger';
 import {
   RemoveWithdrawalAccountDto,
   VerifyWithdrawalAccountDto,
   WithdrawalAccountDto,
 } from 'src/dtos/account.dto';
-import { ResponseDto } from 'src/dtos/response.dto';
 import { Constants } from 'src/lib/constants';
+import { CustomOpenApiSuccessResponse } from 'src/lib/decorators/customOpenApiSuccessResponse.decorator';
 import { RequestUser } from 'src/lib/decorators/requestUser.docorator';
 import { ResponseMessage } from 'src/lib/decorators/responseMessage.decorator';
 import { VerifyBankAccountResponse } from 'src/lib/responses/paymentProviders.response';
@@ -27,6 +27,7 @@ import { WithdrawalAccountsService } from './withdrawals.service';
 
 @Controller('withdrawal-accounts')
 @ApiTags('WithdrawalAccounts')
+@ApiExtraModels(WithdrawalAccountResponse, VerifyBankAccountResponse)
 export class WithdrawalAccountsController {
   constructor(private withdrawalAccountsService: WithdrawalAccountsService) {}
 
@@ -34,7 +35,7 @@ export class WithdrawalAccountsController {
   @ResponseMessage(Constants.WithdrawalAccountCreatedMessage)
   @UseGuards(AccessTokenAuthGuard)
   @HttpCode(HttpStatus.CREATED)
-  @ApiResponse({ type: () => ResponseDto<WithdrawalAccountResponse> })
+  @CustomOpenApiSuccessResponse(WithdrawalAccountResponse, HttpStatus.CREATED)
   public addUserWithdrawalAccount(
     @RequestUser() user: DecodedJwt,
     @Body() body: WithdrawalAccountDto,
@@ -46,7 +47,7 @@ export class WithdrawalAccountsController {
   @ResponseMessage(Constants.WithdrawalAccountFetchedMessage)
   @UseGuards(AccessTokenAuthGuard)
   @HttpCode(HttpStatus.OK)
-  @ApiResponse({ type: () => ResponseDto<WithdrawalAccountResponse[]> })
+  @CustomOpenApiSuccessResponse(WithdrawalAccountResponse, HttpStatus.OK, true)
   public getUserWithdrawalAccounts(
     @RequestUser() user: DecodedJwt,
   ): Promise<WithdrawalAccountResponse[]> {
@@ -57,7 +58,7 @@ export class WithdrawalAccountsController {
   @ResponseMessage(Constants.WithdrawalAccountRemovedMessage)
   @UseGuards(AccessTokenAuthGuard)
   @HttpCode(HttpStatus.OK)
-  @ApiResponse({ type: () => ResponseDto<WithdrawalAccountResponse> })
+  @CustomOpenApiSuccessResponse(WithdrawalAccountResponse)
   public removeUserWithdrawalAccount(
     @Param() params: RemoveWithdrawalAccountDto,
   ): Promise<WithdrawalAccountResponse> {
@@ -67,7 +68,7 @@ export class WithdrawalAccountsController {
   @Post('verify')
   @ResponseMessage(Constants.VerifyWithdrawalAccountMessage)
   @HttpCode(HttpStatus.OK)
-  @ApiResponse({ type: () => ResponseDto<VerifyBankAccountResponse[]> })
+  @CustomOpenApiSuccessResponse(VerifyBankAccountResponse)
   public verifyUserWithdrawalAccount(
     @Body() body: VerifyWithdrawalAccountDto,
   ): Promise<VerifyBankAccountResponse> {

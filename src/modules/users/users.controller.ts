@@ -7,8 +7,7 @@ import {
   Put,
   UseGuards,
 } from '@nestjs/common';
-import { ApiResponse, ApiTags } from '@nestjs/swagger';
-import { ResponseDto } from 'src/dtos/response.dto';
+import { ApiExtraModels, ApiTags } from '@nestjs/swagger';
 import {
   ChangePasswordSecuritySettingsDto,
   EditUserInformationDto,
@@ -16,6 +15,7 @@ import {
   UserNotificationPreferenceDto,
 } from 'src/dtos/users.dto';
 import { Constants } from 'src/lib/constants';
+import { CustomOpenApiSuccessResponse } from 'src/lib/decorators/customOpenApiSuccessResponse.decorator';
 import { RequestUser } from 'src/lib/decorators/requestUser.docorator';
 import { ResponseMessage } from 'src/lib/decorators/responseMessage.decorator';
 import { UserInformationResponse } from 'src/lib/responses/users.response';
@@ -25,6 +25,12 @@ import { UsersService } from './users.service';
 
 @Controller('users')
 @ApiTags('Users')
+@ApiExtraModels(
+  UserInformationResponse,
+  EditUserInformationDto,
+  UserNotificationPreferenceDto,
+)
+@ApiExtraModels()
 export class UsersController {
   [x: string]: any;
   constructor(private userService: UsersService) {}
@@ -33,7 +39,7 @@ export class UsersController {
   @ResponseMessage(Constants.UserInfoMessage)
   @UseGuards(AccessTokenAuthGuard)
   @HttpCode(HttpStatus.OK)
-  @ApiResponse({ type: () => ResponseDto<UserInformationResponse> })
+  @CustomOpenApiSuccessResponse(UserInformationResponse)
   public getUserInformation(
     @RequestUser() user: DecodedJwt,
   ): Promise<UserInformationResponse> {
@@ -44,7 +50,7 @@ export class UsersController {
   @ResponseMessage(Constants.EditUserInfoMessage)
   @UseGuards(AccessTokenAuthGuard)
   @HttpCode(HttpStatus.OK)
-  @ApiResponse({ type: () => ResponseDto<EditUserInformationDto> })
+  @CustomOpenApiSuccessResponse(EditUserInformationDto)
   public editUserInformation(
     @RequestUser() user: DecodedJwt,
     @Body() body: EditUserInformationDto,
@@ -56,7 +62,7 @@ export class UsersController {
   @ResponseMessage(Constants.ChangeUserPasswrodMessage)
   @UseGuards(AccessTokenAuthGuard)
   @HttpCode(HttpStatus.OK)
-  @ApiResponse({ type: () => ResponseDto<null> })
+  @CustomOpenApiSuccessResponse()
   public changeUserPasswordSecuritySetting(
     @RequestUser() user: DecodedJwt,
     @Body() body: ChangePasswordSecuritySettingsDto,
@@ -68,7 +74,7 @@ export class UsersController {
   @ResponseMessage(Constants.GetNotificationPreferenceMessage)
   @UseGuards(AccessTokenAuthGuard)
   @HttpCode(HttpStatus.OK)
-  @ApiResponse({ type: () => ResponseDto<UserNotificationPreferenceDto> })
+  @CustomOpenApiSuccessResponse(UserNotificationPreferenceDto)
   public getUserNotificationPreference(
     @RequestUser() user: DecodedJwt,
   ): Promise<UserNotificationPreferenceDto> {
@@ -79,7 +85,7 @@ export class UsersController {
   @ResponseMessage(Constants.UpdateUserNotificationPreferenceMessage)
   @UseGuards(AccessTokenAuthGuard)
   @HttpCode(HttpStatus.OK)
-  @ApiResponse({ type: () => ResponseDto<UserNotificationPreferenceDto> })
+  @CustomOpenApiSuccessResponse(UserNotificationPreferenceDto)
   public editUserNotificationPreference(
     @RequestUser() user: DecodedJwt,
     @Body() body: EditUserNotificationPreferenceDto,
