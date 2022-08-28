@@ -221,7 +221,7 @@ export class AuthService implements IAuthService {
     return tokens;
   }
 
-  public async logOut(query: AuthLogoutQueryDto): Promise<null> {
+  public async logOut(query: AuthLogoutQueryDto): Promise<void> {
     const decodedToken = (await this.jwtService.decode(
       query.refreshToken,
     )) as DecodedJwt;
@@ -269,7 +269,7 @@ export class AuthService implements IAuthService {
   public async resetPassword(
     query: AuthResetTokenDto,
     body: AuthResetPasswordDto,
-  ): Promise<null> {
+  ): Promise<void> {
     const CACHE_KEY = `PasswordReset_${query.token}`;
     const tokenEmail: string = await this.cacheManager.get(CACHE_KEY);
 

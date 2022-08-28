@@ -8,7 +8,7 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
-import { ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiExtraModels, ApiTags } from '@nestjs/swagger';
 import { Request } from 'express';
 import { Constants } from 'src/lib/constants';
 import { ResponseMessage } from 'src/lib/decorators/responseMessage.decorator';
@@ -20,7 +20,6 @@ import {
   AuthSigninDto,
   AuthSignupDto,
 } from 'src/dtos/auth.dto';
-import { ResponseDto } from 'src/dtos/response.dto';
 import {
   AuthForgotPasswordResponse,
   AuthTokens,
@@ -30,19 +29,23 @@ import {
 import { DecodedJwt } from 'src/types/auth';
 import { AuthService } from './auth.service';
 import { RefreshTokenAuthGuard } from './guards/refreshToken.guard';
+import { CustomOpenApiSuccessResponse } from 'src/lib/decorators/customOpenApiSuccessResponse.decorator';
 
 @Controller('auth')
 @ApiTags('Auth')
+@ApiExtraModels(
+  AuthUserSignupResponse,
+  AuthUserSigninResponse,
+  AuthTokens,
+  AuthForgotPasswordResponse,
+)
 export class AuthController {
   constructor(private authService: AuthService) {}
 
   @Post('signup')
   @ResponseMessage(Constants.UserSignupMessage)
   @HttpCode(HttpStatus.CREATED)
-  @ApiResponse({
-    status: HttpStatus.CREATED,
-    type: () => ResponseDto<AuthUserSignupResponse>,
-  })
+  @CustomOpenApiSuccessResponse(AuthUserSignupResponse, HttpStatus.CREATED)
   public signUp(@Body() body: AuthSignupDto): Promise<AuthUserSignupResponse> {
     return this.authService.signUp(body);
   }
@@ -50,7 +53,7 @@ export class AuthController {
   @Post('signin')
   @ResponseMessage(Constants.UserLoginMessage)
   @HttpCode(HttpStatus.OK)
-  @ApiResponse({ type: () => ResponseDto<AuthUserSigninResponse> })
+  @CustomOpenApiSuccessResponse(AuthUserSigninResponse)
   public signIn(@Body() body: AuthSigninDto): Promise<AuthUserSigninResponse> {
     return this.authService.signIn(body);
   }
@@ -58,8 +61,8 @@ export class AuthController {
   @Post('logout')
   @ResponseMessage(Constants.UserLogoutMessage)
   @HttpCode(HttpStatus.OK)
-  @ApiResponse({ type: () => ResponseDto<null> })
-  public logout(@Query() query: AuthLogoutQueryDto): Promise<null> {
+  @CustomOpenApiSuccessResponse()
+  public logout(@Query() query: AuthLogoutQueryDto): Promise<void> {
     return this.authService.logOut(query);
   }
 
@@ -67,7 +70,7 @@ export class AuthController {
   @ResponseMessage(Constants.RefreshTokenMessage)
   @HttpCode(HttpStatus.OK)
   @UseGuards(RefreshTokenAuthGuard)
-  @ApiResponse({ type: () => ResponseDto<AuthTokens> })
+  @CustomOpenApiSuccessResponse(AuthTokens)
   public refreshToken(@Req() req: Request): Promise<AuthTokens> {
     const user = req.user as DecodedJwt;
     return this.authService.refreshToken(user);
@@ -76,7 +79,7 @@ export class AuthController {
   @Post('forgot-password')
   @ResponseMessage(Constants.ForgotPasswordMessage)
   @HttpCode(HttpStatus.CREATED)
-  @ApiResponse({ type: () => ResponseDto<AuthForgotPasswordResponse> })
+  @CustomOpenApiSuccessResponse(AuthForgotPasswordResponse, HttpStatus.CREATED)
   public forgotPassword(
     @Body() body: AuthForgotPasswordDto,
   ): Promise<AuthForgotPasswordResponse> {
@@ -86,11 +89,11 @@ export class AuthController {
   @Post('reset-password')
   @ResponseMessage(Constants.PasswordResetMessage)
   @HttpCode(HttpStatus.OK)
-  @ApiResponse({ type: () => ResponseDto<null> })
+  @CustomOpenApiSuccessResponse()
   public resetPassword(
     @Query() query: AuthResetTokenDto,
     @Body() body: AuthResetPasswordDto,
-  ): Promise<null> {
+  ): Promise<void> {
     return this.authService.resetPassword(query, body);
   }
 }

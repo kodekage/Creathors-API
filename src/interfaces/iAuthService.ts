@@ -24,7 +24,7 @@ export interface IAuthService {
 
   refreshToken(body: DecodedJwt): Promise<AuthTokens>;
 
-  logOut(query: AuthLogoutQueryDto): Promise<null>;
+  logOut(query: AuthLogoutQueryDto): Promise<void>;
 
   forgotPassword(
     body: AuthForgotPasswordDto,
@@ -33,5 +33,5 @@ export interface IAuthService {
   resetPassword(
     query: AuthResetTokenDto,
     body: AuthResetPasswordDto,
-  ): Promise<null>;
+  ): Promise<void>;
 }
