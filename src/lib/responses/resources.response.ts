@@ -1,10 +1,11 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsString } from 'class-validator';
+import { IsNotEmpty, IsString, IsUUID } from 'class-validator';
 
 export class CurrencyResponse {
+  @IsUUID()
   @IsNotEmpty()
   @ApiProperty({ description: 'Currency ID' })
-  public readonly id: any;
+  public readonly id: string;
 
   @IsString()
   @IsNotEmpty()
