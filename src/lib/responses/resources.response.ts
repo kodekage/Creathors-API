@@ -5,7 +5,7 @@ export class CurrencyResponse {
   @IsUUID()
   @IsNotEmpty()
   @ApiProperty({ description: 'Currency ID' })
-  public readonly id: any;
+  public readonly id: string;
 
   @IsString()
   @IsNotEmpty()
