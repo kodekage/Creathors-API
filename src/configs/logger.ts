@@ -37,7 +37,7 @@ if (process.env.NODE_ENV === 'test') {
 
 export const logConfiguration: Params = {
   pinoHttp: {
-    ...(['local', 'development'].includes(process.env.NODE_ENV as string) && {
+    ...(['development'].includes(process.env.NODE_ENV as string) && {
       serializers: {
         req(req: any) {
           req.body = req.raw.body;
@@ -45,8 +45,9 @@ export const logConfiguration: Params = {
         },
       },
     }),
+    name: 'Api-Creathor-Africa',
     autoLogging,
-    redact: [],
+    redact: ['body'],
     formatters: {
       level: (level: string) => ({ severity: stackdriverMapping(level) }),
     },
@@ -57,11 +58,7 @@ export const logConfiguration: Params = {
       process.env.NODE_ENV !== 'production'
         ? {
             target: 'pino-pretty',
-            options: {
-              levelFirst: true,
-              colorize: true,
-              ignore: 'req',
-            },
+            options: { colorize: true, ignore: 'req.headers' },
           }
         : undefined,
     level: process.env.LOG_LEVEL || 'debug',

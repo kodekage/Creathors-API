@@ -192,6 +192,11 @@ export class AuthService implements IAuthService {
         },
       });
 
+    await this.notificationService.sendWelcomeNotification(
+      body.email,
+      body.firstName,
+    );
+
     return user;
   }
 
