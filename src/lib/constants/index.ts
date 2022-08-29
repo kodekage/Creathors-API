@@ -24,4 +24,8 @@ export class Constants {
     'User notification preference';
   public static readonly UpdateUserNotificationPreferenceMessage =
     'Updated user notification preference';
+
+  public static readonly ResourcesCurrenciesMessage = 'Active currencies';
+  public static readonly ResourcesBanksMessage =
+    'Supported payment provider banks';
 }

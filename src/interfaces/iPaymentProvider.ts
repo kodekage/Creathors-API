@@ -1,4 +1,7 @@
-import { VerifyBankAccountResponse } from 'src/lib/responses/paymentProviders.response';
+import {
+  SupportedBanksResponse,
+  VerifyBankAccountResponse,
+} from 'src/lib/responses/paymentProviders.response';
 
 /**
  * Port interface for integrated payment providers
@@ -15,9 +18,23 @@ export interface IPaymentProvider {
     accountNumber: string,
     bankCode: string,
   ): Promise<VerifyBankAccountResponse>;
+
+  /**
+   *  Method for getting a list of banks supported by the
+   *  payment provider
+   *
+   * @param country
+   */
+  getSupportedBanks(country?: string): Promise<SupportedBanksResponse[]>;
 }
 
 export interface IFlutterwaveConfiguration {
   url: string;
   secretKey: string;
+}
+
+export interface IFlutterwaveBank {
+  id: number;
+  code: string;
+  name: string;
 }

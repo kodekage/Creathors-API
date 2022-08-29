@@ -152,12 +152,12 @@ export class AuthService implements IAuthService {
           email: true,
         },
         data: {
-          firstName: body.firstName,
-          lastName: body.lastName,
-          email: body.email,
+          firstName: body.firstName.trim(),
+          lastName: body.lastName.trim(),
+          email: body.email.trim(),
           password: hashPassword,
-          phoneNumber: body.phoneNumber,
-          userName: body.userName,
+          phoneNumber: body.phoneNumber.trim(),
+          userName: body.userName.trim(),
           userNotificationConfiguration: {
             create: {
               loginPushAlert: true,
@@ -180,10 +180,10 @@ export class AuthService implements IAuthService {
             ? {
                 create: [
                   {
-                    bankCode: body.withdrawalAccount?.bankCode,
-                    bankName: body.withdrawalAccount?.bankName,
-                    accountName: body.withdrawalAccount?.name,
-                    accountNumber: body.withdrawalAccount?.number,
+                    bankCode: body.withdrawalAccount?.bankCode.trim(),
+                    bankName: body.withdrawalAccount?.bankName.trim(),
+                    accountName: body.withdrawalAccount?.name.trim(),
+                    accountNumber: body.withdrawalAccount?.number.trim(),
                     currencyId: body.withdrawalAccount?.currencyId,
                   },
                 ],

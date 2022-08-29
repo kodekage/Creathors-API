@@ -42,9 +42,9 @@ export class UsersService implements IUsersService {
     const user = await this.prismaRepository.user.update({
       where: { id: userId },
       data: {
-        email: body.email,
-        firstName: body.firstName,
-        lastName: body.lastName,
+        email: body.email.trim(),
+        firstName: body.firstName.trim(),
+        lastName: body.lastName.trim(),
         phoneNumber: body.phoneNumber,
       },
     });
