@@ -23,7 +23,7 @@ export class ResourcesController {
   }
 
   @Get('banks/:country')
-  @ResponseMessage(Constants.ResourcesCurrenciesMessage)
+  @ResponseMessage(Constants.ResourcesBanksMessage)
   @HttpCode(HttpStatus.OK)
   @CustomOpenApiSuccessResponse(SupportedBanksResponse, HttpStatus.OK, true)
   public getSupportedBanks(
