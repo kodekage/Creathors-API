@@ -5,11 +5,20 @@ import {
   HttpException,
 } from '@nestjs/common';
 import { Request, Response } from 'express';
+import { PinoLogger } from 'nestjs-pino';
 import { ErrorResponseDto } from 'src/dtos/response.dto';
 import { ApiResponseStatus } from 'src/enums/apiResponseStatus';
 
 @Catch(HttpException)
 export class HttpExceptionFilter implements ExceptionFilter {
+  private readonly logContext: (functionName: string) => string;
+
+  constructor(private logger: PinoLogger) {
+    this.logContext = (functionName: string): string => {
+      return `HttpExceptionFilter.${functionName}`;
+    };
+  }
+
   catch(exception: HttpException, host: ArgumentsHost) {
     const ctx = host.switchToHttp();
     const response = ctx.getResponse<Response>();
@@ -23,6 +32,12 @@ export class HttpExceptionFilter implements ExceptionFilter {
       details: (exception.getResponse() as any).message,
       source: request.url,
     };
+
+    this.logger.error({
+      method: this.logContext('catch'),
+      error,
+      body: request.body,
+    });
 
     response.status(status).json(error);
   }
