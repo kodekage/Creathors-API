@@ -10,7 +10,7 @@
     },
     "testRegex": "/src/.*\\.(test|spec).(ts|tsx|js)$",
     "collectCoverageFrom": ["src/**/*.{js,jsx,tsx,ts}", "!**/node_modules/**", "!**/vendor/**"],
-    "coverageReporters": ["json", "lcov"],
+    "coverageReporters": ["json", "lcov", "text", "json-summary", "text-summary"],
     "modulePaths": [
         "<rootDir>"
     ],
