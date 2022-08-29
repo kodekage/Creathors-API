@@ -11,6 +11,7 @@ import { WalletsModule } from './accounts/wallets/wallets.module';
 import { WithdrawalAccountsModule } from './accounts/withdrawals/withdrawals.module';
 import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
+import { ResourcesModule } from './resources/resources.module';
 
 @Module({
   imports: [
@@ -29,6 +30,7 @@ import { UsersModule } from './users/users.module';
       ],
     }),
     LoggerModule.forRoot(logConfiguration),
+    ResourcesModule,
   ],
 })
 export class AppModule {}

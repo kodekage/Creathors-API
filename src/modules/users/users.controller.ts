@@ -30,7 +30,6 @@ import { UsersService } from './users.service';
   EditUserInformationDto,
   UserNotificationPreferenceDto,
 )
-@ApiExtraModels()
 export class UsersController {
   [x: string]: any;
   constructor(private userService: UsersService) {}
