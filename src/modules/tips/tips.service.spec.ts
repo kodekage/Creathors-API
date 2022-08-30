@@ -1,7 +1,7 @@
 import { BadRequestException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { CreateTipLinkDto } from 'src/dtos/tips.dto';
-import { Helpers } from 'src/lib/constants/helpers';
+import { Helpers } from 'src/lib/services/helpers';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
 import { CreateTipLinkResponse } from 'src/lib/responses/tips.response';
 import { MockHelpers, MockPrismaService, mockUser } from 'src/utils/testMocks';

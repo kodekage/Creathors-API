@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { Prisma, Status } from '@prisma/client';
 import { CreateTipLinkDto } from 'src/dtos/tips.dto';
 import { ITipService } from 'src/interfaces/iTipService';
-import { Helpers } from 'src/lib/constants/helpers';
+import { Helpers } from 'src/lib/services/helpers';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
 import { CreateTipLinkResponse } from 'src/lib/responses/tips.response';
 
