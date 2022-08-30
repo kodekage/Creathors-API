@@ -45,6 +45,14 @@ export const MockPrismaService = {
     create: jest.fn().mockResolvedValue({}),
     delete: jest.fn().mockResolvedValue({}),
   },
+  tipLink: {
+    findMany: jest.fn().mockResolvedValue([]),
+    findUnique: jest.fn().mockResolvedValue({}),
+    findFirst: jest.fn(),
+    update: jest.fn().mockResolvedValue({}),
+    create: jest.fn().mockResolvedValue({}),
+    delete: jest.fn().mockResolvedValue({}),
+  },
 };
 
 export const MockNotificationService = createMock<NotificationService>();
@@ -116,4 +124,8 @@ export const mockWithdrawalAccountResponse: WithdrawalAccountResponse = {
     code: 'NGN',
     symbol: 'NGN',
   },
+};
+
+export const MockHelpers = {
+  sluggify: jest.fn().mockResolvedValue(''),
 };

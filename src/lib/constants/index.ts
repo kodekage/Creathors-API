@@ -28,4 +28,6 @@ export class Constants {
   public static readonly ResourcesCurrenciesMessage = 'Active currencies';
   public static readonly ResourcesBanksMessage =
     'Supported payment provider banks';
+
+  public static readonly CreateTipLinkMessage = 'Tip link created';
 }
