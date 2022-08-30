@@ -2,7 +2,10 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { CreateTipLinkDto, TipLinkIdDto } from 'src/dtos/tips.dto';
 import { Helpers } from 'src/lib/services/helpers';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
-import { CreateTipLinkResponse } from 'src/lib/responses/tips.response';
+import {
+  CreateTipLinkResponse,
+  TipLinkDetailsResponse,
+} from 'src/lib/responses/tips.response';
 import { MockHelpers, MockPrismaService, mockUser } from 'src/utils/testMocks';
 import { TipsController } from './tips.controller';
 import { TipsService } from './tips.service';
@@ -35,6 +38,7 @@ describe('TipsController', () => {
       const body: CreateTipLinkDto = {
         name: 'Buy Me Beer',
         description: 'link for receiving payments',
+        currencyId: mockUser.jti,
       };
       const response: CreateTipLinkResponse = {
         id: mockUser.sub,
@@ -62,6 +66,7 @@ describe('TipsController', () => {
       const body: CreateTipLinkDto = {
         name: 'Buy Me Beer',
         description: 'link for receiving payments',
+        currencyId: mockUser.jti,
       };
       const response: CreateTipLinkResponse = {
         id: mockUser.sub,
@@ -115,6 +120,36 @@ describe('TipsController', () => {
       // Assert
       expect(tipsService.enableTipLink).toBeCalled();
       expect(result).toBe(null);
+    });
+  });
+
+  describe('getUserTipLinkDetail', () => {
+    test('should return link detail', async () => {
+      // Arrange
+      const param: TipLinkIdDto = {
+        id: mockUser.sub,
+      };
+      const response: TipLinkDetailsResponse = {
+        id: param.id,
+        name: 'Buy Me Beer',
+        slug: 'buy-me-beer',
+        description: 'link for receiving payments',
+        totalTips: 100,
+        income: {
+          amount: 50000.3456,
+          currency: 'NGN',
+        },
+      };
+      jest.spyOn(tipsService, 'getTipLinkDetail').mockResolvedValueOnce({
+        ...response,
+      });
+
+      // Act
+      const result = await tipsController.getUserTipLinkDetail(param);
+
+      // Assert
+      expect(tipsService.getTipLinkDetail).toBeCalled();
+      expect(result).toEqual(response);
     });
   });
 });

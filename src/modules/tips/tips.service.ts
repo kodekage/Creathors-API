@@ -4,7 +4,10 @@ import { CreateTipLinkDto, EditTipLinkDto } from 'src/dtos/tips.dto';
 import { ITipService } from 'src/interfaces/iTipService';
 import { Helpers } from 'src/lib/services/helpers';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
-import { CreateTipLinkResponse } from 'src/lib/responses/tips.response';
+import {
+  CreateTipLinkResponse,
+  TipLinkDetailsResponse,
+} from 'src/lib/responses/tips.response';
 
 @Injectable()
 export class TipsService implements ITipService {
@@ -44,6 +47,7 @@ export class TipsService implements ITipService {
             userId,
             income: new Prisma.Decimal(0),
             totalTips: 0,
+            currencyId: data.currencyId,
           },
         },
       },
@@ -106,5 +110,33 @@ export class TipsService implements ITipService {
     });
 
     return null;
+  }
+
+  public async getTipLinkDetail(
+    linkId: string,
+  ): Promise<TipLinkDetailsResponse> {
+    const result = await this.prismaRepository.userTipLink.findFirst({
+      where: { tipLinkId: linkId },
+      select: {
+        tipLink: true,
+        income: true,
+        currency: true,
+        totalTips: true,
+      },
+    });
+
+    if (!result) throw new BadRequestException('Link details not found');
+
+    return {
+      id: result.tipLink.id,
+      name: result.tipLink.title,
+      description: result.tipLink.description,
+      slug: result.tipLink.slug,
+      totalTips: result.totalTips,
+      income: {
+        amount: result.income.toNumber(),
+        currency: result.currency?.code,
+      },
+    };
   }
 }

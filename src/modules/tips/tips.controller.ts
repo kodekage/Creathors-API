@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Get,
   HttpCode,
   HttpStatus,
   Param,
@@ -19,14 +20,17 @@ import { Constants } from 'src/lib/constants';
 import { CustomOpenApiSuccessResponse } from 'src/lib/decorators/customOpenApiSuccessResponse.decorator';
 import { RequestUser } from 'src/lib/decorators/requestUser.docorator';
 import { ResponseMessage } from 'src/lib/decorators/responseMessage.decorator';
-import { CreateTipLinkResponse } from 'src/lib/responses/tips.response';
+import {
+  CreateTipLinkResponse,
+  TipLinkDetailsResponse,
+} from 'src/lib/responses/tips.response';
 import { DecodedJwt } from 'src/types/auth';
 import { AccessTokenAuthGuard } from '../auth/guards/accessToken.guard';
 import { TipsService } from './tips.service';
 
 @Controller('tips')
 @ApiTags('Tips')
-@ApiExtraModels(CreateTipLinkResponse)
+@ApiExtraModels(CreateTipLinkResponse, TipLinkDetailsResponse)
 export class TipsController {
   constructor(private readonly tipsService: TipsService) {}
 
@@ -40,6 +44,17 @@ export class TipsController {
     @Body() body: CreateTipLinkDto,
   ): Promise<CreateTipLinkResponse> {
     return this.tipsService.createTipLink(user.sub, body);
+  }
+
+  @Get(':id')
+  @ResponseMessage(Constants.TipLinkDetailsMessage)
+  @UseGuards(AccessTokenAuthGuard)
+  @HttpCode(HttpStatus.OK)
+  @CustomOpenApiSuccessResponse(TipLinkDetailsResponse)
+  public getUserTipLinkDetail(
+    @Param() params: TipLinkIdDto,
+  ): Promise<TipLinkDetailsResponse> {
+    return this.tipsService.getTipLinkDetail(params.id);
   }
 
   @Put(':id')
