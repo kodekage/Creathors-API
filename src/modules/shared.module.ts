@@ -14,7 +14,7 @@ import { HttpExceptionFilter } from 'src/lib/exceptions/httpExecption.filter';
 import { PrismaClientKnownErrorsExceptionFiler } from 'src/lib/exceptions/prismaException.filter';
 import { ApiResponseInterceptor } from 'src/lib/interceptors/response.interceptor';
 import { FlutterwaveModule } from './paymentProviders/flutterwave/flutterwave.module';
-import { Helpers } from 'src/lib/constants/helpers';
+import { Helpers } from 'src/lib/services/helpers';
 
 @Module({
   imports: [

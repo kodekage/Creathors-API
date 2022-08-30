@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { CreateTipLinkDto } from 'src/dtos/tips.dto';
-import { Helpers } from 'src/lib/constants/helpers';
+import { CreateTipLinkDto, TipLinkIdDto } from 'src/dtos/tips.dto';
+import { Helpers } from 'src/lib/services/helpers';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
 import { CreateTipLinkResponse } from 'src/lib/responses/tips.response';
 import { MockHelpers, MockPrismaService, mockUser } from 'src/utils/testMocks';
@@ -49,6 +49,37 @@ describe('TipsController', () => {
 
       // Arrange
       expect(tipsService.createTipLink).toBeCalled();
+      expect(result).toEqual(response);
+    });
+  });
+
+  describe('editUserTipLink', () => {
+    test('should edit existing tip link for a valid user', async () => {
+      // Arrange
+      const param: TipLinkIdDto = {
+        id: mockUser.sub,
+      };
+      const body: CreateTipLinkDto = {
+        name: 'Buy Me Beer',
+        description: 'link for receiving payments',
+      };
+      const response: CreateTipLinkResponse = {
+        id: mockUser.sub,
+        name: 'Buy Me Beer',
+        slug: 'buy-me-beer',
+        description: 'link for receiving payments',
+      };
+      jest.spyOn(tipsService, 'editTipLink').mockResolvedValueOnce(response);
+
+      // Act
+      const result = await tipsController.editUserTipLink(
+        mockUser,
+        param,
+        body,
+      );
+
+      // Arrange
+      expect(tipsService.editTipLink).toBeCalled();
       expect(result).toEqual(response);
     });
   });

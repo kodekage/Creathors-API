@@ -3,11 +3,17 @@ import {
   Controller,
   HttpCode,
   HttpStatus,
+  Param,
   Post,
+  Put,
   UseGuards,
 } from '@nestjs/common';
 import { ApiExtraModels, ApiTags } from '@nestjs/swagger';
-import { CreateTipLinkDto } from 'src/dtos/tips.dto';
+import {
+  CreateTipLinkDto,
+  EditTipLinkDto,
+  TipLinkIdDto,
+} from 'src/dtos/tips.dto';
 import { Constants } from 'src/lib/constants';
 import { CustomOpenApiSuccessResponse } from 'src/lib/decorators/customOpenApiSuccessResponse.decorator';
 import { RequestUser } from 'src/lib/decorators/requestUser.docorator';
@@ -33,5 +39,22 @@ export class TipsController {
     @Body() body: CreateTipLinkDto,
   ): Promise<CreateTipLinkResponse> {
     return this.tipsService.createTipLink(user.sub, body);
+  }
+
+  @Put(':id')
+  @ResponseMessage(Constants.EditTipLinkMessage)
+  @UseGuards(AccessTokenAuthGuard)
+  @HttpCode(HttpStatus.OK)
+  @CustomOpenApiSuccessResponse(CreateTipLinkResponse)
+  public editUserTipLink(
+    @RequestUser() user: DecodedJwt,
+    @Param() params: TipLinkIdDto,
+    @Body() body: CreateTipLinkDto,
+  ): Promise<CreateTipLinkResponse> {
+    const data: EditTipLinkDto = {
+      id: params.id,
+      ...body,
+    };
+    return this.tipsService.editTipLink(user.sub, data);
   }
 }

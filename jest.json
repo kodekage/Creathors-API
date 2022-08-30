@@ -9,7 +9,26 @@
         "^.+\\.tsx?$": "ts-jest"
     },
     "testRegex": "/src/.*\\.(test|spec).(ts|tsx|js)$",
-    "collectCoverageFrom": ["src/**/*.{js,jsx,tsx,ts}", "!**/node_modules/**", "!**/vendor/**"],
+    "collectCoverageFrom": [
+        "src/**/*.{js,jsx,tsx,ts}",
+        "!**/node_modules/**",
+        "!**/vendor/**",
+        "!src/dtos/**",
+        "!src/enums/**",
+        "!src/interfaces/**",
+        "!src/configs/**",
+        "!src/lib/constants/**",
+        "!src/lib/repositories/**",
+        "!src/lib/responses/**",
+        "!src/lib/decorators/**",
+        "!src/lib/exceptions/**",
+        "!src/lib/interceptors/**",
+        "!src/modules/paymentProviders/**",
+        "!src/modules/**/*.e2e-spec.ts",
+        "!src/main.ts",
+        "!src/utils/testMocks.ts",
+        "!src/**/*.module.{js,jsx,tsx,ts}"
+    ],
     "coverageReporters": ["json", "lcov", "text", "json-summary", "text-summary"],
     "modulePaths": [
         "<rootDir>"
