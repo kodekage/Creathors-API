@@ -14,6 +14,7 @@ import { HttpExceptionFilter } from 'src/lib/exceptions/httpExecption.filter';
 import { PrismaClientKnownErrorsExceptionFiler } from 'src/lib/exceptions/prismaException.filter';
 import { ApiResponseInterceptor } from 'src/lib/interceptors/response.interceptor';
 import { FlutterwaveModule } from './paymentProviders/flutterwave/flutterwave.module';
+import { Helpers } from 'src/lib/constants/helpers';
 
 @Module({
   imports: [
@@ -36,6 +37,7 @@ import { FlutterwaveModule } from './paymentProviders/flutterwave/flutterwave.mo
     AccessTokenStrategy,
     RefreshTokenAuthGuard,
     AccessTokenAuthGuard,
+    Helpers,
     {
       provide: APP_FILTER,
       useClass: HttpExceptionFilter,
@@ -51,6 +53,7 @@ import { FlutterwaveModule } from './paymentProviders/flutterwave/flutterwave.mo
   ],
   exports: [
     PrismaRepository,
+    Helpers,
     NotificationService,
     CacheModule,
     FlutterwaveModule,
