@@ -89,4 +89,22 @@ export class TipsService implements ITipService {
       slug: result.slug,
     };
   }
+
+  public async disableTipLink(linkId: string): Promise<void> {
+    await this.prismaRepository.tipLink.update({
+      where: { id: linkId },
+      data: { status: Status.DISABLED },
+    });
+
+    return null;
+  }
+
+  public async enableTipLink(linkId: string): Promise<void> {
+    await this.prismaRepository.tipLink.update({
+      where: { id: linkId },
+      data: { status: Status.ENABLED },
+    });
+
+    return null;
+  }
 }

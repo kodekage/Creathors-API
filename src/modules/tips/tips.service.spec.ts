@@ -1,4 +1,3 @@
-import { BadRequestException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { CreateTipLinkDto, EditTipLinkDto } from 'src/dtos/tips.dto';
 import { Helpers } from 'src/lib/services/helpers';
@@ -6,6 +5,7 @@ import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository'
 import { CreateTipLinkResponse } from 'src/lib/responses/tips.response';
 import { MockHelpers, MockPrismaService, mockUser } from 'src/utils/testMocks';
 import { TipsService } from './tips.service';
+import { BadRequestException } from '@nestjs/common';
 
 describe('TipsService', () => {
   let tipService: TipsService;
@@ -129,6 +129,76 @@ describe('TipsService', () => {
       expect(MockPrismaService.userTipLink.findFirst).toBeCalled();
       expect(MockPrismaService.tipLink.update).not.toBeCalled();
       expect(result).rejects.toThrowError('You already have this link');
+    });
+  });
+
+  describe('disableTipLink', () => {
+    test('should disable active link', async () => {
+      // Arrange
+      const linkId: string = mockUser.sub;
+      MockPrismaService.tipLink.update.mockResolvedValue({
+        id: mockUser.sub,
+        name: 'Buy Me Beer',
+        slug: 'buy-me-beer',
+        description: 'link for receiving payments',
+      });
+
+      // Act
+      const result = await tipService.disableTipLink(linkId);
+
+      // Assert
+      expect(MockPrismaService.tipLink.update).toBeCalled();
+      expect(result).toBe(null);
+    });
+
+    test('should throw error for request to disable invalid link', async () => {
+      // Arrange
+      const linkId: string = mockUser.sub;
+      MockPrismaService.tipLink.update.mockRejectedValueOnce(
+        new BadRequestException('Record to update not found'),
+      );
+
+      // Act
+      const result = tipService.disableTipLink(linkId);
+
+      // Assert
+      expect(MockPrismaService.tipLink.update).toBeCalled();
+      expect(result).rejects.toThrowError();
+    });
+  });
+
+  describe('enableTipLink', () => {
+    test('should enable inactive link', async () => {
+      // Arrange
+      const linkId: string = mockUser.sub;
+      MockPrismaService.tipLink.update.mockResolvedValue({
+        id: mockUser.sub,
+        name: 'Buy Me Beer',
+        slug: 'buy-me-beer',
+        description: 'link for receiving payments',
+      });
+
+      // Act
+      const result = await tipService.enableTipLink(linkId);
+
+      // Assert
+      expect(MockPrismaService.tipLink.update).toBeCalled();
+      expect(result).toBe(null);
+    });
+
+    test('should throw error for request to enable invalid link', async () => {
+      // Arrange
+      const linkId: string = mockUser.sub;
+      MockPrismaService.tipLink.update.mockRejectedValueOnce(
+        new BadRequestException('Record to update not found'),
+      );
+
+      // Act
+      const result = tipService.disableTipLink(linkId);
+
+      // Assert
+      expect(MockPrismaService.tipLink.update).toBeCalled();
+      expect(result).rejects.toThrowError();
     });
   });
 });
