@@ -32,4 +32,5 @@ export class Constants {
   public static readonly CreateTipLinkMessage = 'Tip link created';
   public static readonly EditTipLinkMessage = 'Tip link edited';
   public static readonly DisableTipLinkMessage = 'Tip link disabled';
+  public static readonly TipLinkDetailsMessage = 'Tip link details';
 }

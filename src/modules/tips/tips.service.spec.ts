@@ -2,10 +2,14 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { CreateTipLinkDto, EditTipLinkDto } from 'src/dtos/tips.dto';
 import { Helpers } from 'src/lib/services/helpers';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
-import { CreateTipLinkResponse } from 'src/lib/responses/tips.response';
+import {
+  CreateTipLinkResponse,
+  TipLinkDetailsResponse,
+} from 'src/lib/responses/tips.response';
 import { MockHelpers, MockPrismaService, mockUser } from 'src/utils/testMocks';
 import { TipsService } from './tips.service';
 import { BadRequestException } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 
 describe('TipsService', () => {
   let tipService: TipsService;
@@ -34,6 +38,7 @@ describe('TipsService', () => {
       const body: CreateTipLinkDto = {
         name: 'Buy Me Beer',
         description: 'link for receiving payments',
+        currencyId: mockUser.jti,
       };
       const response: CreateTipLinkResponse = {
         id: mockUser.sub,
@@ -61,6 +66,7 @@ describe('TipsService', () => {
       const body: CreateTipLinkDto = {
         name: 'Buy Me Beer',
         description: 'link for receiving payments',
+        currencyId: mockUser.jti,
       };
       MockPrismaService.userTipLink.findFirst.mockResolvedValueOnce({});
 
@@ -199,6 +205,101 @@ describe('TipsService', () => {
       // Assert
       expect(MockPrismaService.tipLink.update).toBeCalled();
       expect(result).rejects.toThrowError();
+    });
+  });
+
+  describe('getTipLinkDetail', () => {
+    test('should return link detail', async () => {
+      // Arrange
+      const linkId = mockUser.jti;
+      const response: TipLinkDetailsResponse = {
+        id: linkId,
+        name: 'Buy Me Beer',
+        slug: 'buy-me-beer',
+        description: 'link for receiving payments',
+        totalTips: 100,
+        income: {
+          amount: 50000.0,
+          currency: 'NGN',
+        },
+      };
+      MockPrismaService.userTipLink.findFirst.mockResolvedValueOnce({
+        ...response,
+        income: new Prisma.Decimal(response.income.amount),
+        tipLink: {
+          ...response,
+          title: response.name,
+        },
+        currency: {
+          code: 'NGN',
+        },
+      });
+
+      // Act
+      const result = await tipService.getTipLinkDetail(linkId);
+
+      // Assert
+      expect(MockPrismaService.userTipLink.findFirst).toBeCalled();
+      expect(result).toEqual(response);
+    });
+
+    test('should throw error for request to get invalid link', async () => {
+      // Arrange
+      const linkId: string = mockUser.sub;
+      MockPrismaService.userTipLink.findFirst.mockRejectedValueOnce(
+        new BadRequestException('Record not found'),
+      );
+
+      // Act
+      const result = tipService.getTipLinkDetail(linkId);
+
+      // Assert
+      expect(MockPrismaService.userTipLink.findFirst).toBeCalled();
+      expect(result).rejects.toThrowError();
+    });
+
+    test('should throw error for request to get details for links without tips data', async () => {
+      // Arrange
+      const linkId: string = mockUser.sub;
+      MockPrismaService.userTipLink.findFirst.mockResolvedValueOnce(null);
+
+      // Act
+      const result = tipService.getTipLinkDetail(linkId);
+
+      // Assert
+      expect(MockPrismaService.userTipLink.findFirst).toBeCalled();
+      expect(result).rejects.toThrowError();
+    });
+
+    test('should return null value for user tip links with no currency', async () => {
+      // Arrange
+      const linkId = mockUser.jti;
+      const response: TipLinkDetailsResponse = {
+        id: linkId,
+        name: 'Buy Me Beer',
+        slug: 'buy-me-beer',
+        description: 'link for receiving payments',
+        totalTips: 100,
+        income: {
+          amount: 5000,
+          currency: undefined,
+        },
+      };
+      MockPrismaService.userTipLink.findFirst.mockResolvedValueOnce({
+        ...response,
+        income: new Prisma.Decimal(response.income.amount),
+        tipLink: {
+          ...response,
+          title: response.name,
+        },
+      });
+
+      // Act
+      const result = await tipService.getTipLinkDetail(linkId);
+
+      // Assert
+      expect(MockPrismaService.userTipLink.findFirst).toBeCalled();
+      expect(result).toEqual(response);
     });
   });
 });

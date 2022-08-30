@@ -11,6 +11,11 @@ export class CreateTipLinkDto {
   @IsNotEmpty()
   @ApiProperty({ description: 'Tip link description' })
   public description: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'Tip link supported currency' })
+  public currencyId: string;
 }
 
 export class EditTipLinkDto extends PickType(CreateTipLinkDto, [
