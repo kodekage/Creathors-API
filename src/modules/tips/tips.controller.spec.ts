@@ -83,4 +83,38 @@ describe('TipsController', () => {
       expect(result).toEqual(response);
     });
   });
+
+  describe('disableUserTipLink', () => {
+    test('should disable valid active link', async () => {
+      // Arrange
+      const param: TipLinkIdDto = {
+        id: mockUser.sub,
+      };
+      jest.spyOn(tipsService, 'disableTipLink').mockResolvedValueOnce(null);
+
+      // Act
+      const result = await tipsController.disableUserTipLink(param);
+
+      // Assert
+      expect(tipsService.disableTipLink).toBeCalled();
+      expect(result).toBe(null);
+    });
+  });
+
+  describe('endableUserTipLink', () => {
+    test('should enable inactive valid link', async () => {
+      // Arrange
+      const param: TipLinkIdDto = {
+        id: mockUser.sub,
+      };
+      jest.spyOn(tipsService, 'enableTipLink').mockResolvedValueOnce(null);
+
+      // Act
+      const result = await tipsController.enableUserTipLink(param);
+
+      // Assert
+      expect(tipsService.enableTipLink).toBeCalled();
+      expect(result).toBe(null);
+    });
+  });
 });

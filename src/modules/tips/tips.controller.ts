@@ -4,6 +4,7 @@ import {
   HttpCode,
   HttpStatus,
   Param,
+  Patch,
   Post,
   Put,
   UseGuards,
@@ -56,5 +57,23 @@ export class TipsController {
       ...body,
     };
     return this.tipsService.editTipLink(user.sub, data);
+  }
+
+  @Patch(':id/disable')
+  @ResponseMessage(Constants.DisableTipLinkMessage)
+  @UseGuards(AccessTokenAuthGuard)
+  @HttpCode(HttpStatus.OK)
+  @CustomOpenApiSuccessResponse()
+  public disableUserTipLink(@Param() params: TipLinkIdDto): Promise<void> {
+    return this.tipsService.disableTipLink(params.id);
+  }
+
+  @Patch(':id/enable')
+  @ResponseMessage(Constants.DisableTipLinkMessage)
+  @UseGuards(AccessTokenAuthGuard)
+  @HttpCode(HttpStatus.OK)
+  @CustomOpenApiSuccessResponse()
+  public enableUserTipLink(@Param() params: TipLinkIdDto): Promise<void> {
+    return this.tipsService.enableTipLink(params.id);
   }
 }

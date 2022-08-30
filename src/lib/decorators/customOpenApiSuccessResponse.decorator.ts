@@ -21,7 +21,7 @@ export const CustomOpenApiSuccessResponse = (
             message: { type: 'string' },
             data: {
               type: 'array',
-              items: { $ref: getSchemaPath(model) },
+              items: { $ref: model ? getSchemaPath(model) : '' },
             },
           },
         },
@@ -36,7 +36,7 @@ export const CustomOpenApiSuccessResponse = (
           properties: {
             status: { type: 'string' },
             message: { type: 'string' },
-            data: { type: 'object', $ref: getSchemaPath(model) },
+            data: { type: 'object', $ref: model ? getSchemaPath(model) : '' },
           },
         },
       }),
@@ -49,7 +49,7 @@ export const CustomOpenApiSuccessResponse = (
         properties: {
           status: { type: 'string' },
           message: { type: 'string' },
-          data: { type: 'object', $ref: getSchemaPath(model) },
+          data: { type: 'object', $ref: model ? getSchemaPath(model) : '' },
         },
       },
     }),
