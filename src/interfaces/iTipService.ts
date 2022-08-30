@@ -1,4 +1,4 @@
-import { CreateTipLinkDto } from 'src/dtos/tips.dto';
+import { CreateTipLinkDto, EditTipLinkDto } from 'src/dtos/tips.dto';
 import { CreateTipLinkResponse } from 'src/lib/responses/tips.response';
 
 export interface ITipService {
@@ -11,5 +11,16 @@ export interface ITipService {
   createTipLink(
     userId: string,
     data: CreateTipLinkDto,
+  ): Promise<CreateTipLinkResponse>;
+
+  /**
+   * Edit an existing tip link
+   *
+   * @param userId
+   * @param body
+   */
+  editTipLink(
+    userId: string,
+    body: EditTipLinkDto,
   ): Promise<CreateTipLinkResponse>;
 }

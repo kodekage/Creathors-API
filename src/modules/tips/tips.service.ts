@@ -1,6 +1,6 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { Prisma, Status } from '@prisma/client';
-import { CreateTipLinkDto } from 'src/dtos/tips.dto';
+import { CreateTipLinkDto, EditTipLinkDto } from 'src/dtos/tips.dto';
 import { ITipService } from 'src/interfaces/iTipService';
 import { Helpers } from 'src/lib/services/helpers';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
@@ -18,6 +18,14 @@ export class TipsService implements ITipService {
     data: CreateTipLinkDto,
   ): Promise<CreateTipLinkResponse> {
     const linkSlug = this.helper.sluggify(data.name, ' ');
+
+    // Check to see if user already has the link slug
+    const userTipLinkExist = await this.prismaRepository.userTipLink.findFirst({
+      where: { userId, tipLink: { slug: linkSlug } },
+    });
+
+    if (userTipLinkExist)
+      throw new BadRequestException('You already have this link');
 
     const tipLink = await this.prismaRepository.tipLink.create({
       select: {
@@ -49,5 +57,36 @@ export class TipsService implements ITipService {
     };
 
     return response;
+  }
+
+  public async editTipLink(
+    userId: string,
+    body: EditTipLinkDto,
+  ): Promise<CreateTipLinkResponse> {
+    const linkSlug = this.helper.sluggify(body.name, ' ');
+
+    // Check to see if user already has the link slug
+    const userTipLinkExist = await this.prismaRepository.userTipLink.findFirst({
+      where: { userId, tipLink: { slug: linkSlug } },
+    });
+
+    if (userTipLinkExist)
+      throw new BadRequestException('You already have this link');
+
+    const result = await this.prismaRepository.tipLink.update({
+      where: { id: body.id },
+      data: {
+        title: body.name,
+        description: body.description,
+        slug: linkSlug,
+      },
+    });
+
+    return {
+      id: result.id,
+      name: result.title,
+      description: result.description,
+      slug: result.slug,
+    };
   }
 }

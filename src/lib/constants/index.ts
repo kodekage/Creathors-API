@@ -30,4 +30,5 @@ export class Constants {
     'Supported payment provider banks';
 
   public static readonly CreateTipLinkMessage = 'Tip link created';
+  public static readonly EditTipLinkMessage = 'Tip link edited';
 }

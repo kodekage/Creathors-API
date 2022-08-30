@@ -2,7 +2,7 @@
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
 generator client {
-  provider = "prisma-client-js"
+  provider        = "prisma-client-js"
   previewFeatures = ["referentialIntegrity"]
 }
 
@@ -12,13 +12,13 @@ datasource db {
 }
 
 model TipLink {
-  id             String           @id @default(uuid())
-  title          String           @db.VarChar(200)      @unique
-  slug           String           @db.VarChar(200)
-  description    String
-  status         Status
-  createdAt      DateTime         @default(now())
-  updatedAt      DateTime         @updatedAt
+  id          String   @id @default(uuid())
+  title       String   @db.VarChar(200)
+  slug        String   @db.VarChar(200)
+  description String
+  status      Status
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
   userTipLinks    UserTipLink[]
   tipTransactions TipTransaction[]
@@ -27,50 +27,50 @@ model TipLink {
 }
 
 model UserTipLink {
-  id        String    @id @default(uuid())
-  totalTips Int       @default(0)
+  id        String   @id @default(uuid())
+  totalTips Int      @default(0)
   income    Decimal?
 
-  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  userId    String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
 
-  tipLink   TipLink   @relation(fields: [tipLinkId], references: [id], onDelete: Cascade)
+  tipLink   TipLink @relation(fields: [tipLinkId], references: [id], onDelete: Cascade)
   tipLinkId String
 
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@map("users_tip_links")
 }
 
 model TipTransaction {
-  id         String               @id @default(uuid())
-  amount     Decimal
-  reference  String               @db.VarChar(20)
-  status     TipTransactionStatus
+  id        String               @id @default(uuid())
+  amount    Decimal
+  reference String               @db.VarChar(20)
+  status    TipTransactionStatus
 
-  customer   Customer             @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: SetNull)
   customerId String
 
-  tipLink    TipLink              @relation(fields: [tipLinkId], references: [id], onDelete: Cascade)
-  tipLinkId  String
+  tipLink   TipLink @relation(fields: [tipLinkId], references: [id], onDelete: Cascade)
+  tipLinkId String
 
-  createdAt  DateTime             @default(now())
-  updatedAt  DateTime             @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@map("tip_transactions")
 }
 
 model User {
-  id                            String                        @id @default(uuid())
-  firstName                     String                        @db.VarChar(250)
-  lastName                      String                        @db.VarChar(250)
-  userName                      String                        @db.VarChar(250) @unique
-  email                         String                        @db.VarChar()    @unique
-  phoneNumber                   String                        @db.VarChar(25)  @unique
-  password                      String                        @db.VarChar()
-  createdAt                     DateTime                      @default(now())
-  updatedAt                     DateTime                      @updatedAt
+  id          String   @id @default(uuid())
+  firstName   String   @db.VarChar(250)
+  lastName    String   @db.VarChar(250)
+  userName    String   @unique @db.VarChar(250)
+  email       String   @unique @db.VarChar()
+  phoneNumber String   @unique @db.VarChar(25)
+  password    String   @db.VarChar()
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
   userTipLinks                  UserTipLink[]
   userWallets                   UserWallet[]
@@ -82,36 +82,35 @@ model User {
 }
 
 model UserNotificationConfiguration {
-  id                    String @id @default(uuid())
+  id                    String  @id @default(uuid())
   loginPushAlert        Boolean @db.Boolean
   loginEmailAlert       Boolean @db.Boolean
   transactionPushAlert  Boolean @db.Boolean
   transactionEmailAlert Boolean @db.Boolean
 
-  user                  User @relation(fields: [userId], references: [id], onDelete: Cascade)
-  userId                String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String @unique
 
-  createdAt             DateTime @default(now())
-  updatedAt             DateTime @updatedAt
-
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@map("user_notification_configurations")
 }
 
 model UserWallet {
-  id                    String                  @id @default(uuid())
-  balance               Decimal?
-  createdAt             DateTime                @default(now())
-  updatedAt             DateTime                @updatedAt
-  
-  walletType            WalletType              @relation(fields: [walletTypeId], references: [id], onDelete: Cascade)
-  walletTypeId          String
+  id        String   @id @default(uuid())
+  balance   Decimal?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  currency              Currency                @relation(fields: [currencyId], references: [id], onDelete: Cascade)
-  currencyId            String
+  walletType   WalletType @relation(fields: [walletTypeId], references: [id], onDelete: Cascade)
+  walletTypeId String
 
-  user                  User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
-  userId                String
+  currency   Currency @relation(fields: [currencyId], references: [id], onDelete: Cascade)
+  currencyId String
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
 
   withdrawalTransactions WithdrawalTransaction[]
 
@@ -119,33 +118,33 @@ model UserWallet {
 }
 
 model WalletType {
-  id          String       @id @default(uuid())
-  name        String       @db.VarChar(100) @unique
+  id          String   @id @default(uuid())
+  name        String   @unique @db.VarChar(100)
   description String
-  slug        String       @db.VarChar(100)
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
+  slug        String   @db.VarChar(100)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
-  userWallets  UserWallet[]
+  userWallets UserWallet[]
 
   @@map("wallet_types")
 }
 
 model WithdrawalAccount {
-  id String @id @default(uuid())
-  accountName           String                  @db.VarChar(200)
-  accountNumber         String                  @db.VarChar(50) @unique
-  bankName              String                  @db.VarChar(200)
-  bankCode              String                  @db.VarChar(10)
+  id            String @id @default(uuid())
+  accountName   String @db.VarChar(200)
+  accountNumber String @unique @db.VarChar(50)
+  bankName      String @db.VarChar(200)
+  bankCode      String @db.VarChar(10)
 
-  currency              Currency                @relation(fields: [currencyId], references: [id], onDelete: Cascade)
-  currencyId            String
+  currency   Currency @relation(fields: [currencyId], references: [id], onDelete: Cascade)
+  currencyId String
 
-  user                  User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
-  userId                String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
 
-  createdAt             DateTime                @default(now())
-  updatedAt             DateTime                @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   withdrawalTransactions WithdrawalTransaction[]
 
@@ -153,50 +152,50 @@ model WithdrawalAccount {
 }
 
 model WithdrawalTransaction {
-  id String @id @default(uuid())
-  amount Decimal
-  reference String @db.VarChar(20)
+  id        String  @id @default(uuid())
+  amount    Decimal
+  reference String  @db.VarChar(20)
 
-  user                User              @relation(fields: [userId], references: [id], onDelete: Cascade)
-  userId              String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
 
-  userWallet          UserWallet        @relation(fields: [userWalletId], references: [id], onDelete: Cascade)
-  userWalletId        String
+  userWallet   UserWallet @relation(fields: [userWalletId], references: [id], onDelete: Cascade)
+  userWalletId String
 
   withdrawalAccount   WithdrawalAccount @relation(fields: [withdrawalAccountId], references: [id], onDelete: Cascade)
   withdrawalAccountId String
 
-  createdAt           DateTime          @default(now())
-  updatedAt           DateTime          @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@map("withdrawal_transactions")
 }
 
 model Customer {
-  id                String           @id @default(uuid())
-  name              String           @db.VarChar(500)
-  email             String           @db.VarChar()    @unique
-  phoneNumber       String           @db.VarChar(25)  @unique
+  id                String   @id @default(uuid())
+  name              String   @db.VarChar(500)
+  email             String   @unique @db.VarChar()
+  phoneNumber       String   @unique @db.VarChar(25)
   totalVolume       Decimal?
   totalTransactions Int?
-  createdAt         DateTime         @default(now())
-  updatedAt         DateTime         @updatedAt
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
 
-  tipTransactions    TipTransaction[]
+  tipTransactions TipTransaction[]
 
   @@map("customers")
 }
 
 model Currency {
-  id                String              @id @default(uuid())
-  name              String              @db.VarChar(100)
-  shortName         String              @db.VarChar(50)
-  code              String              @db.VarChar(10) @unique
-  symbol            String              @db.VarChar(20) @unique
-  description       String              @db.VarChar(200)
-  status            Status
-  createdAt         DateTime            @default(now())
-  updatedAt         DateTime            @updatedAt
+  id          String   @id @default(uuid())
+  name        String   @db.VarChar(100)
+  shortName   String   @db.VarChar(50)
+  code        String   @unique @db.VarChar(10)
+  symbol      String   @unique @db.VarChar(20)
+  description String   @db.VarChar(200)
+  status      Status
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
   userWallets        UserWallet[]
   withdrawalAccounts WithdrawalAccount[]

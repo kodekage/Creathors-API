@@ -1,5 +1,5 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsString } from 'class-validator';
+import { ApiProperty, PickType } from '@nestjs/swagger';
+import { IsNotEmpty, IsString, IsUUID } from 'class-validator';
 
 export class CreateTipLinkDto {
   @IsString()
@@ -11,4 +11,21 @@ export class CreateTipLinkDto {
   @IsNotEmpty()
   @ApiProperty({ description: 'Tip link description' })
   public description: string;
+}
+
+export class EditTipLinkDto extends PickType(CreateTipLinkDto, [
+  'description',
+  'name',
+] as const) {
+  @IsUUID()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'Tip link identifier' })
+  public id: string;
+}
+
+export class TipLinkIdDto {
+  @IsUUID()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'Tip link identifier' })
+  public id: string;
 }
