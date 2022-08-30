@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { Prisma, Status } from '@prisma/client';
 import { CreateTipLinkDto } from 'src/dtos/tips.dto';
 import { ITipService } from 'src/interfaces/iTipService';
