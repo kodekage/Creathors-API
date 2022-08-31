@@ -8,6 +8,7 @@ import {
   CreateTipLinkResponse,
   TipLink,
   TipLinkDetailsResponse,
+  TipLinkPreview,
   TipLinkTransaction,
 } from 'src/lib/responses/tips.response';
 
@@ -177,5 +178,19 @@ export class TipsService implements ITipService {
       transactionReference: transaction.reference,
       createdAt: transaction.createdAt,
     }));
+  }
+
+  public async getTipLinkPreview(linkId: string): Promise<TipLinkPreview> {
+    const result = await this.prismaRepository.userTipLink.findFirst({
+      where: { tipLinkId: linkId },
+      include: { user: true, tipLink: true, currency: true },
+    });
+
+    return {
+      name: result.tipLink.title,
+      description: result.tipLink.description,
+      userName: result.user.userName,
+      currency: result.currency?.code,
+    };
   }
 }

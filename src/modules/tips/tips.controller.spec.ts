@@ -6,6 +6,7 @@ import {
   CreateTipLinkResponse,
   TipLink,
   TipLinkDetailsResponse,
+  TipLinkPreview,
   TipLinkTransaction,
 } from 'src/lib/responses/tips.response';
 import { MockHelpers, MockPrismaService, mockUser } from 'src/utils/testMocks';
@@ -209,6 +210,31 @@ describe('TipsController', () => {
 
       // Assert
       expect(tipsService.getTipLinkTransactions).toBeCalled();
+      expect(result).toStrictEqual(response);
+    });
+  });
+
+  describe('getUserTipLinkPreview', () => {
+    test('should return user tip link preview data', async () => {
+      // Arrange
+      const param: TipLinkIdDto = {
+        id: mockUser.sub,
+      };
+      const response: TipLinkPreview = {
+        name: 'Buy Me Beer',
+        description: 'link for buying prosper beer',
+        userName: 'kodekage',
+        currency: 'NGN',
+      };
+      jest
+        .spyOn(tipsService, 'getTipLinkPreview')
+        .mockResolvedValueOnce(response);
+
+      // Act
+      const result = await tipsController.getUserTipLinkPreview(param);
+
+      // Assert
+      expect(tipsService.getTipLinkPreview).toBeCalled();
       expect(result).toStrictEqual(response);
     });
   });

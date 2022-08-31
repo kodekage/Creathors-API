@@ -24,6 +24,7 @@ import {
   CreateTipLinkResponse,
   TipLink,
   TipLinkDetailsResponse,
+  TipLinkPreview,
   TipLinkTransaction,
 } from 'src/lib/responses/tips.response';
 import { DecodedJwt } from 'src/types/auth';
@@ -37,6 +38,7 @@ import { TipsService } from './tips.service';
   TipLinkDetailsResponse,
   TipLink,
   TipLinkTransaction,
+  TipLinkPreview,
 )
 export class TipsController {
   constructor(private readonly tipsService: TipsService) {}
@@ -82,6 +84,17 @@ export class TipsController {
     @Param() params: TipLinkIdDto,
   ): Promise<TipLinkTransaction[]> {
     return this.tipsService.getTipLinkTransactions(params.id);
+  }
+
+  @Get(':id/preview')
+  @ResponseMessage(Constants.TipLinkPreviewMessage)
+  @UseGuards(AccessTokenAuthGuard)
+  @HttpCode(HttpStatus.OK)
+  @CustomOpenApiSuccessResponse(TipLinkPreview)
+  public getUserTipLinkPreview(
+    @Param() params: TipLinkIdDto,
+  ): Promise<TipLinkPreview> {
+    return this.tipsService.getTipLinkPreview(params.id);
   }
 
   @Put(':id')
