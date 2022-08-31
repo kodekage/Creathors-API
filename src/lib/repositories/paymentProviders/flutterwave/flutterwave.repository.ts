@@ -5,7 +5,8 @@ import {
   Inject,
   Injectable,
 } from '@nestjs/common';
-import { AxiosResponse } from 'axios';
+import { ConfigService } from '@nestjs/config';
+import { AxiosRequestConfig, AxiosResponse } from 'axios';
 import { Cache } from 'cache-manager';
 import { PinoLogger } from 'nestjs-pino';
 import {
@@ -23,16 +24,35 @@ interface FLWAccountVerificationResponse {
 }
 
 @Injectable()
-export class FlutterwaveService implements IPaymentProvider {
+export class FlutterwaveRepository implements IPaymentProvider {
   private readonly logContext: (functionName: string) => string;
+
+  /**
+   * Setups request configuration to Flutterwave API
+   *
+   * @returns AxiosRequestConfig
+   */
+  private requestConfig(): AxiosRequestConfig {
+    return {
+      baseURL: this.configService.get('flutterwaveConfig').url,
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${
+          this.configService.get('flutterwaveConfig').secretKey
+        }`,
+      },
+    };
+  }
 
   constructor(
     private readonly httpService: HttpService,
     private readonly logger: PinoLogger,
     @Inject(CACHE_MANAGER) private cacheManager: Cache,
+    private readonly configService: ConfigService,
   ) {
     this.logContext = (functionName: string): string => {
-      return `flutterwave-service.${functionName}`;
+      return `flutterwave-repository.${functionName}`;
     };
   }
 
@@ -46,7 +66,9 @@ export class FlutterwaveService implements IPaymentProvider {
     };
     try {
       const response: AxiosResponse<{ data: FLWAccountVerificationResponse }> =
-        await this.httpService.post('/accounts/resolve', payload).toPromise();
+        await this.httpService
+          .post('/accounts/resolve', payload, this.requestConfig())
+          .toPromise();
 
       return {
         accountName: response.data.data.account_name,
@@ -83,10 +105,7 @@ export class FlutterwaveService implements IPaymentProvider {
     try {
       const response: AxiosResponse<{ data: IFlutterwaveBank[] }> =
         await this.httpService
-          .get(
-            `/banks/${country}
-      `,
-          )
+          .get(`/banks/${country}`, this.requestConfig())
           .toPromise();
 
       this.logger.debug(

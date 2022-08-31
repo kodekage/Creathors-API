@@ -13,11 +13,13 @@ import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
 import { HttpExceptionFilter } from 'src/lib/exceptions/httpExecption.filter';
 import { PrismaClientKnownErrorsExceptionFiler } from 'src/lib/exceptions/prismaException.filter';
 import { ApiResponseInterceptor } from 'src/lib/interceptors/response.interceptor';
-import { FlutterwaveModule } from './paymentProviders/flutterwave/flutterwave.module';
 import { Helpers } from 'src/lib/services/helpers';
+import { FlutterwaveRepository } from 'src/lib/repositories/paymentProviders/flutterwave/flutterwave.repository';
+import { HttpModule } from '@nestjs/axios';
 
 @Module({
   imports: [
+    HttpModule,
     CacheModule.registerAsync({
       imports: [ConfigModule],
       useFactory: async (configService: ConfigService) => ({
@@ -27,7 +29,6 @@ import { Helpers } from 'src/lib/services/helpers';
       }),
       inject: [ConfigService],
     }),
-    FlutterwaveModule,
   ],
   providers: [
     PrismaRepository,
@@ -38,6 +39,7 @@ import { Helpers } from 'src/lib/services/helpers';
     RefreshTokenAuthGuard,
     AccessTokenAuthGuard,
     Helpers,
+    FlutterwaveRepository,
     {
       provide: APP_FILTER,
       useClass: HttpExceptionFilter,
@@ -56,7 +58,7 @@ import { Helpers } from 'src/lib/services/helpers';
     Helpers,
     NotificationService,
     CacheModule,
-    FlutterwaveModule,
+    FlutterwaveRepository,
   ],
 })
 export class SharedModule {}

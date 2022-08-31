@@ -5,7 +5,7 @@ import { IWithdrawalAccountsService } from 'src/interfaces/iWithdrawalAccountsSe
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
 import { VerifyBankAccountResponse } from 'src/lib/responses/paymentProviders.response';
 import { WithdrawalAccountResponse } from 'src/lib/responses/withdrawalAccount.response';
-import { FlutterwaveService } from 'src/modules/paymentProviders/flutterwave/flutterwave.service';
+import { FlutterwaveRepository } from 'src/lib/repositories/paymentProviders/flutterwave/flutterwave.repository';
 
 @Injectable()
 export class WithdrawalAccountsService implements IWithdrawalAccountsService {
@@ -14,7 +14,7 @@ export class WithdrawalAccountsService implements IWithdrawalAccountsService {
   constructor(
     private prismaRepository: PrismaRepository,
     private logger: PinoLogger,
-    private paymentProvider: FlutterwaveService,
+    private paymentProvider: FlutterwaveRepository,
   ) {
     this.logContext = (functionName: string): string => {
       return `withdrawal-service.${functionName}`;

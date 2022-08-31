@@ -1,9 +1,9 @@
 import { Test, TestingModule } from '@nestjs/testing';
+import { FlutterwaveRepository } from 'src/lib/repositories/paymentProviders/flutterwave/flutterwave.repository';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
 import { SupportedBanksResponse } from 'src/lib/responses/paymentProviders.response';
 import { CurrencyResponse } from 'src/lib/responses/resources.response';
 import { MockPaymentProvider, MockPrismaService } from 'src/utils/testMocks';
-import { FlutterwaveService } from '../paymentProviders/flutterwave/flutterwave.service';
 import { ResourcesService } from './resources.service';
 
 describe('ResourcesService', () => {
@@ -16,7 +16,7 @@ describe('ResourcesService', () => {
       providers: [
         ResourcesService,
         { provide: PrismaRepository, useValue: MockPrismaService },
-        { provide: FlutterwaveService, useValue: MockPaymentProvider },
+        { provide: FlutterwaveRepository, useValue: MockPaymentProvider },
       ],
     }).compile();
 
