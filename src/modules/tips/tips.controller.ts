@@ -22,6 +22,7 @@ import { RequestUser } from 'src/lib/decorators/requestUser.docorator';
 import { ResponseMessage } from 'src/lib/decorators/responseMessage.decorator';
 import {
   CreateTipLinkResponse,
+  TipLink,
   TipLinkDetailsResponse,
 } from 'src/lib/responses/tips.response';
 import { DecodedJwt } from 'src/types/auth';
@@ -30,7 +31,7 @@ import { TipsService } from './tips.service';
 
 @Controller('tips')
 @ApiTags('Tips')
-@ApiExtraModels(CreateTipLinkResponse, TipLinkDetailsResponse)
+@ApiExtraModels(CreateTipLinkResponse, TipLinkDetailsResponse, TipLink)
 export class TipsController {
   constructor(private readonly tipsService: TipsService) {}
 
@@ -44,6 +45,15 @@ export class TipsController {
     @Body() body: CreateTipLinkDto,
   ): Promise<CreateTipLinkResponse> {
     return this.tipsService.createTipLink(user.sub, body);
+  }
+
+  @Get('')
+  @ResponseMessage(Constants.TipLinksMessage)
+  @UseGuards(AccessTokenAuthGuard)
+  @HttpCode(HttpStatus.OK)
+  @CustomOpenApiSuccessResponse(TipLink, HttpStatus.OK, true)
+  public getUserTipLinks(@RequestUser() user: DecodedJwt): Promise<TipLink[]> {
+    return this.tipsService.getTipLinks(user.sub);
   }
 
   @Get(':id')

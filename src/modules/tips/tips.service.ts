@@ -6,6 +6,7 @@ import { Helpers } from 'src/lib/services/helpers';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
 import {
   CreateTipLinkResponse,
+  TipLink,
   TipLinkDetailsResponse,
 } from 'src/lib/responses/tips.response';
 
@@ -137,6 +138,23 @@ export class TipsService implements ITipService {
         amount: result.income.toNumber(),
         currency: result.currency?.code,
       },
+      status: result.tipLink.status,
     };
+  }
+
+  public async getTipLinks(userId: string): Promise<TipLink[]> {
+    const result = await this.prismaRepository.userTipLink.findMany({
+      where: { userId },
+      include: { tipLink: true, currency: true },
+    });
+
+    return result.map((item) => ({
+      id: item.tipLink.id,
+      name: item.tipLink.title,
+      totalTips: item.totalTips,
+      income: { amount: item.income.toNumber(), currency: item.currency?.code },
+      status: item.tipLink.status,
+      createdAt: item.tipLink.createdAt,
+    }));
   }
 }

@@ -4,12 +4,13 @@ import { Helpers } from 'src/lib/services/helpers';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
 import {
   CreateTipLinkResponse,
+  TipLink,
   TipLinkDetailsResponse,
 } from 'src/lib/responses/tips.response';
 import { MockHelpers, MockPrismaService, mockUser } from 'src/utils/testMocks';
 import { TipsService } from './tips.service';
 import { BadRequestException } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
+import { Prisma, Status } from '@prisma/client';
 
 describe('TipsService', () => {
   let tipService: TipsService;
@@ -222,6 +223,7 @@ describe('TipsService', () => {
           amount: 50000.0,
           currency: 'NGN',
         },
+        status: Status.ENABLED,
       };
       MockPrismaService.userTipLink.findFirst.mockResolvedValueOnce({
         ...response,
@@ -284,6 +286,7 @@ describe('TipsService', () => {
           amount: 5000,
           currency: undefined,
         },
+        status: Status.DISABLED,
       };
       MockPrismaService.userTipLink.findFirst.mockResolvedValueOnce({
         ...response,
@@ -299,6 +302,87 @@ describe('TipsService', () => {
 
       // Assert
       expect(MockPrismaService.userTipLink.findFirst).toBeCalled();
+      expect(result).toEqual(response);
+    });
+  });
+
+  describe('getTipLinks', () => {
+    test('should return link detail', async () => {
+      // Arrange
+      const userId = mockUser.sub;
+      const response: TipLink[] = [
+        {
+          id: userId,
+          name: 'Buy Me Beer',
+          totalTips: 100,
+          income: {
+            amount: 50000.0,
+            currency: 'NGN',
+          },
+          status: Status.ENABLED,
+          createdAt: new Date('2022-08-30 17:55:51.665'),
+        },
+      ];
+      MockPrismaService.userTipLink.findMany.mockResolvedValueOnce([
+        {
+          ...response[0],
+          income: new Prisma.Decimal(response[0].income.amount),
+          tipLink: {
+            ...response[0],
+            title: response[0].name,
+            slug: 'buy-me-beer',
+            status: response[0].status,
+            createdAt: response[0].createdAt,
+          },
+          currency: {
+            code: 'NGN',
+          },
+        },
+      ]);
+
+      // Act
+      const result = await tipService.getTipLinks(userId);
+
+      // Assert
+      expect(MockPrismaService.userTipLink.findMany).toBeCalled();
+      expect(result).toStrictEqual(response);
+    });
+
+    test('should return null value for user tip links with no currency', async () => {
+      // Arrange
+      const linkId = mockUser.jti;
+      const response: TipLink[] = [
+        {
+          id: mockUser.sub,
+          name: 'Buy Me Beer',
+          totalTips: 100,
+          income: {
+            amount: 50000.0,
+            currency: undefined,
+          },
+          status: Status.ENABLED,
+          createdAt: new Date('2022-08-30 17:55:51.665'),
+        },
+      ];
+      MockPrismaService.userTipLink.findMany.mockResolvedValueOnce([
+        {
+          ...response[0],
+          income: new Prisma.Decimal(response[0].income.amount),
+          tipLink: {
+            ...response[0],
+            title: response[0].name,
+            slug: 'buy-me-beer',
+            status: response[0].status,
+            createdAt: response[0].createdAt,
+          },
+        },
+      ]);
+
+      // Act
+      const result = await tipService.getTipLinks(linkId);
+
+      // Assert
+      expect(MockPrismaService.userTipLink.findMany).toBeCalled();
       expect(result).toEqual(response);
     });
   });
