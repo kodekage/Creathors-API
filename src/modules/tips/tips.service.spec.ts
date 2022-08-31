@@ -6,6 +6,7 @@ import {
   CreateTipLinkResponse,
   TipLink,
   TipLinkDetailsResponse,
+  TipLinkPreview,
   TipLinkTransaction,
 } from 'src/lib/responses/tips.response';
 import { MockHelpers, MockPrismaService, mockUser } from 'src/utils/testMocks';
@@ -401,7 +402,7 @@ describe('TipsService', () => {
           },
           tipperName: 'Daniel Moses',
           transactionReference: 'Tips_xfe25364840xdfifbn',
-          createdAt: new Date(),
+          createdAt: new Date('2022-08-31T10:43:10.972Z'),
         },
       ];
       MockPrismaService.tipTransaction.findMany.mockResolvedValueOnce([
@@ -409,7 +410,7 @@ describe('TipsService', () => {
           id: linkId,
           amount: new Prisma.Decimal(50000),
           reference: 'Tips_xfe25364840xdfifbn',
-          createdAt: new Date(),
+          createdAt: new Date('2022-08-31T10:43:10.972Z'),
           customer: { id: 'Daniel Moses' },
           currency: { code: 'NGN' },
         },
@@ -421,6 +422,61 @@ describe('TipsService', () => {
       // Assert
       expect(MockPrismaService.tipTransaction.findMany).toBeCalled();
       expect(result).toStrictEqual(response);
+    });
+  });
+
+  describe('getTipLinkPreview', () => {
+    test('should return tip link for preview', async () => {
+      // Arrange
+      const userId = mockUser.sub;
+      const response: TipLinkPreview = {
+        name: 'Buy Me Beer',
+        description: 'link for buying prosper beer',
+        userName: 'kodekage',
+        currency: 'NGN',
+      };
+      MockPrismaService.userTipLink.findFirst.mockResolvedValueOnce({
+        currency: { code: 'NGN' },
+        tipLink: {
+          title: 'Buy Me Beer',
+          description: 'link for buying prosper beer',
+        },
+        user: { userName: 'kodekage' },
+      });
+
+      // Act
+      const result = await tipService.getTipLinkPreview(userId);
+
+      // Assert
+      expect(MockPrismaService.userTipLink.findFirst).toBeCalled();
+      expect(result).toStrictEqual(response);
+    });
+
+    test('should return null value for user tip links with no currency', async () => {
+      // Arrange
+      const linkId = mockUser.jti;
+      const response: TipLinkPreview = {
+        name: 'Buy Me Beer',
+        description: 'link for buying prosper beer',
+        userName: 'kodekage',
+        currency: undefined,
+      };
+      MockPrismaService.userTipLink.findFirst.mockResolvedValueOnce({
+        currency: undefined,
+        tipLink: {
+          title: 'Buy Me Beer',
+          description: 'link for buying prosper beer',
+        },
+        user: { userName: 'kodekage' },
+      });
+
+      // Act
+      const result = await tipService.getTipLinkPreview(linkId);
+
+      // Assert
+      expect(MockPrismaService.userTipLink.findFirst).toBeCalled();
+      expect(result).toStrictEqual(response);
+      expect(result).toEqual(response);
     });
   });
 });

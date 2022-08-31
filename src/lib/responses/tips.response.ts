@@ -108,3 +108,18 @@ export class TipLinkTransaction extends PickType(TipLink, [
   @ApiProperty({ description: 'Transaction Reference' })
   public transactionReference: string;
 }
+
+export class TipLinkPreview extends PickType(CreateTipLinkDto, [
+  'description',
+  'name',
+] as const) {
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'User name' })
+  public userName: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'User name' })
+  public currency: string;
+}
