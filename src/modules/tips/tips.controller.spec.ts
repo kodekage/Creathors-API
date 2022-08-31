@@ -1,5 +1,9 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { CreateTipLinkDto, TipLinkIdDto } from 'src/dtos/tips.dto';
+import {
+  CreateTipLinkDto,
+  TipLinkIdDto,
+  VerifyTipLinkDto,
+} from 'src/dtos/tips.dto';
 import { Helpers } from 'src/lib/services/helpers';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
 import {
@@ -235,6 +239,30 @@ describe('TipsController', () => {
 
       // Assert
       expect(tipsService.getTipLinkPreview).toBeCalled();
+      expect(result).toStrictEqual(response);
+    });
+  });
+
+  describe('verifyUserTipLink', () => {
+    test('should return tip link detail for customers', async () => {
+      // Arrange
+      const body: VerifyTipLinkDto = {
+        userName: 'kodekage',
+        linkSlug: 'buy-me-beer',
+      };
+      const response: TipLinkPreview = {
+        name: 'Buy Me Beer',
+        description: 'link for buying prosper beer',
+        userName: 'kodekage',
+        currency: 'NGN',
+      };
+      jest.spyOn(tipsService, 'verifyTipLink').mockResolvedValueOnce(response);
+
+      // Act
+      const result = await tipsController.verifyUserTipLink(body);
+
+      // Assert
+      expect(tipsService.verifyTipLink).toBeCalled();
       expect(result).toStrictEqual(response);
     });
   });
