@@ -6,6 +6,7 @@ import {
   CreateTipLinkResponse,
   TipLink,
   TipLinkDetailsResponse,
+  TipLinkTransaction,
 } from 'src/lib/responses/tips.response';
 import { MockHelpers, MockPrismaService, mockUser } from 'src/utils/testMocks';
 import { TipsService } from './tips.service';
@@ -307,7 +308,7 @@ describe('TipsService', () => {
   });
 
   describe('getTipLinks', () => {
-    test('should return link detail', async () => {
+    test('should return user tips links', async () => {
       // Arrange
       const userId = mockUser.sub;
       const response: TipLink[] = [
@@ -384,6 +385,42 @@ describe('TipsService', () => {
       // Assert
       expect(MockPrismaService.userTipLink.findMany).toBeCalled();
       expect(result).toEqual(response);
+    });
+  });
+
+  describe('getTipLinkTransactions', () => {
+    test('should return tip link transactions', async () => {
+      // Arrange
+      const linkId = mockUser.sub;
+      const response: TipLinkTransaction[] = [
+        {
+          id: linkId,
+          payment: {
+            amount: 50000,
+            currency: 'NGN',
+          },
+          tipperName: 'Daniel Moses',
+          transactionReference: 'Tips_xfe25364840xdfifbn',
+          createdAt: new Date(),
+        },
+      ];
+      MockPrismaService.tipTransaction.findMany.mockResolvedValueOnce([
+        {
+          id: linkId,
+          amount: new Prisma.Decimal(50000),
+          reference: 'Tips_xfe25364840xdfifbn',
+          createdAt: new Date(),
+          customer: { id: 'Daniel Moses' },
+          currency: { code: 'NGN' },
+        },
+      ]);
+
+      // Act
+      const result = await tipService.getTipLinkTransactions(linkId);
+
+      // Assert
+      expect(MockPrismaService.tipTransaction.findMany).toBeCalled();
+      expect(result).toStrictEqual(response);
     });
   });
 });

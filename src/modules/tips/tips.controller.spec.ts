@@ -6,6 +6,7 @@ import {
   CreateTipLinkResponse,
   TipLink,
   TipLinkDetailsResponse,
+  TipLinkTransaction,
 } from 'src/lib/responses/tips.response';
 import { MockHelpers, MockPrismaService, mockUser } from 'src/utils/testMocks';
 import { TipsController } from './tips.controller';
@@ -178,6 +179,37 @@ describe('TipsController', () => {
       // Assert
       expect(tipsService.getTipLinks).toBeCalled();
       expect(result).toStrictEqual([response]);
+    });
+  });
+
+  describe('getTipLinkTransactions', () => {
+    test('should return tip link transactions', async () => {
+      // Arrange
+      const param: TipLinkIdDto = {
+        id: mockUser.sub,
+      };
+      const response: TipLinkTransaction[] = [
+        {
+          id: param.id,
+          payment: {
+            amount: 50000,
+            currency: 'NGN',
+          },
+          tipperName: 'Daniel Moses',
+          transactionReference: 'Tips_xfe25364840xdfifbn',
+          createdAt: new Date(),
+        },
+      ];
+      jest
+        .spyOn(tipsService, 'getTipLinkTransactions')
+        .mockResolvedValueOnce(response);
+
+      // Act
+      const result = await tipsController.getTipLinkTransactions(param);
+
+      // Assert
+      expect(tipsService.getTipLinkTransactions).toBeCalled();
+      expect(result).toStrictEqual(response);
     });
   });
 });
