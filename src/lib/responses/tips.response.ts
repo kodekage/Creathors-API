@@ -40,6 +40,18 @@ class Income {
   public currency: string;
 }
 
+class Payment {
+  @IsNumber()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'Transaction payment amount' })
+  public amount: number;
+
+  @IsNumber()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'Transaction payment currency code' })
+  public currency: string;
+}
+
 export class TipLinkDetailsResponse extends PickType(CreateTipLinkResponse, [
   'name',
   'slug',
@@ -74,4 +86,25 @@ export class TipLink extends PickType(TipLinkDetailsResponse, [
   @IsNotEmpty()
   @ApiProperty({ description: 'Tip link creation date' })
   public createdAt: Date;
+}
+
+export class TipLinkTransaction extends PickType(TipLink, [
+  'id',
+  'createdAt',
+] as const) {
+  @IsNotEmptyObject()
+  @ValidateNested()
+  @Type(() => Payment)
+  @ApiProperty({ description: 'Transaction payment details' })
+  public payment: Payment;
+
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'Transaction customer name' })
+  public tipperName: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'Transaction Reference' })
+  public transactionReference: string;
 }

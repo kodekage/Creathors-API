@@ -3,6 +3,7 @@ import {
   CreateTipLinkResponse,
   TipLink,
   TipLinkDetailsResponse,
+  TipLinkTransaction,
 } from 'src/lib/responses/tips.response';
 
 export interface ITipService {
@@ -55,4 +56,6 @@ export interface ITipService {
    * @param userId
    */
   getTipLinks(userId: string): Promise<TipLink[]>;
+
+  getTipLinkTransactions(linkId: string): Promise<TipLinkTransaction[]>;
 }

@@ -24,6 +24,7 @@ import {
   CreateTipLinkResponse,
   TipLink,
   TipLinkDetailsResponse,
+  TipLinkTransaction,
 } from 'src/lib/responses/tips.response';
 import { DecodedJwt } from 'src/types/auth';
 import { AccessTokenAuthGuard } from '../auth/guards/accessToken.guard';
@@ -31,7 +32,12 @@ import { TipsService } from './tips.service';
 
 @Controller('tips')
 @ApiTags('Tips')
-@ApiExtraModels(CreateTipLinkResponse, TipLinkDetailsResponse, TipLink)
+@ApiExtraModels(
+  CreateTipLinkResponse,
+  TipLinkDetailsResponse,
+  TipLink,
+  TipLinkTransaction,
+)
 export class TipsController {
   constructor(private readonly tipsService: TipsService) {}
 
@@ -65,6 +71,17 @@ export class TipsController {
     @Param() params: TipLinkIdDto,
   ): Promise<TipLinkDetailsResponse> {
     return this.tipsService.getTipLinkDetail(params.id);
+  }
+
+  @Get(':id/transactions')
+  @ResponseMessage(Constants.TipLinkTransactionsMessage)
+  @UseGuards(AccessTokenAuthGuard)
+  @HttpCode(HttpStatus.OK)
+  @CustomOpenApiSuccessResponse(TipLinkTransaction, HttpStatus.OK, true)
+  public getTipLinkTransactions(
+    @Param() params: TipLinkIdDto,
+  ): Promise<TipLinkTransaction[]> {
+    return this.tipsService.getTipLinkTransactions(params.id);
   }
 
   @Put(':id')

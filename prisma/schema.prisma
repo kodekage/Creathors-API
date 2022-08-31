@@ -58,6 +58,9 @@ model TipTransaction {
   tipLink   TipLink @relation(fields: [tipLinkId], references: [id], onDelete: Cascade)
   tipLinkId String
 
+  currency   Currency @relation(fields: [currencyId], references: [id], onDelete: Cascade)
+  currencyId String
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -203,6 +206,7 @@ model Currency {
   userWallets        UserWallet[]
   withdrawalAccounts WithdrawalAccount[]
   UserTipLink        UserTipLink[]
+  TipTransaction     TipTransaction[]
 
   @@map("currencies")
 }

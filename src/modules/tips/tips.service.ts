@@ -8,6 +8,7 @@ import {
   CreateTipLinkResponse,
   TipLink,
   TipLinkDetailsResponse,
+  TipLinkTransaction,
 } from 'src/lib/responses/tips.response';
 
 @Injectable()
@@ -155,6 +156,26 @@ export class TipsService implements ITipService {
       income: { amount: item.income.toNumber(), currency: item.currency?.code },
       status: item.tipLink.status,
       createdAt: item.tipLink.createdAt,
+    }));
+  }
+
+  public async getTipLinkTransactions(
+    linkId: string,
+  ): Promise<TipLinkTransaction[]> {
+    const transactions = await this.prismaRepository.tipTransaction.findMany({
+      where: { tipLinkId: linkId },
+      include: { customer: true, currency: true },
+    });
+
+    return transactions.map((transaction) => ({
+      id: transaction.id,
+      tipperName: transaction.customer.id,
+      payment: {
+        amount: transaction.amount.toNumber(),
+        currency: transaction.currency.code,
+      },
+      transactionReference: transaction.reference,
+      createdAt: transaction.createdAt,
     }));
   }
 }
