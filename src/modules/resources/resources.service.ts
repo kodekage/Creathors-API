@@ -1,16 +1,16 @@
 import { Injectable } from '@nestjs/common';
 import { Status } from '@prisma/client';
 import { iResourcesServices } from 'src/interfaces/iResourcesService';
+import { FlutterwaveRepository } from 'src/lib/repositories/paymentProviders/flutterwave/flutterwave.repository';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
 import { SupportedBanksResponse } from 'src/lib/responses/paymentProviders.response';
 import { CurrencyResponse } from 'src/lib/responses/resources.response';
-import { FlutterwaveService } from '../paymentProviders/flutterwave/flutterwave.service';
 
 @Injectable()
 export class ResourcesService implements iResourcesServices {
   constructor(
     private prismaRepository: PrismaRepository,
-    private paymentProvider: FlutterwaveService,
+    private paymentProvider: FlutterwaveRepository,
   ) {}
 
   public async getActiveCurrencies(): Promise<CurrencyResponse[]> {
