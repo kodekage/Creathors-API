@@ -479,4 +479,75 @@ describe('TipsService', () => {
       expect(result).toEqual(response);
     });
   });
+
+  describe('verifyTipLink', () => {
+    test('should return tip link detail for customers', async () => {
+      // Arrange
+      const userName = 'kodekage';
+      const linkSlug = 'buy-me-beer';
+      const response: TipLinkPreview = {
+        name: 'Buy Me Beer',
+        description: 'link for buying prosper beer',
+        userName: 'kodekage',
+        currency: 'NGN',
+      };
+      MockPrismaService.userTipLink.findFirst.mockResolvedValueOnce({
+        currency: { code: 'NGN' },
+        tipLink: {
+          title: 'Buy Me Beer',
+          description: 'link for buying prosper beer',
+        },
+        user: { userName: 'kodekage' },
+      });
+
+      // Act
+      const result = await tipService.verifyTipLink(userName, linkSlug);
+
+      // Assert
+      expect(MockPrismaService.userTipLink.findFirst).toBeCalled();
+      expect(result).toStrictEqual(response);
+    });
+
+    test('should throw error for request to verify links without tips data', async () => {
+      // Arrange
+      const userName = 'kodekage';
+      const linkSlug = 'buy-me-beer';
+      MockPrismaService.userTipLink.findFirst.mockResolvedValueOnce(null);
+
+      // Act
+      const result = tipService.verifyTipLink(userName, linkSlug);
+
+      // Assert
+      expect(MockPrismaService.userTipLink.findFirst).toBeCalled();
+      expect(result).rejects.toThrowError();
+    });
+
+    test('should return null value for user tip links with no currency', async () => {
+      // Arrange
+      const userName = 'kodekage';
+      const linkSlug = 'buy-me-beer';
+      const response: TipLinkPreview = {
+        name: 'Buy Me Beer',
+        description: 'link for buying prosper beer',
+        userName: 'kodekage',
+        currency: undefined,
+      };
+      MockPrismaService.userTipLink.findFirst.mockResolvedValueOnce({
+        currency: undefined,
+        tipLink: {
+          title: 'Buy Me Beer',
+          description: 'link for buying prosper beer',
+        },
+        user: { userName: 'kodekage' },
+      });
+
+      // Act
+      const result = await tipService.verifyTipLink(userName, linkSlug);
+
+      // Assert
+      expect(MockPrismaService.userTipLink.findFirst).toBeCalled();
+      expect(result).toStrictEqual(response);
+      expect(result).toEqual(response);
+    });
+  });
 });

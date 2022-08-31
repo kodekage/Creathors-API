@@ -70,4 +70,12 @@ export interface ITipService {
    * @param linkId
    */
   getTipLinkPreview(linkId: string): Promise<TipLinkPreview>;
+
+  /**
+   * Returns creathor tip link details for customers
+   *
+   * @param userName
+   * @param linkSlug
+   */
+  verifyTipLink(userName: string, linkSlug: string): Promise<TipLinkPreview>;
 }

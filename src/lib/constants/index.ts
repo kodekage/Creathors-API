@@ -36,4 +36,5 @@ export class Constants {
   public static readonly TipLinksMessage = 'Fetched tip links';
   public static readonly TipLinkTransactionsMessage = 'Link transactions';
   public static readonly TipLinkPreviewMessage = 'Tip link preview';
+  public static readonly VerifyTipLinkMessage = 'Tip link verified';
 }

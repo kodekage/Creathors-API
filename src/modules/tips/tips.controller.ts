@@ -15,6 +15,7 @@ import {
   CreateTipLinkDto,
   EditTipLinkDto,
   TipLinkIdDto,
+  VerifyTipLinkDto,
 } from 'src/dtos/tips.dto';
 import { Constants } from 'src/lib/constants';
 import { CustomOpenApiSuccessResponse } from 'src/lib/decorators/customOpenApiSuccessResponse.decorator';
@@ -95,6 +96,16 @@ export class TipsController {
     @Param() params: TipLinkIdDto,
   ): Promise<TipLinkPreview> {
     return this.tipsService.getTipLinkPreview(params.id);
+  }
+
+  @Post('verify')
+  @ResponseMessage(Constants.VerifyTipLinkMessage)
+  @HttpCode(HttpStatus.OK)
+  @CustomOpenApiSuccessResponse(TipLinkPreview)
+  public verifyUserTipLink(
+    @Body() body: VerifyTipLinkDto,
+  ): Promise<TipLinkPreview> {
+    return this.tipsService.verifyTipLink(body.userName, body.linkSlug);
   }
 
   @Put(':id')

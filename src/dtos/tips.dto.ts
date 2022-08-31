@@ -34,3 +34,15 @@ export class TipLinkIdDto {
   @ApiProperty({ description: 'Tip link identifier' })
   public id: string;
 }
+
+export class VerifyTipLinkDto {
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'User name' })
+  public userName: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'User tip link slug' })
+  public linkSlug: string;
+}
