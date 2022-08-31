@@ -6,6 +6,7 @@ import {
   HttpStatus,
   Put,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
 import { ApiExtraModels, ApiTags } from '@nestjs/swagger';
 import {
@@ -18,6 +19,7 @@ import { Constants } from 'src/lib/constants';
 import { CustomOpenApiSuccessResponse } from 'src/lib/decorators/customOpenApiSuccessResponse.decorator';
 import { RequestUser } from 'src/lib/decorators/requestUser.docorator';
 import { ResponseMessage } from 'src/lib/decorators/responseMessage.decorator';
+import { ApiResponseInterceptor } from 'src/lib/interceptors/response.interceptor';
 import { UserInformationResponse } from 'src/lib/responses/users.response';
 import { DecodedJwt } from 'src/types/auth';
 import { AccessTokenAuthGuard } from '../auth/guards/accessToken.guard';
@@ -30,6 +32,7 @@ import { UsersService } from './users.service';
   EditUserInformationDto,
   UserNotificationPreferenceDto,
 )
+@UseInterceptors(ApiResponseInterceptor)
 export class UsersController {
   [x: string]: any;
   constructor(private userService: UsersService) {}

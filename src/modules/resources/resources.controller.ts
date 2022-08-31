@@ -1,9 +1,17 @@
-import { Controller, Get, HttpCode, HttpStatus, Param } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  UseInterceptors,
+} from '@nestjs/common';
 import { ApiExtraModels, ApiTags } from '@nestjs/swagger';
 import { SupportedBanksCountry } from 'src/dtos/resources.dto';
 import { Constants } from 'src/lib/constants';
 import { CustomOpenApiSuccessResponse } from 'src/lib/decorators/customOpenApiSuccessResponse.decorator';
 import { ResponseMessage } from 'src/lib/decorators/responseMessage.decorator';
+import { ApiResponseInterceptor } from 'src/lib/interceptors/response.interceptor';
 import { SupportedBanksResponse } from 'src/lib/responses/paymentProviders.response';
 import { CurrencyResponse } from 'src/lib/responses/resources.response';
 import { ResourcesService } from './resources.service';
@@ -11,6 +19,7 @@ import { ResourcesService } from './resources.service';
 @Controller('resources')
 @ApiTags('Resources')
 @ApiExtraModels(CurrencyResponse, SupportedBanksResponse)
+@UseInterceptors(ApiResponseInterceptor)
 export class ResourcesController {
   constructor(private readonly resourcesService: ResourcesService) {}
 

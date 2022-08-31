@@ -6,6 +6,7 @@ import { DecodedJwt } from 'src/types/auth';
 import { WithdrawalAccountResponse } from 'src/lib/responses/withdrawalAccount.response';
 
 export const MockPrismaService = {
+  $transaction: jest.fn().mockResolvedValue([]),
   user: {
     findMany: jest.fn().mockResolvedValue([]),
     findUnique: jest.fn().mockResolvedValue({}),
@@ -60,6 +61,7 @@ export const MockPrismaService = {
     update: jest.fn().mockResolvedValue({}),
     create: jest.fn().mockResolvedValue({}),
     delete: jest.fn().mockResolvedValue({}),
+    count: jest.fn().mockResolvedValueOnce(0),
   },
   tipTransaction: {
     findMany: jest.fn().mockResolvedValue([]),
@@ -144,4 +146,7 @@ export const mockWithdrawalAccountResponse: WithdrawalAccountResponse = {
 
 export const MockHelpers = {
   sluggify: jest.fn().mockResolvedValue(''),
+  getPaginationOffset: jest.fn().mockResolvedValue(0),
+  setPaginationPageNumber: jest.fn().mockResolvedValue(1),
+  setPaginationPageSize: jest.fn().mockResolvedValue(10),
 };

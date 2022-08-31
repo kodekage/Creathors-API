@@ -15,6 +15,17 @@ export class ResponseDto<T> extends BaseResponseDto {
   public data: T;
 }
 
+export class PaginationResponseDto extends ResponseDto<any> {
+  @ApiProperty({ description: 'Total pagination pages' })
+  public totalPages: number;
+
+  @ApiProperty({ description: 'Pagination page size' })
+  public pageSize: number;
+
+  @ApiProperty({ description: 'Pagination page number' })
+  public pageNumber: number;
+}
+
 export class ErrorResponseDto<T> extends BaseResponseDto {
   @ApiProperty({ description: 'Error response status' })
   public statusCode: HttpStatus;

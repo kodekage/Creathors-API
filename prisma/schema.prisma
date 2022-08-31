@@ -47,9 +47,9 @@ model UserTipLink {
 }
 
 model TipTransaction {
-  id        String               @id @default(uuid())
+  id        Int                  @id @default(autoincrement())
   amount    Decimal
-  reference String               @db.VarChar(20)
+  reference String               @unique @db.VarChar(20)
   status    TipTransactionStatus
 
   customer   Customer @relation(fields: [customerId], references: [id], onDelete: SetNull)
@@ -158,9 +158,9 @@ model WithdrawalAccount {
 }
 
 model WithdrawalTransaction {
-  id        String  @id @default(uuid())
+  id        Int     @id @default(autoincrement())
   amount    Decimal
-  reference String  @db.VarChar(20)
+  reference String  @unique @db.VarChar(20)
 
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId String

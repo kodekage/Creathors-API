@@ -8,6 +8,7 @@ import {
   Param,
   Post,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
 import { ApiExtraModels, ApiTags } from '@nestjs/swagger';
 import {
@@ -19,6 +20,7 @@ import { Constants } from 'src/lib/constants';
 import { CustomOpenApiSuccessResponse } from 'src/lib/decorators/customOpenApiSuccessResponse.decorator';
 import { RequestUser } from 'src/lib/decorators/requestUser.docorator';
 import { ResponseMessage } from 'src/lib/decorators/responseMessage.decorator';
+import { ApiResponseInterceptor } from 'src/lib/interceptors/response.interceptor';
 import { VerifyBankAccountResponse } from 'src/lib/responses/paymentProviders.response';
 import { WithdrawalAccountResponse } from 'src/lib/responses/withdrawalAccount.response';
 import { AccessTokenAuthGuard } from 'src/modules/auth/guards/accessToken.guard';
@@ -28,6 +30,7 @@ import { WithdrawalAccountsService } from './withdrawals.service';
 @Controller('withdrawal-accounts')
 @ApiTags('WithdrawalAccounts')
 @ApiExtraModels(WithdrawalAccountResponse, VerifyBankAccountResponse)
+@UseInterceptors(ApiResponseInterceptor)
 export class WithdrawalAccountsController {
   constructor(private withdrawalAccountsService: WithdrawalAccountsService) {}
 

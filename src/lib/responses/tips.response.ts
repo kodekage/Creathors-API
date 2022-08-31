@@ -89,7 +89,6 @@ export class TipLink extends PickType(TipLinkDetailsResponse, [
 }
 
 export class TipLinkTransaction extends PickType(TipLink, [
-  'id',
   'createdAt',
 ] as const) {
   @IsNotEmptyObject()
@@ -97,6 +96,11 @@ export class TipLinkTransaction extends PickType(TipLink, [
   @Type(() => Payment)
   @ApiProperty({ description: 'Transaction payment details' })
   public payment: Payment;
+
+  @IsNumber()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'Transaction id' })
+  public id: number;
 
   @IsString()
   @IsNotEmpty()

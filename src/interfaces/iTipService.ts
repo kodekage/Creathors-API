@@ -1,4 +1,9 @@
-import { CreateTipLinkDto, EditTipLinkDto } from 'src/dtos/tips.dto';
+import {
+  CreateTipLinkDto,
+  EditTipLinkDto,
+  TipLinksFilterDto,
+} from 'src/dtos/tips.dto';
+import { PaginationResponse } from 'src/lib/responses/pagination.response';
 import {
   CreateTipLinkResponse,
   TipLink,
@@ -56,7 +61,10 @@ export interface ITipService {
    *
    * @param userId
    */
-  getTipLinks(userId: string): Promise<TipLink[]>;
+  getTipLinks(
+    userId: string,
+    filter?: TipLinksFilterDto,
+  ): Promise<PaginationResponse<TipLink[]>>;
 
   /**
    * Returns list of tip link transaction

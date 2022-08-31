@@ -7,4 +7,21 @@ export class Helpers {
 
     return slug;
   }
+
+  public getPaginationOffset(pageNumber: number, pageSize: number) {
+    return (pageNumber - 1) * pageSize;
+  }
+
+  public setPaginationPageNumber(value: string): number {
+    const pageNumber = value ? Number(value) : 1;
+
+    return pageNumber <= 0 ? 1 : pageNumber;
+  }
+
+  public setPaginationPageSize(value: string) {
+    // 10 is the default array size for requests without pagonation filters
+    const pageSize = value ? Number(value) : 10;
+
+    return pageSize >= 0 ? pageSize : 1;
+  }
 }
