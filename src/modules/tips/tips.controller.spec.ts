@@ -4,11 +4,13 @@ import { Helpers } from 'src/lib/services/helpers';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
 import {
   CreateTipLinkResponse,
+  TipLink,
   TipLinkDetailsResponse,
 } from 'src/lib/responses/tips.response';
 import { MockHelpers, MockPrismaService, mockUser } from 'src/utils/testMocks';
 import { TipsController } from './tips.controller';
 import { TipsService } from './tips.service';
+import { Status } from '@prisma/client';
 
 describe('TipsController', () => {
   let tipsController: TipsController;
@@ -139,6 +141,7 @@ describe('TipsController', () => {
           amount: 50000.3456,
           currency: 'NGN',
         },
+        status: Status.ENABLED,
       };
       jest.spyOn(tipsService, 'getTipLinkDetail').mockResolvedValueOnce({
         ...response,
@@ -150,6 +153,31 @@ describe('TipsController', () => {
       // Assert
       expect(tipsService.getTipLinkDetail).toBeCalled();
       expect(result).toEqual(response);
+    });
+  });
+
+  describe('getTipLinks', () => {
+    test('should return a list of user tip links', async () => {
+      // Arrange
+      const response: TipLink = {
+        id: mockUser.sub,
+        name: 'Buy Me Beer',
+        totalTips: 100,
+        income: {
+          amount: 50000.3456,
+          currency: 'NGN',
+        },
+        status: Status.ENABLED,
+        createdAt: new Date('2022-08-30 17:55:51.665'),
+      };
+      jest.spyOn(tipsService, 'getTipLinks').mockResolvedValueOnce([response]);
+
+      // Act
+      const result = await tipsController.getUserTipLinks(mockUser);
+
+      // Assert
+      expect(tipsService.getTipLinks).toBeCalled();
+      expect(result).toStrictEqual([response]);
     });
   });
 });

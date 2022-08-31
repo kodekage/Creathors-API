@@ -1,6 +1,9 @@
 import { ApiProperty, PickType } from '@nestjs/swagger';
+import { Status } from '@prisma/client';
 import { Type } from 'class-transformer';
 import {
+  IsDate,
+  IsEnum,
   IsNotEmpty,
   IsNotEmptyObject,
   IsNumber,
@@ -49,8 +52,26 @@ export class TipLinkDetailsResponse extends PickType(CreateTipLinkResponse, [
   @ApiProperty({ description: 'Tip link income' })
   public income: Income;
 
+  @IsEnum(Status)
+  @IsNotEmpty()
+  @ApiProperty({ description: 'Tip link total tip count' })
+  public status: Status;
+
   @IsNumber()
   @IsNotEmpty()
   @ApiProperty({ description: 'Tip link total tip count' })
   public totalTips: number;
+}
+
+export class TipLink extends PickType(TipLinkDetailsResponse, [
+  'id',
+  'name',
+  'totalTips',
+  'income',
+  'status',
+] as const) {
+  @IsDate()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'Tip link creation date' })
+  public createdAt: Date;
 }
