@@ -54,7 +54,7 @@ export class TipLinkDetailsResponse extends PickType(CreateTipLinkResponse, [
 
   @IsEnum(Status)
   @IsNotEmpty()
-  @ApiProperty({ description: 'Tip link total tip count' })
+  @ApiProperty({ description: 'Tip link status enum' })
   public status: Status;
 
   @IsNumber()
