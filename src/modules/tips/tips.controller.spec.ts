@@ -201,24 +201,31 @@ describe('TipsController', () => {
       const param: TipLinkIdDto = {
         id: mockUser.sub,
       };
-      const response: TipLinkTransaction[] = [
-        {
-          id: 1,
-          payment: {
-            amount: 50000,
-            currency: 'NGN',
+      const filters: TipLinksFilterDto = {};
+      const response: PaginationResponse<TipLinkTransaction[]> = {
+        data: [
+          {
+            id: param.id,
+            payment: {
+              amount: 50000,
+              currency: 'NGN',
+            },
+            tipperName: 'Daniel Moses',
+            transactionReference: 'Tips_xfe25364840xdfifbn',
+            createdAt: new Date('2022-08-31T10:43:10.972Z'),
           },
-          tipperName: 'Daniel Moses',
-          transactionReference: 'Tips_xfe25364840xdfifbn',
-          createdAt: new Date('2022-08-30T16:55:51.665Z'),
-        },
-      ];
+        ],
+        count: 1,
+      };
       jest
         .spyOn(tipsService, 'getTipLinkTransactions')
         .mockResolvedValueOnce(response);
 
       // Act
-      const result = await tipsController.getTipLinkTransactions(param);
+      const result = await tipsController.getTipLinkTransactions(
+        param,
+        filters,
+      );
 
       // Assert
       expect(tipsService.getTipLinkTransactions).toBeCalled();

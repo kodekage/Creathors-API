@@ -47,7 +47,7 @@ model UserTipLink {
 }
 
 model TipTransaction {
-  id        Int                  @id @default(autoincrement())
+  id        String               @id @default(uuid())
   amount    Decimal
   reference String               @unique @db.VarChar(20)
   status    TipTransactionStatus
@@ -158,7 +158,7 @@ model WithdrawalAccount {
 }
 
 model WithdrawalTransaction {
-  id        Int     @id @default(autoincrement())
+  id        String  @id @default(uuid())
   amount    Decimal
   reference String  @unique @db.VarChar(20)
 

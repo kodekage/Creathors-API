@@ -70,7 +70,9 @@ export interface ITipService {
    * Returns list of tip link transaction
    * @param linkId
    */
-  getTipLinkTransactions(linkId: string): Promise<TipLinkTransaction[]>;
+  getTipLinkTransactions(
+    linkId: string,
+  ): Promise<PaginationResponse<TipLinkTransaction[]>>;
 
   /**
    * Returns creathor tip link details for preview

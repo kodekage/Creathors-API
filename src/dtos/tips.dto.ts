@@ -49,3 +49,5 @@ export class VerifyTipLinkDto {
 }
 
 export class TipLinksFilterDto extends PaginationFilterDto {}
+
+export class TipLinkTransactionsFilterDto extends PaginationFilterDto {}

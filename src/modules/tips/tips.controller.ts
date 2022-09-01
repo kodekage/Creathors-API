@@ -18,6 +18,7 @@ import {
   EditTipLinkDto,
   TipLinkIdDto,
   TipLinksFilterDto,
+  TipLinkTransactionsFilterDto,
   VerifyTipLinkDto,
 } from 'src/dtos/tips.dto';
 import { Constants } from 'src/lib/constants';
@@ -93,12 +94,13 @@ export class TipsController {
   @ResponseMessage(Constants.TipLinkTransactionsMessage)
   @UseGuards(AccessTokenAuthGuard)
   @HttpCode(HttpStatus.OK)
-  @CustomOpenApiSuccessResponse(TipLinkTransaction, HttpStatus.OK, true)
+  @CustomPaginationOpenApiSuccessResponse(TipLinkTransaction)
   @UseInterceptors(PaginationApiResponseInterceptor)
   public getTipLinkTransactions(
     @Param() params: TipLinkIdDto,
-  ): Promise<TipLinkTransaction[]> {
-    return this.tipsService.getTipLinkTransactions(params.id);
+    @Query() filter: TipLinkTransactionsFilterDto,
+  ): Promise<PaginationResponse<TipLinkTransaction[]>> {
+    return this.tipsService.getTipLinkTransactions(params.id, filter);
   }
 
   @Get(':id/preview')

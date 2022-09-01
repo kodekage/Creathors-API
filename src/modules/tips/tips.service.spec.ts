@@ -458,34 +458,83 @@ describe('TipsService', () => {
   });
 
   describe('getTipLinkTransactions', () => {
-    test('should return tip link transactions', async () => {
+    test('should return tip link transactions when filter options is not passed', async () => {
       // Arrange
       const linkId = mockUser.sub;
-      const response: TipLinkTransaction[] = [
-        {
-          id: 1,
-          payment: {
-            amount: 50000,
-            currency: 'NGN',
+      const response: PaginationResponse<TipLinkTransaction[]> = {
+        data: [
+          {
+            id: linkId,
+            payment: {
+              amount: 50000,
+              currency: 'NGN',
+            },
+            tipperName: 'Daniel Moses',
+            transactionReference: 'Tips_xfe25364840xdfifbn',
+            createdAt: new Date('2022-08-31T10:43:10.972Z'),
           },
-          tipperName: 'Daniel Moses',
-          transactionReference: 'Tips_xfe25364840xdfifbn',
-          createdAt: new Date('2022-08-31T10:43:10.972Z'),
-        },
-      ];
-      MockPrismaService.tipTransaction.findMany.mockResolvedValueOnce([
-        {
-          id: 1,
-          amount: new Prisma.Decimal(50000),
-          reference: 'Tips_xfe25364840xdfifbn',
-          createdAt: new Date('2022-08-31T10:43:10.972Z'),
-          customer: { id: 'Daniel Moses' },
-          currency: { code: 'NGN' },
-        },
+        ],
+        count: 1,
+      };
+      MockPrismaService.$transaction.mockResolvedValueOnce([
+        1,
+        [
+          {
+            id: linkId,
+            amount: new Prisma.Decimal(50000),
+            reference: 'Tips_xfe25364840xdfifbn',
+            createdAt: new Date('2022-08-31T10:43:10.972Z'),
+            customer: { id: 'Daniel Moses' },
+            currency: { code: 'NGN' },
+          },
+        ],
       ]);
 
       // Act
       const result = await tipService.getTipLinkTransactions(linkId);
+
+      // Assert
+      expect(MockPrismaService.tipTransaction.findMany).toBeCalled();
+      expect(result).toStrictEqual(response);
+    });
+
+    test('should return tip link transactions when filter options is passed', async () => {
+      // Arrange
+      const linkId = mockUser.sub;
+      const response: PaginationResponse<TipLinkTransaction[]> = {
+        data: [
+          {
+            id: linkId,
+            payment: {
+              amount: 50000,
+              currency: 'NGN',
+            },
+            tipperName: 'Daniel Moses',
+            transactionReference: 'Tips_xfe25364840xdfifbn',
+            createdAt: new Date('2022-08-31T10:43:10.972Z'),
+          },
+        ],
+        count: 1,
+      };
+      MockPrismaService.$transaction.mockResolvedValueOnce([
+        1,
+        [
+          {
+            id: linkId,
+            amount: new Prisma.Decimal(50000),
+            reference: 'Tips_xfe25364840xdfifbn',
+            createdAt: new Date('2022-08-31T10:43:10.972Z'),
+            customer: { id: 'Daniel Moses' },
+            currency: { code: 'NGN' },
+          },
+        ],
+      ]);
+
+      // Act
+      const result = await tipService.getTipLinkTransactions(linkId, {
+        pageSize: '10',
+        pageNumber: '3',
+      });
 
       // Assert
       expect(MockPrismaService.tipTransaction.findMany).toBeCalled();

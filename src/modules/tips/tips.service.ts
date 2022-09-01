@@ -4,6 +4,7 @@ import {
   CreateTipLinkDto,
   EditTipLinkDto,
   TipLinksFilterDto,
+  TipLinkTransactionsFilterDto,
 } from 'src/dtos/tips.dto';
 import { ITipService } from 'src/interfaces/iTipService';
 import { Helpers } from 'src/lib/services/helpers';
@@ -183,13 +184,24 @@ export class TipsService implements ITipService {
 
   public async getTipLinkTransactions(
     linkId: string,
-  ): Promise<TipLinkTransaction[]> {
-    const transactions = await this.prismaRepository.tipTransaction.findMany({
-      where: { tipLinkId: linkId },
-      include: { customer: true, currency: true },
-    });
+    filter?: TipLinkTransactionsFilterDto,
+  ): Promise<PaginationResponse<TipLinkTransaction[]>> {
+    const pageNumber = this.helper.setPaginationPageNumber(filter?.pageNumber);
+    const pageSize = this.helper.setPaginationPageSize(filter?.pageSize);
 
-    return transactions.map((transaction) => ({
+    const [count, transactions] = await this.prismaRepository.$transaction([
+      this.prismaRepository.tipTransaction.count({
+        where: { tipLinkId: linkId },
+      }),
+      this.prismaRepository.tipTransaction.findMany({
+        skip: this.helper.getPaginationOffset(pageNumber, pageSize),
+        take: pageSize,
+        where: { tipLinkId: linkId },
+        include: { customer: true, currency: true },
+      }),
+    ]);
+
+    const data = transactions.map((transaction) => ({
       id: transaction.id,
       tipperName: transaction.customer.id,
       payment: {
@@ -199,6 +211,8 @@ export class TipsService implements ITipService {
       transactionReference: transaction.reference,
       createdAt: transaction.createdAt,
     }));
+
+    return { data, count };
   }
 
   public async getTipLinkPreview(linkId: string): Promise<TipLinkPreview> {

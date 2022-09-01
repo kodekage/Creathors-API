@@ -70,6 +70,7 @@ export const MockPrismaService = {
     update: jest.fn().mockResolvedValue({}),
     create: jest.fn().mockResolvedValue({}),
     delete: jest.fn().mockResolvedValue({}),
+    count: jest.fn().mockResolvedValueOnce(0),
   },
 };
 
