@@ -1,5 +1,6 @@
 import { ApiProperty, PickType } from '@nestjs/swagger';
 import { IsNotEmpty, IsString, IsUUID } from 'class-validator';
+import { PaginationFilterDto } from './pagination.dto';
 
 export class CreateTipLinkDto {
   @IsString()
@@ -46,3 +47,7 @@ export class VerifyTipLinkDto {
   @ApiProperty({ description: 'User tip link slug' })
   public linkSlug: string;
 }
+
+export class TipLinksFilterDto extends PaginationFilterDto {}
+
+export class TipLinkTransactionsFilterDto extends PaginationFilterDto {}

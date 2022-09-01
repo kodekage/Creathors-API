@@ -7,6 +7,7 @@ import {
   Query,
   Req,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
 import { ApiExtraModels, ApiTags } from '@nestjs/swagger';
 import { Request } from 'express';
@@ -30,6 +31,7 @@ import { DecodedJwt } from 'src/types/auth';
 import { AuthService } from './auth.service';
 import { RefreshTokenAuthGuard } from './guards/refreshToken.guard';
 import { CustomOpenApiSuccessResponse } from 'src/lib/decorators/customOpenApiSuccessResponse.decorator';
+import { ApiResponseInterceptor } from 'src/lib/interceptors/response.interceptor';
 
 @Controller('auth')
 @ApiTags('Auth')
@@ -39,6 +41,7 @@ import { CustomOpenApiSuccessResponse } from 'src/lib/decorators/customOpenApiSu
   AuthTokens,
   AuthForgotPasswordResponse,
 )
+@UseInterceptors(ApiResponseInterceptor)
 export class AuthController {
   constructor(private authService: AuthService) {}
 

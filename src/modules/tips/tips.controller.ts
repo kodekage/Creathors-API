@@ -8,19 +8,27 @@ import {
   Patch,
   Post,
   Put,
+  Query,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
 import { ApiExtraModels, ApiTags } from '@nestjs/swagger';
 import {
   CreateTipLinkDto,
   EditTipLinkDto,
   TipLinkIdDto,
+  TipLinksFilterDto,
+  TipLinkTransactionsFilterDto,
   VerifyTipLinkDto,
 } from 'src/dtos/tips.dto';
 import { Constants } from 'src/lib/constants';
 import { CustomOpenApiSuccessResponse } from 'src/lib/decorators/customOpenApiSuccessResponse.decorator';
+import { CustomPaginationOpenApiSuccessResponse } from 'src/lib/decorators/customPaginationOpenApiSuccessResponse.decorator';
 import { RequestUser } from 'src/lib/decorators/requestUser.docorator';
 import { ResponseMessage } from 'src/lib/decorators/responseMessage.decorator';
+import { PaginationApiResponseInterceptor } from 'src/lib/interceptors/paginationResponse.interceptor';
+import { ApiResponseInterceptor } from 'src/lib/interceptors/response.interceptor';
+import { PaginationResponse } from 'src/lib/responses/pagination.response';
 import {
   CreateTipLinkResponse,
   TipLink,
@@ -49,6 +57,7 @@ export class TipsController {
   @UseGuards(AccessTokenAuthGuard)
   @HttpCode(HttpStatus.CREATED)
   @CustomOpenApiSuccessResponse(CreateTipLinkResponse, HttpStatus.CREATED)
+  @UseInterceptors(ApiResponseInterceptor)
   public createUserTipLink(
     @RequestUser() user: DecodedJwt,
     @Body() body: CreateTipLinkDto,
@@ -60,9 +69,13 @@ export class TipsController {
   @ResponseMessage(Constants.TipLinksMessage)
   @UseGuards(AccessTokenAuthGuard)
   @HttpCode(HttpStatus.OK)
-  @CustomOpenApiSuccessResponse(TipLink, HttpStatus.OK, true)
-  public getUserTipLinks(@RequestUser() user: DecodedJwt): Promise<TipLink[]> {
-    return this.tipsService.getTipLinks(user.sub);
+  @CustomPaginationOpenApiSuccessResponse(TipLink)
+  @UseInterceptors(PaginationApiResponseInterceptor)
+  public getUserTipLinks(
+    @RequestUser() user: DecodedJwt,
+    @Query() filter: TipLinksFilterDto,
+  ): Promise<PaginationResponse<TipLink[]>> {
+    return this.tipsService.getTipLinks(user.sub, filter);
   }
 
   @Get(':id')
@@ -70,6 +83,7 @@ export class TipsController {
   @UseGuards(AccessTokenAuthGuard)
   @HttpCode(HttpStatus.OK)
   @CustomOpenApiSuccessResponse(TipLinkDetailsResponse)
+  @UseInterceptors(ApiResponseInterceptor)
   public getUserTipLinkDetail(
     @Param() params: TipLinkIdDto,
   ): Promise<TipLinkDetailsResponse> {
@@ -80,11 +94,13 @@ export class TipsController {
   @ResponseMessage(Constants.TipLinkTransactionsMessage)
   @UseGuards(AccessTokenAuthGuard)
   @HttpCode(HttpStatus.OK)
-  @CustomOpenApiSuccessResponse(TipLinkTransaction, HttpStatus.OK, true)
+  @CustomPaginationOpenApiSuccessResponse(TipLinkTransaction)
+  @UseInterceptors(PaginationApiResponseInterceptor)
   public getTipLinkTransactions(
     @Param() params: TipLinkIdDto,
-  ): Promise<TipLinkTransaction[]> {
-    return this.tipsService.getTipLinkTransactions(params.id);
+    @Query() filter: TipLinkTransactionsFilterDto,
+  ): Promise<PaginationResponse<TipLinkTransaction[]>> {
+    return this.tipsService.getTipLinkTransactions(params.id, filter);
   }
 
   @Get(':id/preview')
@@ -92,6 +108,7 @@ export class TipsController {
   @UseGuards(AccessTokenAuthGuard)
   @HttpCode(HttpStatus.OK)
   @CustomOpenApiSuccessResponse(TipLinkPreview)
+  @UseInterceptors(ApiResponseInterceptor)
   public getUserTipLinkPreview(
     @Param() params: TipLinkIdDto,
   ): Promise<TipLinkPreview> {
@@ -102,6 +119,7 @@ export class TipsController {
   @ResponseMessage(Constants.VerifyTipLinkMessage)
   @HttpCode(HttpStatus.OK)
   @CustomOpenApiSuccessResponse(TipLinkPreview)
+  @UseInterceptors(ApiResponseInterceptor)
   public verifyUserTipLink(
     @Body() body: VerifyTipLinkDto,
   ): Promise<TipLinkPreview> {
@@ -113,6 +131,7 @@ export class TipsController {
   @UseGuards(AccessTokenAuthGuard)
   @HttpCode(HttpStatus.OK)
   @CustomOpenApiSuccessResponse(CreateTipLinkResponse)
+  @UseInterceptors(ApiResponseInterceptor)
   public editUserTipLink(
     @RequestUser() user: DecodedJwt,
     @Param() params: TipLinkIdDto,
@@ -130,6 +149,7 @@ export class TipsController {
   @UseGuards(AccessTokenAuthGuard)
   @HttpCode(HttpStatus.OK)
   @CustomOpenApiSuccessResponse()
+  @UseInterceptors(ApiResponseInterceptor)
   public disableUserTipLink(@Param() params: TipLinkIdDto): Promise<void> {
     return this.tipsService.disableTipLink(params.id);
   }
@@ -139,6 +159,7 @@ export class TipsController {
   @UseGuards(AccessTokenAuthGuard)
   @HttpCode(HttpStatus.OK)
   @CustomOpenApiSuccessResponse()
+  @UseInterceptors(ApiResponseInterceptor)
   public enableUserTipLink(@Param() params: TipLinkIdDto): Promise<void> {
     return this.tipsService.enableTipLink(params.id);
   }

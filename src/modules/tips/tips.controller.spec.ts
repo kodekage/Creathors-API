@@ -2,6 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import {
   CreateTipLinkDto,
   TipLinkIdDto,
+  TipLinksFilterDto,
   VerifyTipLinkDto,
 } from 'src/dtos/tips.dto';
 import { Helpers } from 'src/lib/services/helpers';
@@ -17,6 +18,7 @@ import { MockHelpers, MockPrismaService, mockUser } from 'src/utils/testMocks';
 import { TipsController } from './tips.controller';
 import { TipsService } from './tips.service';
 import { Status } from '@prisma/client';
+import { PaginationResponse } from 'src/lib/responses/pagination.response';
 
 describe('TipsController', () => {
   let tipsController: TipsController;
@@ -165,25 +167,31 @@ describe('TipsController', () => {
   describe('getTipLinks', () => {
     test('should return a list of user tip links', async () => {
       // Arrange
-      const response: TipLink = {
-        id: mockUser.sub,
-        name: 'Buy Me Beer',
-        totalTips: 100,
-        income: {
-          amount: 50000.3456,
-          currency: 'NGN',
-        },
-        status: Status.ENABLED,
-        createdAt: new Date('2022-08-30 17:55:51.665'),
+      const filters: TipLinksFilterDto = {};
+      const response: PaginationResponse<TipLink[]> = {
+        data: [
+          {
+            id: mockUser.sub,
+            name: 'Buy Me Beer',
+            totalTips: 100,
+            income: {
+              amount: 50000.0,
+              currency: 'NGN',
+            },
+            status: Status.ENABLED,
+            createdAt: new Date('2022-08-30 17:55:51.665'),
+          },
+        ],
+        count: 1,
       };
-      jest.spyOn(tipsService, 'getTipLinks').mockResolvedValueOnce([response]);
+      jest.spyOn(tipsService, 'getTipLinks').mockResolvedValueOnce(response);
 
       // Act
-      const result = await tipsController.getUserTipLinks(mockUser);
+      const result = await tipsController.getUserTipLinks(mockUser, filters);
 
       // Assert
       expect(tipsService.getTipLinks).toBeCalled();
-      expect(result).toStrictEqual([response]);
+      expect(result).toStrictEqual(response);
     });
   });
 
@@ -193,24 +201,31 @@ describe('TipsController', () => {
       const param: TipLinkIdDto = {
         id: mockUser.sub,
       };
-      const response: TipLinkTransaction[] = [
-        {
-          id: param.id,
-          payment: {
-            amount: 50000,
-            currency: 'NGN',
+      const filters: TipLinksFilterDto = {};
+      const response: PaginationResponse<TipLinkTransaction[]> = {
+        data: [
+          {
+            id: param.id,
+            payment: {
+              amount: 50000,
+              currency: 'NGN',
+            },
+            tipperName: 'Daniel Moses',
+            transactionReference: 'Tips_xfe25364840xdfifbn',
+            createdAt: new Date('2022-08-31T10:43:10.972Z'),
           },
-          tipperName: 'Daniel Moses',
-          transactionReference: 'Tips_xfe25364840xdfifbn',
-          createdAt: new Date(),
-        },
-      ];
+        ],
+        count: 1,
+      };
       jest
         .spyOn(tipsService, 'getTipLinkTransactions')
         .mockResolvedValueOnce(response);
 
       // Act
-      const result = await tipsController.getTipLinkTransactions(param);
+      const result = await tipsController.getTipLinkTransactions(
+        param,
+        filters,
+      );
 
       // Assert
       expect(tipsService.getTipLinkTransactions).toBeCalled();

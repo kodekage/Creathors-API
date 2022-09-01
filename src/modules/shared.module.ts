@@ -9,10 +9,9 @@ import { AccessTokenStrategy } from './auth/strategies/accessTokenJwt.strategy';
 import { AccessTokenAuthGuard } from './auth/guards/accessToken.guard';
 import { RefreshTokenAuthGuard } from './auth/guards/refreshToken.guard';
 import { PrismaRepository } from '../lib/repositories/prisma/prisma.repository';
-import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
+import { APP_FILTER } from '@nestjs/core';
 import { HttpExceptionFilter } from 'src/lib/exceptions/httpExecption.filter';
 import { PrismaClientKnownErrorsExceptionFiler } from 'src/lib/exceptions/prismaException.filter';
-import { ApiResponseInterceptor } from 'src/lib/interceptors/response.interceptor';
 import { Helpers } from 'src/lib/services/helpers';
 import { FlutterwaveRepository } from 'src/lib/repositories/paymentProviders/flutterwave/flutterwave.repository';
 import { HttpModule } from '@nestjs/axios';
@@ -47,10 +46,6 @@ import { HttpModule } from '@nestjs/axios';
     {
       provide: APP_FILTER,
       useClass: PrismaClientKnownErrorsExceptionFiler,
-    },
-    {
-      provide: APP_INTERCEPTOR,
-      useClass: ApiResponseInterceptor,
     },
   ],
   exports: [
