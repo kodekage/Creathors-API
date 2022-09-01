@@ -495,6 +495,8 @@ describe('TipsService', () => {
 
       // Assert
       expect(MockPrismaService.tipTransaction.findMany).toBeCalled();
+      expect(MockPrismaService.tipTransaction.count).toBeCalled();
+      expect(MockPrismaService.$transaction).toBeCalled();
       expect(result).toStrictEqual(response);
     });
 
@@ -538,6 +540,8 @@ describe('TipsService', () => {
 
       // Assert
       expect(MockPrismaService.tipTransaction.findMany).toBeCalled();
+      expect(MockPrismaService.tipTransaction.count).toBeCalled();
+      expect(MockPrismaService.$transaction).toBeCalled();
       expect(result).toStrictEqual(response);
     });
   });
