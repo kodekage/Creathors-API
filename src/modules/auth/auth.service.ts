@@ -240,7 +240,7 @@ export class AuthService implements IAuthService {
   public async forgotPassword(
     body: AuthForgotPasswordDto,
   ): Promise<AuthForgotPasswordResponse> {
-    await this.prismaRepository.user
+    const user = await this.prismaRepository.user
       .findFirstOrThrow({
         where: { email: body.email },
       })
@@ -263,6 +263,7 @@ export class AuthService implements IAuthService {
     await this.notificationService.sendPasswordResetTokenNotification(
       passwordResetUrl,
       body.email,
+      user.firstName,
     );
 
     // cache token for 10mins
@@ -284,15 +285,17 @@ export class AuthService implements IAuthService {
 
     const newPasswordHash = await argon2.hash(body.password);
 
-    await this.prismaRepository.user.update({
+    const user = await this.prismaRepository.user.update({
       where: { email: tokenEmail },
       data: {
         password: newPasswordHash,
       },
+      select: { firstName: true },
     });
 
     await this.notificationService.sendSuccessfulPasswordResetNotification(
       tokenEmail,
+      user.firstName,
     );
 
     // Inavlidate token in redis
