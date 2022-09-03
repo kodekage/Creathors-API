@@ -7,23 +7,21 @@ export class NotificationService {
 
   // TODO: update verification email link
   public async sendWelcomeNotification(receiver: string, firstName: string) {
-    const mailMessage = 'Hello Creathor, Welcome!';
-    const mailHtml = `
-        <p>Hello ${firstName}, <p/>
-        
-        <p>Thanks for signing up to use the creathors platform. You account has been registered successfully 🚀</p>
+    const message = `
+      Thanks for signing up to use the creathors platform. You account has been registered successfully 🚀 \n\n
 
-        <p>Please verify your account email address</p>
-
-        <a href="#">
-          <button>Verify Email Address</button>
-        </a>
+      Please verify your account email address
     `;
-    await this.emailService.sendEmail(
+    const url = `${process.env.DASHBOARD_SERVICE_URL}/verify`;
+    const urlMessage = 'Verify your email address';
+
+    await this.emailService.sendActionEmail(
       receiver,
-      'Creathor - Welcome',
-      mailMessage,
-      mailHtml,
+      'Welcome',
+      message,
+      firstName,
+      url,
+      urlMessage,
     );
   }
 
@@ -34,7 +32,7 @@ export class NotificationService {
     `;
     await this.emailService.sendEmail(
       receiver,
-      'Creathor - Email verified',
+      'Email verified',
       mailMessage,
       mailHtml,
     );
@@ -43,33 +41,38 @@ export class NotificationService {
   public async sendPasswordResetTokenNotification(
     passwordResetUrl: string,
     receiver: string,
+    receiverName: string,
   ) {
-    const mailMessage = `Visit this link to reset your password ${passwordResetUrl}`;
-    const mailHtml = `
-        <p>It seems you've forgotten your password</p>
-        <p>Follow this link <a href=${passwordResetUrl}>${passwordResetUrl}</a> to reset your password</p>
+    // const mailMessage = `Visit this link to reset your password ${passwordResetUrl}`;
+    const mailMessage = `
+      It seems you've forgotten your password. \n
 
-        <h6>Please note that this link will only be active for 10 mins</h6>
+      Follow this link  to reset your password. \n
+
+      Please note that this link will only be active for 10 mins. \n
     `;
-    await this.emailService.sendEmail(
+    await this.emailService.sendActionEmail(
       receiver,
-      'Creathor - Password Reset',
+      'Password Reset',
       mailMessage,
-      mailHtml,
+      receiverName,
+      passwordResetUrl,
+      'Password reset link',
     );
   }
 
-  public async sendSuccessfulPasswordResetNotification(receiver: string) {
-    const mailMessage = 'Your password was successfully reset';
-    const mailHtml = `
-        <h3>Password reset successful</h3>
-        <p>Your password has being successfully reset, you can proceed to login</p>
+  public async sendSuccessfulPasswordResetNotification(
+    receiver: string,
+    firstName: string,
+  ) {
+    const mailMessage = `
+      Your password has being successfully reset, you can proceed to login.
     `;
     await this.emailService.sendEmail(
       receiver,
-      'Creathor - Successful Password Reset',
+      'Successful Password Reset',
       mailMessage,
-      mailHtml,
+      firstName,
     );
   }
 }

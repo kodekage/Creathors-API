@@ -6,9 +6,9 @@ export interface IMailGunConfig {
 
 export interface IMailerService {
   sendEmail: (
-    receiver: string,
+    receiverEmail: string,
     subject: string,
     message: string,
-    html: string,
+    receiverName: string,
   ) => void;
 }

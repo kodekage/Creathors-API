@@ -37,19 +37,66 @@ export class MailgunRepository implements IMailerService {
     };
   }
 
-  public async sendEmail(
-    receiver: string,
+  public async sendActionEmail(
+    receiverEmail: string,
     subject: string,
     message: string,
-    html: string,
+    receiverName: string,
+    actionUrl: string,
+    actionText: string,
   ) {
     const response = await this.transporter.messages
       .create(this.domain, {
         from: `Creathor <${this.adminEmail}>`,
-        to: receiver,
-        subject,
-        text: message,
-        html,
+        to: receiverEmail,
+        subject: `Creathor - ${subject}`,
+        template: 'call-to-action',
+        'h:X-Mailgun-Variables': JSON.stringify({
+          heading: subject,
+          receiverName: receiverName,
+          message: message,
+          actionUrl: actionUrl,
+          actionText: actionText,
+          body: message,
+        }),
+      })
+      .catch((error) => {
+        this.logger.error(
+          {
+            method: this.logContext('sendActionEmail'),
+            error,
+          },
+          'Mailgun Error',
+        );
+        throw new BadRequestException(error);
+      });
+
+    this.logger.debug(
+      {
+        method: this.logContext('sendActionEmail'),
+        response,
+      },
+      'Mailgun Response',
+    );
+  }
+
+  public async sendEmail(
+    receiverEmail: string,
+    subject: string,
+    message: string,
+    receiverName: string,
+  ) {
+    const response = await this.transporter.messages
+      .create(this.domain, {
+        from: `Creathor <${this.adminEmail}>`,
+        to: receiverEmail,
+        subject: `Creathor - ${subject}`,
+        template: 'generic-message',
+        'h:X-Mailgun-Variables': JSON.stringify({
+          heading: subject,
+          receiverName: receiverName,
+          message: message,
+        }),
       })
       .catch((error) => {
         this.logger.error(

@@ -34,32 +34,36 @@ describe('NotificationService', () => {
       // Arrange
       const receiver = 'test@test.test';
       const link = 'https://localhost:3000';
-      jest.spyOn(emailService, 'sendEmail').mockImplementationOnce(() => null);
+      const user = 'Prosper';
+      jest
+        .spyOn(emailService, 'sendActionEmail')
+        .mockImplementationOnce(() => null);
 
       // Act
-      service.sendPasswordResetTokenNotification(link, receiver);
+      service.sendPasswordResetTokenNotification(link, receiver, user);
 
       // Assert
-      expect(emailService.sendEmail).toBeCalled();
+      expect(emailService.sendActionEmail).toBeCalled();
     });
 
     test('should send email when email details are entered', async () => {
       // Arrange
       const receiver = '';
       const link = 'https://localhost:3000';
+      const user = 'Prosper';
       jest
-        .spyOn(emailService, 'sendEmail')
+        .spyOn(emailService, 'sendActionEmail')
         .mockImplementationOnce(() =>
           Promise.reject(new BadRequestException('bad request')),
         );
 
       // Act
       await service
-        .sendPasswordResetTokenNotification(link, receiver)
+        .sendPasswordResetTokenNotification(link, receiver, user)
         .catch(() => {
           // Assert
-          expect(emailService.sendEmail).toBeCalled();
-          expect(emailService.sendEmail).rejects.toThrowError();
+          expect(emailService.sendActionEmail).toBeCalled();
+          expect(emailService.sendActionEmail).rejects.toThrowError();
         });
     });
   });
@@ -68,10 +72,11 @@ describe('NotificationService', () => {
     test('should send email when email receiver is added', async () => {
       // Arrange
       const receiver = 'test@test.test';
+      const user = 'Prosper';
       jest.spyOn(emailService, 'sendEmail').mockImplementation(() => null);
 
       // Act
-      service.sendSuccessfulPasswordResetNotification(receiver);
+      service.sendSuccessfulPasswordResetNotification(receiver, user);
 
       // Assert
       expect(emailService.sendEmail).toBeCalled();
@@ -80,6 +85,7 @@ describe('NotificationService', () => {
     test('should send email when email details are entered', async () => {
       // Arrange
       const receiver = '';
+      const user = '';
 
       jest
         .spyOn(emailService, 'sendEmail')
@@ -89,7 +95,7 @@ describe('NotificationService', () => {
 
       // Act
       await service
-        .sendSuccessfulPasswordResetNotification(receiver)
+        .sendSuccessfulPasswordResetNotification(receiver, user)
         .catch(() => {
           // Assert
           expect(emailService.sendEmail).toBeCalled();

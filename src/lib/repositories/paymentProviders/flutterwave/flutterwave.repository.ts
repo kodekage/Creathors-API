@@ -79,7 +79,10 @@ export class FlutterwaveRepository implements IPaymentProvider {
         method: this.logContext('verifyBankAccount'),
         error,
       });
-      throw new BadRequestException(error);
+      throw new BadRequestException({
+        ...error,
+        message: 'Account not verified',
+      });
     }
   }
 
