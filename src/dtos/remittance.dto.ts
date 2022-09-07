@@ -1,0 +1,94 @@
+import { ApiProperty, PickType } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
+import {
+  IsEmail,
+  IsNotEmpty,
+  IsNumber,
+  IsObject,
+  IsOptional,
+  IsString,
+  IsUrl,
+  ValidateNested,
+} from 'class-validator';
+
+class CreathorDTO {
+  @ApiProperty({ description: 'Creathor username' })
+  @IsString()
+  @IsNotEmpty()
+  public readonly username: string;
+
+  @ApiProperty({ description: 'Creathor payment link title' })
+  @IsString()
+  @IsNotEmpty()
+  public readonly creathorLinkTitle: string;
+}
+
+class CustomerDTO {
+  @ApiProperty({ description: 'Name of customer' })
+  @IsString()
+  @IsNotEmpty()
+  public readonly name: string;
+
+  @ApiProperty({ description: 'Email of customer' })
+  @IsEmail()
+  @IsNotEmpty()
+  public readonly email: string;
+
+  @ApiProperty({ description: 'Phone number of customer' })
+  @IsString()
+  @IsOptional()
+  @IsNotEmpty()
+  public readonly phone?: string;
+
+  @ApiProperty({ description: 'Message from the customer to the creathor' })
+  @IsString()
+  @IsOptional()
+  public readonly message?: string;
+}
+
+export class InitiatePaymentDTO {
+  @ApiProperty({ description: 'Custom payment transaction reference' })
+  @IsString()
+  @IsNotEmpty()
+  public readonly transactionReference: string;
+
+  @ApiProperty({ description: 'Payment amount' })
+  @IsString()
+  @IsNotEmpty()
+  public readonly amount: string;
+
+  @ApiProperty({ description: 'Payment Currency' })
+  @IsString()
+  @IsNotEmpty()
+  public readonly currency: string;
+
+  @ApiProperty({ description: 'Payment redirect URL' })
+  @IsUrl()
+  @IsString()
+  @IsNotEmpty()
+  public readonly redirectUrl: string;
+
+  @ApiProperty({ description: 'Creathor' })
+  @IsObject()
+  public readonly creathor: CreathorDTO;
+
+  @ApiProperty({ description: 'Customer information' })
+  @IsObject()
+  @ValidateNested()
+  @Type(() => CustomerDTO)
+  public readonly customer: CustomerDTO;
+}
+
+export class InitiateReocurringPaymentDTO extends PickType(InitiatePaymentDTO, [
+  'amount',
+  'creathor',
+  'currency',
+  'customer',
+  'redirectUrl',
+  'transactionReference',
+] as const) {
+  @ApiProperty({ description: 'Payment plan ID' })
+  @IsNumber()
+  @IsNotEmpty()
+  public readonly planId: number;
+}

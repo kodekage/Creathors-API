@@ -29,3 +29,22 @@ export class SupportedBanksResponse {
   @ApiProperty({ description: 'Bank name' })
   public readonly name: string;
 }
+
+export class CreatePaymentLinkResponse {
+  @ApiProperty({ description: 'Payment provider payment link' })
+  @IsString()
+  @IsNotEmpty()
+  public readonly link: string;
+}
+
+export class CreatePaymentPlanResponse {
+  @ApiProperty({ description: 'Payment plan Id' })
+  @IsString()
+  @IsNotEmpty()
+  public readonly planId: string;
+
+  @ApiProperty({ description: 'Payment plan token' })
+  @IsString()
+  @IsNotEmpty()
+  public readonly planToken: string;
+}

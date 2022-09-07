@@ -10,18 +10,23 @@ import { AxiosRequestConfig, AxiosResponse } from 'axios';
 import { Cache } from 'cache-manager';
 import { PinoLogger } from 'nestjs-pino';
 import {
-  IFlutterwaveBank,
-  IPaymentProvider,
-} from 'src/interfaces/iPaymentProvider';
+  InitiatePaymentDTO,
+  InitiateReocurringPaymentDTO,
+} from 'src/dtos/remittance.dto';
+import { TransactionTypes } from 'src/enums/app';
 import {
+  IFlutterwaveBank,
+  IFlutterwaveBankVerification,
+  IFlutterwaveCheckoutPayload,
+  IFlutterwavePaymentPlan,
+} from 'src/interfaces/iFlutterwave';
+import { IPaymentProvider } from 'src/interfaces/iPaymentProvider';
+import {
+  CreatePaymentLinkResponse,
+  CreatePaymentPlanResponse,
   SupportedBanksResponse,
   VerifyBankAccountResponse,
 } from 'src/lib/responses/paymentProviders.response';
-
-interface FLWAccountVerificationResponse {
-  account_number: string;
-  account_name: string;
-}
 
 @Injectable()
 export class FlutterwaveRepository implements IPaymentProvider {
@@ -65,7 +70,7 @@ export class FlutterwaveRepository implements IPaymentProvider {
       account_bank: bankCode,
     };
     try {
-      const response: AxiosResponse<{ data: FLWAccountVerificationResponse }> =
+      const response: AxiosResponse<{ data: IFlutterwaveBankVerification }> =
         await this.httpService
           .post('/accounts/resolve', payload, this.requestConfig())
           .toPromise();
@@ -150,6 +155,135 @@ export class FlutterwaveRepository implements IPaymentProvider {
         method: this.logContext('getSupportedBanks'),
         error,
       });
+      throw new BadRequestException(error);
+    }
+  }
+
+  public async createTipPaymentLink(
+    data: InitiatePaymentDTO,
+    tipLinkId: string,
+  ): Promise<CreatePaymentLinkResponse> {
+    try {
+      const payload: IFlutterwaveCheckoutPayload = {
+        tx_ref: data.transactionReference,
+        amount: data.amount,
+        currency: data.currency,
+        redirect_url: data.redirectUrl,
+        customer: {
+          name: data.customer.name,
+          email: data.customer.email,
+          phonenumber: data.customer.phone,
+          payment_description: data.customer.message,
+        },
+        meta: {
+          transaction_type: TransactionTypes.TIPS,
+          creathor_username: data.creathor.username,
+          tip_link_id: tipLinkId,
+        },
+      };
+
+      const response = await this.httpService
+        .post('/payments', payload)
+        .toPromise();
+
+      this.logger.debug(
+        {
+          method: this.logContext('createTipPaymentLink'),
+          payment: response.data,
+        },
+        'Payment link generated',
+      );
+
+      return { link: response.data.data.link };
+    } catch (error) {
+      this.logger.error(
+        {
+          method: this.logContext('createTipPaymentLink'),
+          error,
+        },
+        'Could not generate payment link',
+      );
+      throw new BadRequestException(error);
+    }
+  }
+
+  public async createReocurringTipPaymentLink(
+    data: InitiateReocurringPaymentDTO,
+    tipLinkId: string,
+  ): Promise<CreatePaymentLinkResponse> {
+    try {
+      const payload: IFlutterwaveCheckoutPayload = {
+        tx_ref: data.transactionReference,
+        amount: data.amount,
+        currency: data.currency,
+        redirect_url: data.redirectUrl,
+        customer: {
+          name: data.customer.name,
+          email: data.customer.email,
+          phonenumber: data.customer.phone,
+          payment_description: data.customer.message,
+        },
+        meta: {
+          transaction_type: TransactionTypes.TIPS,
+          creathor_username: data.creathor.username,
+          tip_link_id: tipLinkId,
+        },
+        payment_plan: data.planId,
+      };
+
+      const response = await this.httpService
+        .post('/payments', payload)
+        .toPromise();
+
+      this.logger.debug(
+        {
+          method: this.logContext('createReocurringTipPaymentLink'),
+          payment: response.data,
+        },
+        'Payment link generated',
+      );
+
+      return { link: response.data.data.link };
+    } catch (error) {
+      this.logger.error(
+        {
+          method: this.logContext('createReocurringTipPaymentLink'),
+          error,
+        },
+        'Could not generate reoccuring payment link',
+      );
+      throw new BadRequestException(error);
+    }
+  }
+
+  public async createPaymentPlan(
+    payload: IFlutterwavePaymentPlan,
+  ): Promise<CreatePaymentPlanResponse> {
+    try {
+      const response = await this.httpService
+        .post('/payment-plans', payload)
+        .toPromise();
+
+      this.logger.debug(
+        {
+          method: this.logContext('createPaymentPlan'),
+          payment: response.data,
+        },
+        'Payment plan generated',
+      );
+
+      return {
+        planId: response.data.data.id,
+        planToken: response.data.data.plan_token,
+      };
+    } catch (error) {
+      this.logger.error(
+        {
+          method: this.logContext('createPaymentPlan'),
+          error,
+        },
+        'Could not generate payment plan',
+      );
       throw new BadRequestException(error);
     }
   }

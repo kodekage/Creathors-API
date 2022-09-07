@@ -1,5 +1,5 @@
 import { registerAs } from '@nestjs/config';
-import { IFlutterwaveConfiguration } from 'src/interfaces/iPaymentProvider';
+import { IFlutterwaveConfiguration } from 'src/interfaces/iFlutterwave';
 
 export const FlutterwaveConfiguration = registerAs(
   'flutterwaveConfig',

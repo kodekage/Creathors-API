@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import * as randomString from 'randomstring';
 
 @Injectable()
 export class Helpers {
@@ -23,5 +24,13 @@ export class Helpers {
     const pageSize = value ? Number(value) : 10;
 
     return pageSize >= 0 ? pageSize : 1;
+  }
+
+  public generateTransactionReference(): string {
+    return randomString.generate({
+      length: 15,
+      capitalization: 'uppercase',
+      charset: 'alphanumeric',
+    });
   }
 }

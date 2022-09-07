@@ -1,7 +1,14 @@
 import {
+  InitiatePaymentDTO,
+  InitiateReocurringPaymentDTO,
+} from 'src/dtos/remittance.dto';
+import {
+  CreatePaymentLinkResponse,
+  CreatePaymentPlanResponse,
   SupportedBanksResponse,
   VerifyBankAccountResponse,
 } from 'src/lib/responses/paymentProviders.response';
+import { IFlutterwavePaymentPlan } from './iFlutterwave';
 
 /**
  * Port interface for integrated payment providers
@@ -26,15 +33,35 @@ export interface IPaymentProvider {
    * @param country
    */
   getSupportedBanks(country?: string): Promise<SupportedBanksResponse[]>;
-}
 
-export interface IFlutterwaveConfiguration {
-  url: string;
-  secretKey: string;
-}
+  /**
+   *  Method for getting a payment link to enable payment through a
+   * providers gateway
+   *
+   * @param payload
+   */
+  createTipPaymentLink(
+    payload: InitiatePaymentDTO,
+    tipLinkId: string,
+  ): Promise<CreatePaymentLinkResponse>;
 
-export interface IFlutterwaveBank {
-  id: number;
-  code: string;
-  name: string;
+  /**
+   * Method for getting a link to enable reoccuring payaments through
+   * a provider
+   *
+   * @param payload
+   * @param tipLinkId
+   */
+  createReocurringTipPaymentLink(
+    payload: InitiateReocurringPaymentDTO,
+    tipLinkId: string,
+  ): Promise<CreatePaymentLinkResponse>;
+
+  /**
+   * Method for creating a reocurring payment plan
+   * @param payload
+   */
+  createPaymentPlan(
+    payload: IFlutterwavePaymentPlan,
+  ): Promise<CreatePaymentPlanResponse>;
 }
