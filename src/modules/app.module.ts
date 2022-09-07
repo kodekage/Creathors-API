@@ -13,6 +13,8 @@ import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
 import { ResourcesModule } from './resources/resources.module';
 import { TipsModule } from './tips/tips.module';
+import { RemittanceModule } from './remittance/remittance.module';
+import { WebhooksModule } from './webhooks/webhooks.module';
 
 @Module({
   imports: [
@@ -33,6 +35,8 @@ import { TipsModule } from './tips/tips.module';
     LoggerModule.forRoot(logConfiguration),
     ResourcesModule,
     TipsModule,
+    RemittanceModule,
+    WebhooksModule,
   ],
 })
 export class AppModule {}
