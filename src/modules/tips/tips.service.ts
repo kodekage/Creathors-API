@@ -15,6 +15,7 @@ import {
   TipLinkDetailsResponse,
   TipLinkPreview,
   TipLinkTransaction,
+  VerifiyTipLinkResponse,
 } from 'src/lib/responses/tips.response';
 import { PaginationResponse } from 'src/lib/responses/pagination.response';
 
@@ -232,7 +233,7 @@ export class TipsService implements ITipService {
   public async verifyTipLink(
     userName: string,
     linkSlug: string,
-  ): Promise<TipLinkPreview> {
+  ): Promise<VerifiyTipLinkResponse> {
     const result = await this.prismaRepository.userTipLink.findFirst({
       where: { user: { userName }, tipLink: { slug: linkSlug } },
       include: { user: true, tipLink: true, currency: true },
@@ -241,10 +242,11 @@ export class TipsService implements ITipService {
     if (!result) throw new BadRequestException('Link not found');
 
     return {
+      id: result.tipLink.id,
       name: result.tipLink.title,
       description: result.tipLink.description,
       userName: result.user.userName,
-      currency: result.currency?.code,
+      currencyId: result.currency?.id,
     };
   }
 }

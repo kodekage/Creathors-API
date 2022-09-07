@@ -123,3 +123,21 @@ export class TipLinkPreview extends PickType(CreateTipLinkDto, [
   @ApiProperty({ description: 'User name' })
   public currency: string;
 }
+
+export class VerifiyTipLinkResponse extends PickType(TipLinkPreview, [
+  'description',
+  'name',
+  'userName',
+] as const) {
+  @IsUUID()
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'Tip link ID' })
+  public id: string;
+
+  @IsUUID()
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'Supported currency for tip lin' })
+  public currencyId: string;
+}

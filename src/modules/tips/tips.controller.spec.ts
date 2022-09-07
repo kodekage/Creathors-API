@@ -13,6 +13,7 @@ import {
   TipLinkDetailsResponse,
   TipLinkPreview,
   TipLinkTransaction,
+  VerifiyTipLinkResponse,
 } from 'src/lib/responses/tips.response';
 import { MockHelpers, MockPrismaService, mockUser } from 'src/utils/testMocks';
 import { TipsController } from './tips.controller';
@@ -265,11 +266,12 @@ describe('TipsController', () => {
         userName: 'kodekage',
         linkSlug: 'buy-me-beer',
       };
-      const response: TipLinkPreview = {
+      const response: VerifiyTipLinkResponse = {
+        id: '123456',
         name: 'Buy Me Beer',
         description: 'link for buying prosper beer',
         userName: 'kodekage',
-        currency: 'NGN',
+        currencyId: '12345',
       };
       jest.spyOn(tipsService, 'verifyTipLink').mockResolvedValueOnce(response);
 

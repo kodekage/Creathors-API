@@ -8,6 +8,7 @@ import {
   IsOptional,
   IsString,
   IsUrl,
+  IsUUID,
   ValidateNested,
 } from 'class-validator';
 
@@ -16,11 +17,6 @@ class CreathorDTO {
   @IsString()
   @IsNotEmpty()
   public readonly username: string;
-
-  @ApiProperty({ description: 'Creathor payment link title' })
-  @IsString()
-  @IsNotEmpty()
-  public readonly creathorLinkTitle: string;
 }
 
 class CustomerDTO {
@@ -53,9 +49,9 @@ export class InitiatePaymentDTO {
   public readonly transactionReference: string;
 
   @ApiProperty({ description: 'Payment amount' })
-  @IsString()
+  @IsNumber()
   @IsNotEmpty()
-  public readonly amount: string;
+  public readonly amount: number;
 
   @ApiProperty({ description: 'Payment Currency' })
   @IsString()
@@ -77,18 +73,56 @@ export class InitiatePaymentDTO {
   @ValidateNested()
   @Type(() => CustomerDTO)
   public readonly customer: CustomerDTO;
-}
 
-export class InitiateReocurringPaymentDTO extends PickType(InitiatePaymentDTO, [
-  'amount',
-  'creathor',
-  'currency',
-  'customer',
-  'redirectUrl',
-  'transactionReference',
-] as const) {
   @ApiProperty({ description: 'Payment plan ID' })
   @IsNumber()
+  @IsOptional()
   @IsNotEmpty()
-  public readonly planId: number;
+  public planId?: number;
+}
+
+// export class InitiateReocurringPaymentDTO extends PickType(InitiatePaymentDTO, [
+//   'amount',
+//   'creathor',
+//   'currency',
+//   'customer',
+//   'redirectUrl',
+//   'transactionReference',
+// ] as const) {
+
+// }
+
+class TipLinkDetails {
+  @ApiProperty({ description: 'TipLink Id' })
+  @IsUUID()
+  @IsString()
+  @IsNotEmpty()
+  public readonly tipLinkId: string;
+
+  @ApiProperty({ description: 'TipLink slug' })
+  @IsString()
+  @IsNotEmpty()
+  public readonly tipLinkSlug: string;
+}
+export class CreateTipRemittanceLinkDto extends PickType(InitiatePaymentDTO, [
+  'creathor',
+  'customer',
+  'amount',
+] as const) {
+  @ApiProperty({ description: 'Tip link details' })
+  @IsObject()
+  @ValidateNested()
+  @Type(() => TipLinkDetails)
+  public readonly linkDetails: TipLinkDetails;
+
+  @ApiProperty({ description: 'Supported currency for tip link' })
+  @IsUUID()
+  @IsString()
+  @IsNotEmpty()
+  public readonly currencyId: string;
+
+  @ApiProperty({ description: 'Payment interval' })
+  @IsString()
+  @IsNotEmpty()
+  public readonly interval: string;
 }

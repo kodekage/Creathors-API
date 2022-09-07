@@ -9,10 +9,7 @@ import { ConfigService } from '@nestjs/config';
 import { AxiosRequestConfig, AxiosResponse } from 'axios';
 import { Cache } from 'cache-manager';
 import { PinoLogger } from 'nestjs-pino';
-import {
-  InitiatePaymentDTO,
-  InitiateReocurringPaymentDTO,
-} from 'src/dtos/remittance.dto';
+import { InitiatePaymentDTO } from 'src/dtos/remittance.dto';
 import { TransactionTypes } from 'src/enums/app';
 import {
   IFlutterwaveBank,
@@ -166,14 +163,12 @@ export class FlutterwaveRepository implements IPaymentProvider {
     try {
       const payload: IFlutterwaveCheckoutPayload = {
         tx_ref: data.transactionReference,
-        amount: data.amount,
+        amount: String(data.amount),
         currency: data.currency,
         redirect_url: data.redirectUrl,
         customer: {
           name: data.customer.name,
           email: data.customer.email,
-          phonenumber: data.customer.phone,
-          payment_description: data.customer.message,
         },
         meta: {
           transaction_type: TransactionTypes.TIPS,
@@ -183,7 +178,7 @@ export class FlutterwaveRepository implements IPaymentProvider {
       };
 
       const response = await this.httpService
-        .post('/payments', payload)
+        .post('/payments', payload, this.requestConfig())
         .toPromise();
 
       this.logger.debug(
@@ -208,20 +203,18 @@ export class FlutterwaveRepository implements IPaymentProvider {
   }
 
   public async createReocurringTipPaymentLink(
-    data: InitiateReocurringPaymentDTO,
+    data: InitiatePaymentDTO,
     tipLinkId: string,
   ): Promise<CreatePaymentLinkResponse> {
     try {
       const payload: IFlutterwaveCheckoutPayload = {
         tx_ref: data.transactionReference,
-        amount: data.amount,
+        amount: String(data.amount),
         currency: data.currency,
         redirect_url: data.redirectUrl,
         customer: {
           name: data.customer.name,
           email: data.customer.email,
-          phonenumber: data.customer.phone,
-          payment_description: data.customer.message,
         },
         meta: {
           transaction_type: TransactionTypes.TIPS,
@@ -232,7 +225,7 @@ export class FlutterwaveRepository implements IPaymentProvider {
       };
 
       const response = await this.httpService
-        .post('/payments', payload)
+        .post('/payments', payload, this.requestConfig())
         .toPromise();
 
       this.logger.debug(
@@ -261,13 +254,13 @@ export class FlutterwaveRepository implements IPaymentProvider {
   ): Promise<CreatePaymentPlanResponse> {
     try {
       const response = await this.httpService
-        .post('/payment-plans', payload)
+        .post('/payment-plans', payload, this.requestConfig())
         .toPromise();
 
       this.logger.debug(
         {
           method: this.logContext('createPaymentPlan'),
-          payment: response.data,
+          payment: response.data.data,
         },
         'Payment plan generated',
       );

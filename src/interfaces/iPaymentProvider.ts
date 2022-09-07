@@ -1,7 +1,4 @@
-import {
-  InitiatePaymentDTO,
-  InitiateReocurringPaymentDTO,
-} from 'src/dtos/remittance.dto';
+import { InitiatePaymentDTO } from 'src/dtos/remittance.dto';
 import {
   CreatePaymentLinkResponse,
   CreatePaymentPlanResponse,
@@ -53,7 +50,7 @@ export interface IPaymentProvider {
    * @param tipLinkId
    */
   createReocurringTipPaymentLink(
-    payload: InitiateReocurringPaymentDTO,
+    payload: InitiatePaymentDTO,
     tipLinkId: string,
   ): Promise<CreatePaymentLinkResponse>;
 
