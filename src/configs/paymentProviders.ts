@@ -6,5 +6,6 @@ export const FlutterwaveConfiguration = registerAs(
   (): IFlutterwaveConfiguration => ({
     url: 'https://api.flutterwave.com/v3',
     secretKey: process.env.FLUTTERWAVE_SECRET_KEY,
+    webhookSecretHash: process.env.FLUTTERWAVE_WEBHOOK_SECRET_HASH,
   }),
 );

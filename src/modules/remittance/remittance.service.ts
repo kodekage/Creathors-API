@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Prisma, TipTransactionStatus } from '@prisma/client';
-import { PinoLogger } from 'nestjs-pino';
 import {
   CreateTipRemittanceLinkDto,
   InitiatePaymentDTO,
@@ -17,19 +16,12 @@ import { Helpers } from 'src/lib/services/helpers';
 
 @Injectable()
 export class RemittanceService implements IRemittanceService {
-  private readonly logContext: (functionName: string) => string;
-
   constructor(
     private prismaRepository: PrismaRepository,
-    private logger: PinoLogger,
     private paymentProvider: FlutterwaveRepository,
     private configService: ConfigService,
     private helper: Helpers,
-  ) {
-    this.logContext = (functionName: string): string => {
-      return `remittance-service.${functionName}`;
-    };
-  }
+  ) {}
 
   public async generateTipPaymentLink(
     payload: CreateTipRemittanceLinkDto,
@@ -85,6 +77,8 @@ export class RemittanceService implements IRemittanceService {
         paymentLinkPayload,
         payload.linkDetails.tipLinkId,
       );
+
+      await this.prismaRepository.tipTransaction.create({ data: transaction });
     }
 
     if (payload.interval !== TipsInterval.ONE_TIME) {
@@ -105,9 +99,16 @@ export class RemittanceService implements IRemittanceService {
         paymentLinkPayload,
         payload.linkDetails.tipLinkId,
       );
-    }
 
-    await this.prismaRepository.tipTransaction.create({ data: transaction });
+      const reocurringTransaction = {
+        ...transaction,
+        paymentPlan: String(paymentPlan.planId),
+      };
+
+      await this.prismaRepository.reocurringTipTransaction.create({
+        data: reocurringTransaction,
+      });
+    }
 
     return result;
   }

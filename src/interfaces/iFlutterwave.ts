@@ -1,6 +1,7 @@
 export interface IFlutterwaveConfiguration {
   url: string;
   secretKey: string;
+  webhookSecretHash: string;
 }
 
 export interface IFlutterwaveBank {

@@ -6,6 +6,10 @@ import {
   VerifyBankAccountResponse,
 } from 'src/lib/responses/paymentProviders.response';
 import { IFlutterwavePaymentPlan } from './iFlutterwave';
+import {
+  IPaymentProviderVerifiedTransactionPayload,
+  IVerifiedTransactionPayload,
+} from './iWebhookHandler';
 
 /**
  * Port interface for integrated payment providers
@@ -61,4 +65,13 @@ export interface IPaymentProvider {
   createPaymentPlan(
     payload: IFlutterwavePaymentPlan,
   ): Promise<CreatePaymentPlanResponse>;
+
+  /**
+   * Verifies a transaction against fluuterwave system
+   *
+   * @param transactionReference
+   */
+  verifyTransaction(
+    transactionReference: string,
+  ): Promise<IPaymentProviderVerifiedTransactionPayload>;
 }

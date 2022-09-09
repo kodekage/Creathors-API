@@ -33,4 +33,20 @@ export class Helpers {
       charset: 'alphanumeric',
     });
   }
+
+  public creditUser(
+    balance: number,
+    creditAmount: number,
+    serviceCharge: number,
+  ): number {
+    const balanceInCent = balance * 100;
+    const creditAmountInCent = creditAmount * 100;
+    const serviceChargeInCent = serviceCharge * 100;
+
+    return (balanceInCent + creditAmountInCent - serviceChargeInCent) / 100;
+  }
+
+  toCent(amount: number): number {
+    return amount * 100;
+  }
 }

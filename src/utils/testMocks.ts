@@ -81,6 +81,15 @@ export const MockPrismaService = {
     delete: jest.fn().mockResolvedValue({}),
     count: jest.fn().mockResolvedValueOnce(0),
   },
+  reocurringTipTransaction: {
+    findMany: jest.fn().mockResolvedValue([]),
+    findUnique: jest.fn().mockResolvedValue({}),
+    findFirst: jest.fn().mockResolvedValue({}),
+    update: jest.fn().mockResolvedValue({}),
+    create: jest.fn().mockResolvedValue({}),
+    delete: jest.fn().mockResolvedValue({}),
+    count: jest.fn().mockResolvedValueOnce(0),
+  },
 };
 
 export const MockNotificationService = createMock<NotificationService>();
@@ -133,6 +142,11 @@ export const MockPaymentProvider = {
   createTipPaymentLink: jest.fn().mockResolvedValue({}),
   createPaymentPlan: jest.fn().mockResolvedValue({}),
   createReocurringTipPaymentLink: jest.fn().mockResolvedValue({}),
+};
+
+export const MockWebhookHandlerFactory = {
+  findOne: jest.fn().mockResolvedValue({}),
+  all: jest.fn().mockResolvedValue({}),
 };
 
 export const mockRefreshToken =

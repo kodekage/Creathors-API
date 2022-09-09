@@ -18,6 +18,7 @@ import {
   IFlutterwavePaymentPlan,
 } from 'src/interfaces/iFlutterwave';
 import { IPaymentProvider } from 'src/interfaces/iPaymentProvider';
+import { IPaymentProviderVerifiedTransactionPayload } from 'src/interfaces/iWebhookHandler';
 import {
   CreatePaymentLinkResponse,
   CreatePaymentPlanResponse,
@@ -276,6 +277,52 @@ export class FlutterwaveRepository implements IPaymentProvider {
           error,
         },
         'Could not generate payment plan',
+      );
+      throw new BadRequestException(error);
+    }
+  }
+
+  public async verifyTransaction(
+    transactionReference: string,
+  ): Promise<IPaymentProviderVerifiedTransactionPayload> {
+    try {
+      const response = await this.httpService
+        .get(
+          `/transactions/verify_by_reference?tx_ref=${transactionReference}`,
+          this.requestConfig(),
+        )
+        .toPromise();
+
+      this.logger.debug(
+        { method: this.logContext('verifyTransaction') },
+        'Transaction verified',
+      );
+
+      return {
+        transactionId: response.data.data.id,
+        reference: response.data.data.tx_ref,
+        amount: response.data.data.amount,
+        status: response.data.data.status,
+        currencyCode: response.data.data.currency,
+        customer: {
+          name: response.data.data.customer.name,
+          email: response.data.data.customer.email,
+        },
+        meta: {
+          creathor_username: response.data.data.meta.creathor_username,
+          transaction_type: response.data.data.meta.transaction_type,
+          tip_link_id: response.data.data.meta?.tip_link_id,
+          store_link_id: response.data.data.meta?.store_link_id,
+          affiliate_link_id: response.data.data.meta?.affiliate_link_id,
+        },
+      };
+    } catch (error) {
+      this.logger.error(
+        {
+          method: this.logContext('verifyTransaction'),
+          error,
+        },
+        'Could not verify transaction',
       );
       throw new BadRequestException(error);
     }
