@@ -167,6 +167,7 @@ export class TipsService implements ITipService {
         skip: this.helper.getPaginationOffset(pageNumber, pageSize),
         take: pageSize,
         where: { userId },
+        orderBy: { createdAt: 'desc' },
         include: { tipLink: true, currency: true },
       }),
     ]);
@@ -198,6 +199,7 @@ export class TipsService implements ITipService {
         skip: this.helper.getPaginationOffset(pageNumber, pageSize),
         take: pageSize,
         where: { tipLinkId: linkId },
+        orderBy: { createdAt: 'desc' },
         include: { customer: true, currency: true },
       }),
     ]);
