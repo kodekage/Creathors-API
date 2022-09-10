@@ -10,6 +10,7 @@ import {
   TipLinkDetailsResponse,
   TipLinkPreview,
   TipLinkTransaction,
+  VerifiyTipLinkResponse,
 } from 'src/lib/responses/tips.response';
 
 export interface ITipService {
@@ -87,5 +88,8 @@ export interface ITipService {
    * @param userName
    * @param linkSlug
    */
-  verifyTipLink(userName: string, linkSlug: string): Promise<TipLinkPreview>;
+  verifyTipLink(
+    userName: string,
+    linkSlug: string,
+  ): Promise<VerifiyTipLinkResponse>;
 }

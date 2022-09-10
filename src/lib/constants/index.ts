@@ -38,6 +38,8 @@ export class Constants {
   public static readonly TipLinkPreviewMessage = 'Tip link preview';
   public static readonly VerifyTipLinkMessage = 'Tip link verified';
 
+  public static readonly GetTipPaymentLinkMessage = 'Tip payment link';
+
   // Pagination
   public static readonly PageSize = 10;
 }

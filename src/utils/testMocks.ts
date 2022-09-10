@@ -19,8 +19,17 @@ export const MockPrismaService = {
   currency: {
     findMany: jest.fn().mockResolvedValue([]),
     findUnique: jest.fn().mockResolvedValue({}),
-    findFirst: jest.fn(),
+    findFirst: jest.fn().mockResolvedValue({}),
     update: jest.fn().mockResolvedValue({}),
+    create: jest.fn().mockResolvedValue({}),
+    delete: jest.fn().mockResolvedValue({}),
+  },
+  customer: {
+    findMany: jest.fn().mockResolvedValue([]),
+    findUnique: jest.fn().mockResolvedValue({}),
+    findFirst: jest.fn().mockResolvedValue({}),
+    update: jest.fn().mockResolvedValue({}),
+    upsert: jest.fn().mockResolvedValue({}),
     create: jest.fn().mockResolvedValue({}),
     delete: jest.fn().mockResolvedValue({}),
   },
@@ -72,6 +81,15 @@ export const MockPrismaService = {
     delete: jest.fn().mockResolvedValue({}),
     count: jest.fn().mockResolvedValueOnce(0),
   },
+  reocurringTipTransaction: {
+    findMany: jest.fn().mockResolvedValue([]),
+    findUnique: jest.fn().mockResolvedValue({}),
+    findFirst: jest.fn().mockResolvedValue({}),
+    update: jest.fn().mockResolvedValue({}),
+    create: jest.fn().mockResolvedValue({}),
+    delete: jest.fn().mockResolvedValue({}),
+    count: jest.fn().mockResolvedValueOnce(0),
+  },
 };
 
 export const MockNotificationService = createMock<NotificationService>();
@@ -87,6 +105,7 @@ export const MockConfigService = {
     accessTokenSecret: 'xxxx',
     dashboardServiceUrl: 'http://localhost:5000',
     key: 'xxxx',
+    tipServiceUrl: 'http://localhost:5000',
   }),
 };
 
@@ -120,6 +139,14 @@ export const MockRefreshTokenAuthGuard = {
 export const MockPaymentProvider = {
   verifyBankAccount: jest.fn().mockResolvedValue({}),
   getSupportedBanks: jest.fn().mockResolvedValue({}),
+  createTipPaymentLink: jest.fn().mockResolvedValue({}),
+  createPaymentPlan: jest.fn().mockResolvedValue({}),
+  createReocurringTipPaymentLink: jest.fn().mockResolvedValue({}),
+};
+
+export const MockWebhookHandlerFactory = {
+  findOne: jest.fn().mockResolvedValue({}),
+  all: jest.fn().mockResolvedValue({}),
 };
 
 export const mockRefreshToken =
@@ -150,4 +177,5 @@ export const MockHelpers = {
   getPaginationOffset: jest.fn().mockResolvedValue(0),
   setPaginationPageNumber: jest.fn().mockResolvedValue(1),
   setPaginationPageSize: jest.fn().mockResolvedValue(10),
+  generateTransactionReference: jest.fn().mockResolvedValue('reference'),
 };

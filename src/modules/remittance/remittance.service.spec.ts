@@ -1,18 +1,106 @@
+import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
+import { PinoLogger } from 'nestjs-pino';
+import { CreateTipRemittanceLinkDto } from 'src/dtos/remittance.dto';
+import { FlutterwaveRepository } from 'src/lib/repositories/paymentProviders/flutterwave/flutterwave.repository';
+import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
+import { CreatePaymentLinkResponse } from 'src/lib/responses/paymentProviders.response';
+import { Helpers } from 'src/lib/services/helpers';
+import {
+  MockConfigService,
+  MockHelpers,
+  MockPaymentProvider,
+  MockPinoLogger,
+  MockPrismaService,
+} from 'src/utils/testMocks';
 import { RemittanceService } from './remittance.service';
 
 describe('RemittanceService', () => {
-  let service: RemittanceService;
+  let remittanceService: RemittanceService;
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
-      providers: [RemittanceService],
+      providers: [
+        RemittanceService,
+        { provide: PrismaRepository, useValue: MockPrismaService },
+        { provide: PinoLogger, useValue: MockPinoLogger },
+        { provide: FlutterwaveRepository, useValue: MockPaymentProvider },
+        { provide: ConfigService, useValue: MockConfigService },
+        { provide: Helpers, useValue: MockHelpers },
+      ],
     }).compile();
 
-    service = module.get<RemittanceService>(RemittanceService);
+    remittanceService = module.get<RemittanceService>(RemittanceService);
   });
 
-  it('should be defined', () => {
-    expect(service).toBeDefined();
+  test('should be defined', () => {
+    expect(remittanceService).toBeDefined();
+  });
+
+  describe('generateTipPaymentLink', () => {
+    test('should generate payment link for one-time tipping', async () => {
+      // Arrange
+      const payload: CreateTipRemittanceLinkDto = {
+        linkDetails: { tipLinkId: '1234-XXXX', tipLinkSlug: 'pay-now-now' },
+        currencyId: '123456789',
+        creathor: { username: 'kodekage' },
+        customer: {
+          name: 'Daniel Moses',
+          email: 'test@test.test',
+          message: 'thanks for all you do chief',
+        },
+        amount: 5000,
+        interval: 'one-time',
+      };
+      const response: CreatePaymentLinkResponse = {
+        link: 'https://ravemodal-dev.herokuapp.com/v3/hosted/pay/8ccc63c28f29c0a5a867',
+      };
+      MockPaymentProvider.createTipPaymentLink.mockResolvedValueOnce({
+        ...response,
+      });
+
+      // Act
+      const result = await remittanceService.generateTipPaymentLink(payload);
+
+      // Assert
+      expect(MockPaymentProvider.createTipPaymentLink).toBeCalled();
+      expect(MockPaymentProvider.createPaymentPlan).not.toBeCalled();
+      expect(
+        MockPaymentProvider.createReocurringTipPaymentLink,
+      ).not.toBeCalled();
+      expect(result).toStrictEqual(response);
+    });
+
+    test('should generate payment link for reocurring tippings', async () => {
+      // Arrange
+      const payload: CreateTipRemittanceLinkDto = {
+        linkDetails: { tipLinkId: '1234-XXXX', tipLinkSlug: 'pay-now-now' },
+        currencyId: '123456789',
+        creathor: { username: 'kodekage' },
+        customer: {
+          name: 'Daniel Moses',
+          email: 'test@test.test',
+          message: 'thanks for all you do chief',
+        },
+        amount: 5000,
+        interval: 'monthly',
+      };
+      const response: CreatePaymentLinkResponse = {
+        link: 'https://ravemodal-dev.herokuapp.com/v3/hosted/pay/8ccc63c28f29c0a5a867',
+      };
+      MockPaymentProvider.createPaymentPlan.mockResolvedValueOnce({
+        planId: 1234,
+        planToken: 'xyz',
+      });
+      MockPaymentProvider.createReocurringTipPaymentLink.mockResolvedValueOnce({
+        ...response,
+      });
+
+      // Act
+      const result = await remittanceService.generateTipPaymentLink(payload);
+
+      // Assert
+      expect(result).toStrictEqual(response);
+    });
   });
 });

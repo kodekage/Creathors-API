@@ -9,19 +9,22 @@ import { ConfigService } from '@nestjs/config';
 import { AxiosRequestConfig, AxiosResponse } from 'axios';
 import { Cache } from 'cache-manager';
 import { PinoLogger } from 'nestjs-pino';
+import { InitiatePaymentDTO } from 'src/dtos/remittance.dto';
+import { TransactionTypes } from 'src/enums/app';
 import {
   IFlutterwaveBank,
-  IPaymentProvider,
-} from 'src/interfaces/iPaymentProvider';
+  IFlutterwaveBankVerification,
+  IFlutterwaveCheckoutPayload,
+  IFlutterwavePaymentPlan,
+} from 'src/interfaces/iFlutterwave';
+import { IPaymentProvider } from 'src/interfaces/iPaymentProvider';
+import { IPaymentProviderVerifiedTransactionPayload } from 'src/interfaces/iWebhookHandler';
 import {
+  CreatePaymentLinkResponse,
+  CreatePaymentPlanResponse,
   SupportedBanksResponse,
   VerifyBankAccountResponse,
 } from 'src/lib/responses/paymentProviders.response';
-
-interface FLWAccountVerificationResponse {
-  account_number: string;
-  account_name: string;
-}
 
 @Injectable()
 export class FlutterwaveRepository implements IPaymentProvider {
@@ -65,7 +68,7 @@ export class FlutterwaveRepository implements IPaymentProvider {
       account_bank: bankCode,
     };
     try {
-      const response: AxiosResponse<{ data: FLWAccountVerificationResponse }> =
+      const response: AxiosResponse<{ data: IFlutterwaveBankVerification }> =
         await this.httpService
           .post('/accounts/resolve', payload, this.requestConfig())
           .toPromise();
@@ -150,6 +153,177 @@ export class FlutterwaveRepository implements IPaymentProvider {
         method: this.logContext('getSupportedBanks'),
         error,
       });
+      throw new BadRequestException(error);
+    }
+  }
+
+  public async createTipPaymentLink(
+    data: InitiatePaymentDTO,
+    tipLinkId: string,
+  ): Promise<CreatePaymentLinkResponse> {
+    try {
+      const payload: IFlutterwaveCheckoutPayload = {
+        tx_ref: data.transactionReference,
+        amount: String(data.amount),
+        currency: data.currency,
+        redirect_url: data.redirectUrl,
+        customer: {
+          name: data.customer.name,
+          email: data.customer.email,
+        },
+        meta: {
+          transaction_type: TransactionTypes.TIPS,
+          creathor_username: data.creathor.username,
+          tip_link_id: tipLinkId,
+        },
+      };
+
+      const response = await this.httpService
+        .post('/payments', payload, this.requestConfig())
+        .toPromise();
+
+      this.logger.debug(
+        {
+          method: this.logContext('createTipPaymentLink'),
+          payment: response.data,
+        },
+        'Payment link generated',
+      );
+
+      return { link: response.data.data.link };
+    } catch (error) {
+      this.logger.error(
+        {
+          method: this.logContext('createTipPaymentLink'),
+          error,
+        },
+        'Could not generate payment link',
+      );
+      throw new BadRequestException(error);
+    }
+  }
+
+  public async createReocurringTipPaymentLink(
+    data: InitiatePaymentDTO,
+    tipLinkId: string,
+  ): Promise<CreatePaymentLinkResponse> {
+    try {
+      const payload: IFlutterwaveCheckoutPayload = {
+        tx_ref: data.transactionReference,
+        amount: String(data.amount),
+        currency: data.currency,
+        redirect_url: data.redirectUrl,
+        customer: {
+          name: data.customer.name,
+          email: data.customer.email,
+        },
+        meta: {
+          transaction_type: TransactionTypes.TIPS,
+          creathor_username: data.creathor.username,
+          tip_link_id: tipLinkId,
+        },
+        payment_plan: data.planId,
+      };
+
+      const response = await this.httpService
+        .post('/payments', payload, this.requestConfig())
+        .toPromise();
+
+      this.logger.debug(
+        {
+          method: this.logContext('createReocurringTipPaymentLink'),
+          payment: response.data,
+        },
+        'Payment link generated',
+      );
+
+      return { link: response.data.data.link };
+    } catch (error) {
+      this.logger.error(
+        {
+          method: this.logContext('createReocurringTipPaymentLink'),
+          error,
+        },
+        'Could not generate reoccuring payment link',
+      );
+      throw new BadRequestException(error);
+    }
+  }
+
+  public async createPaymentPlan(
+    payload: IFlutterwavePaymentPlan,
+  ): Promise<CreatePaymentPlanResponse> {
+    try {
+      const response = await this.httpService
+        .post('/payment-plans', payload, this.requestConfig())
+        .toPromise();
+
+      this.logger.debug(
+        {
+          method: this.logContext('createPaymentPlan'),
+          payment: response.data.data,
+        },
+        'Payment plan generated',
+      );
+
+      return {
+        planId: response.data.data.id,
+        planToken: response.data.data.plan_token,
+      };
+    } catch (error) {
+      this.logger.error(
+        {
+          method: this.logContext('createPaymentPlan'),
+          error,
+        },
+        'Could not generate payment plan',
+      );
+      throw new BadRequestException(error);
+    }
+  }
+
+  public async verifyTransaction(
+    transactionReference: string,
+  ): Promise<IPaymentProviderVerifiedTransactionPayload> {
+    try {
+      const response = await this.httpService
+        .get(
+          `/transactions/verify_by_reference?tx_ref=${transactionReference}`,
+          this.requestConfig(),
+        )
+        .toPromise();
+
+      this.logger.debug(
+        { method: this.logContext('verifyTransaction') },
+        'Transaction verified',
+      );
+
+      return {
+        transactionId: response.data.data.id,
+        reference: response.data.data.tx_ref,
+        amount: response.data.data.amount,
+        status: response.data.data.status,
+        currencyCode: response.data.data.currency,
+        customer: {
+          name: response.data.data.customer.name,
+          email: response.data.data.customer.email,
+        },
+        meta: {
+          creathor_username: response.data.data.meta.creathor_username,
+          transaction_type: response.data.data.meta.transaction_type,
+          tip_link_id: response.data.data.meta?.tip_link_id,
+          store_link_id: response.data.data.meta?.store_link_id,
+          affiliate_link_id: response.data.data.meta?.affiliate_link_id,
+        },
+      };
+    } catch (error) {
+      this.logger.error(
+        {
+          method: this.logContext('verifyTransaction'),
+          error,
+        },
+        'Could not verify transaction',
+      );
       throw new BadRequestException(error);
     }
   }

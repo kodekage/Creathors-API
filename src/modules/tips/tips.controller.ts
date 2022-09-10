@@ -35,6 +35,7 @@ import {
   TipLinkDetailsResponse,
   TipLinkPreview,
   TipLinkTransaction,
+  VerifiyTipLinkResponse,
 } from 'src/lib/responses/tips.response';
 import { DecodedJwt } from 'src/types/auth';
 import { AccessTokenAuthGuard } from '../auth/guards/accessToken.guard';
@@ -48,6 +49,7 @@ import { TipsService } from './tips.service';
   TipLink,
   TipLinkTransaction,
   TipLinkPreview,
+  VerifiyTipLinkResponse,
 )
 export class TipsController {
   constructor(private readonly tipsService: TipsService) {}
@@ -118,11 +120,11 @@ export class TipsController {
   @Post('verify')
   @ResponseMessage(Constants.VerifyTipLinkMessage)
   @HttpCode(HttpStatus.OK)
-  @CustomOpenApiSuccessResponse(TipLinkPreview)
+  @CustomOpenApiSuccessResponse(VerifiyTipLinkResponse)
   @UseInterceptors(ApiResponseInterceptor)
   public verifyUserTipLink(
     @Body() body: VerifyTipLinkDto,
-  ): Promise<TipLinkPreview> {
+  ): Promise<VerifiyTipLinkResponse> {
     return this.tipsService.verifyTipLink(body.userName, body.linkSlug);
   }
 

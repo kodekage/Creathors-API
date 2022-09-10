@@ -8,6 +8,7 @@ import {
   TipLinkDetailsResponse,
   TipLinkPreview,
   TipLinkTransaction,
+  VerifiyTipLinkResponse,
 } from 'src/lib/responses/tips.response';
 import { MockHelpers, MockPrismaService, mockUser } from 'src/utils/testMocks';
 import { TipsService } from './tips.service';
@@ -606,17 +607,19 @@ describe('TipsService', () => {
       // Arrange
       const userName = 'kodekage';
       const linkSlug = 'buy-me-beer';
-      const response: TipLinkPreview = {
+      const response: VerifiyTipLinkResponse = {
         name: 'Buy Me Beer',
         description: 'link for buying prosper beer',
         userName: 'kodekage',
-        currency: 'NGN',
+        currencyId: '12345',
+        id: '12345',
       };
       MockPrismaService.userTipLink.findFirst.mockResolvedValueOnce({
-        currency: { code: 'NGN' },
+        currency: { code: 'NGN', id: '12345' },
         tipLink: {
           title: 'Buy Me Beer',
           description: 'link for buying prosper beer',
+          id: '12345',
         },
         user: { userName: 'kodekage' },
       });
@@ -647,17 +650,19 @@ describe('TipsService', () => {
       // Arrange
       const userName = 'kodekage';
       const linkSlug = 'buy-me-beer';
-      const response: TipLinkPreview = {
+      const response: VerifiyTipLinkResponse = {
+        id: '12345',
         name: 'Buy Me Beer',
         description: 'link for buying prosper beer',
         userName: 'kodekage',
-        currency: undefined,
+        currencyId: undefined,
       };
       MockPrismaService.userTipLink.findFirst.mockResolvedValueOnce({
         currency: undefined,
         tipLink: {
           title: 'Buy Me Beer',
           description: 'link for buying prosper beer',
+          id: '12345',
         },
         user: { userName: 'kodekage' },
       });

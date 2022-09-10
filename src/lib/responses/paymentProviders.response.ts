@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsString } from 'class-validator';
+import { IsNotEmpty, IsNumber, IsString } from 'class-validator';
 
 export class VerifyBankAccountResponse {
   @IsString()
@@ -28,4 +28,23 @@ export class SupportedBanksResponse {
   @IsNotEmpty()
   @ApiProperty({ description: 'Bank name' })
   public readonly name: string;
+}
+
+export class CreatePaymentLinkResponse {
+  @ApiProperty({ description: 'Payment provider payment link' })
+  @IsString()
+  @IsNotEmpty()
+  public readonly link: string;
+}
+
+export class CreatePaymentPlanResponse {
+  @ApiProperty({ description: 'Payment plan Id' })
+  @IsNumber()
+  @IsNotEmpty()
+  public readonly planId: number;
+
+  @ApiProperty({ description: 'Payment plan token' })
+  @IsString()
+  @IsNotEmpty()
+  public readonly planToken: string;
 }

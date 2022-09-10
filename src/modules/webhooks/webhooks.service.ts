@@ -1,4 +1,269 @@
 import { Injectable } from '@nestjs/common';
+import { Prisma, TipTransactionStatus } from '@prisma/client';
+import { Request, Response } from 'express';
+import { PinoLogger } from 'nestjs-pino';
+import { WebhookQueryDto } from 'src/dtos/webhook.dto';
+import { TransactionTypes } from 'src/enums/app';
+import { PaymentProviders } from 'src/enums/paymentProviders';
+import { WebhookHandlerFactory } from 'src/factories/webhookHandler';
+import { IVerifiedTransactionPayload } from 'src/interfaces/iWebhookHandler';
+import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
+import { Helpers } from 'src/lib/services/helpers';
+import { NotificationService } from 'src/lib/services/notification.service';
 
+export interface IRouteHandlerParams {
+  queries: WebhookQueryDto;
+  body: any;
+  req: Request;
+  res: Response;
+}
 @Injectable()
-export class WebhooksService {}
+export class WebhooksService {
+  private readonly logContext: (functionName: string) => string;
+
+  constructor(
+    private webhookHandlerFactory: WebhookHandlerFactory,
+    private prismaRepository: PrismaRepository,
+    private readonly helpers: Helpers,
+    private notificationService: NotificationService,
+    private logger: PinoLogger,
+  ) {
+    this.logContext = (functionName: string): string => {
+      return `webhook-service.${functionName}`;
+    };
+  }
+
+  public async routeRequest(params: IRouteHandlerParams) {
+    const { queries } = params;
+
+    // Select handler for processing the webhook request
+    const handler = this.webhookHandlerFactory.findOne(
+      queries.provider as PaymentProviders,
+    );
+
+    Promise.resolve()
+      .then(() => handler.verifyWebhookSignature(params))
+      .then(async (res) => {
+        const result = handler.cancelSubscription(res);
+
+        // planId will always only have a value if an cancel susbscription event is sent
+        if (result.planId) {
+          return this.cancelReocurringTipPlan(result.planId);
+        }
+
+        return await handler
+          .verifyTransaction(res.body)
+          .then((res) => this.transactionResolverRouter(res));
+      })
+      .catch((error) => {
+        this.logger.error(
+          {
+            method: this.logContext('routeRequest'),
+            error,
+          },
+          'There was an error processing this webhook payload',
+        );
+      });
+  }
+
+  private transactionResolverRouter(
+    verifiedTransaction: IVerifiedTransactionPayload,
+  ) {
+    const transactionType = verifiedTransaction.meta.transaction_type;
+
+    // TODO: Add transaction resolver for stores and affilates
+    switch (transactionType) {
+      case TransactionTypes.TIPS:
+        return this.tipsTransactionResolver(verifiedTransaction);
+      default:
+        return;
+    }
+  }
+
+  private async tipsTransactionResolver(
+    transaction: IVerifiedTransactionPayload,
+  ) {
+    const userWallet = await this.prismaRepository.userWallet.findFirst({
+      where: {
+        walletType: { name: 'TipWallet' },
+        currency: { code: transaction.currencyCode },
+        user: { userName: transaction.meta.creathor_username },
+      },
+      include: { user: true },
+    });
+    const inititatedTipTransaction =
+      await this.prismaRepository.tipTransaction.findFirst({
+        where: {
+          reference: transaction.reference,
+          status: TipTransactionStatus.INITIATED,
+        },
+      });
+    const customer = await this.prismaRepository.customer.findFirst({
+      where: { email: transaction.customer.email },
+    });
+    // service charge is 5% of the tip ammount
+    const serviceCharge = transaction.amount * 0.05;
+    // Adds to user balance
+    const creditUser = this.helpers.creditUser(
+      userWallet.balance.toNumber(),
+      transaction.amount,
+      serviceCharge,
+    );
+
+    // Checks if transaction is reocurring with a paymentPlan
+    if (
+      (transaction.status === 'sucess' ||
+        transaction.status === 'successful') &&
+      transaction.paymentPlan
+    ) {
+      const [updatedTipTransaction, updatedUserWallet, customerUpdate] =
+        await this.prismaRepository.$transaction([
+          this.prismaRepository.reocurringTipTransaction.create({
+            data: {
+              status: TipTransactionStatus.SUCCESSFUL,
+              transactionId: transaction.transactionId,
+              paymentPlan: transaction.paymentPlan,
+              amount: new Prisma.Decimal(transaction.amount),
+              currencyId: userWallet.currencyId,
+              customerId: customer.id,
+              tipLinkId: transaction.meta.tip_link_id,
+              reference: transaction.reference,
+            },
+          }),
+          this.prismaRepository.userWallet.update({
+            where: { id: userWallet.id },
+            data: { balance: new Prisma.Decimal(creditUser) },
+          }),
+          this.prismaRepository.customer.update({
+            where: { email: transaction.customer.email },
+            data: {
+              totalTransactions: customer.totalTransactions + 1,
+              totalVolume: new Prisma.Decimal(
+                customer.totalVolume.toNumber() + transaction.amount,
+              ),
+            },
+          }),
+        ]);
+
+      if (updatedTipTransaction && updatedUserWallet && customerUpdate) {
+        // Email users about tip
+        await this.notificationService.sendUserSuccessfulTipNotification(
+          userWallet.user.email,
+          userWallet.user.firstName,
+          {
+            amount: transaction.amount,
+            currencyCode: transaction.currencyCode,
+            customerName: transaction.customer.name,
+          },
+        );
+
+        // Email customers about tip
+        await this.notificationService.sendCustomersSuccessfulTipNotification(
+          transaction.customer.email,
+          transaction.customer.name,
+          {
+            amount: transaction.amount,
+            currencyCode: transaction.currencyCode,
+            userName: userWallet.user.userName,
+          },
+        );
+      }
+    }
+
+    if (
+      (transaction.status === 'sucess' ||
+        transaction.status === 'successful') &&
+      inititatedTipTransaction
+    ) {
+      const [updatedTipTransaction, updatedUserWallet, customerUpdate] =
+        await this.prismaRepository.$transaction([
+          this.prismaRepository.tipTransaction.update({
+            where: { reference: transaction.reference },
+            data: {
+              status: TipTransactionStatus.SUCCESSFUL,
+              transactionId: transaction.transactionId,
+            },
+          }),
+          this.prismaRepository.userWallet.update({
+            where: { id: userWallet.id },
+            data: { balance: new Prisma.Decimal(creditUser) },
+          }),
+          this.prismaRepository.customer.update({
+            where: { email: transaction.customer.email },
+            data: {
+              totalTransactions: customer.totalTransactions + 1,
+              totalVolume: new Prisma.Decimal(
+                customer.totalVolume.toNumber() + transaction.amount,
+              ),
+            },
+          }),
+        ]);
+
+      if (updatedTipTransaction && updatedUserWallet && customerUpdate) {
+        // Email users about tip
+        await this.notificationService.sendUserSuccessfulTipNotification(
+          userWallet.user.email,
+          userWallet.user.firstName,
+          {
+            amount: transaction.amount,
+            currencyCode: transaction.currencyCode,
+            customerName: transaction.customer.name,
+          },
+        );
+
+        // Email customers about tip
+        await this.notificationService.sendCustomersSuccessfulTipNotification(
+          transaction.customer.email,
+          transaction.customer.name,
+          {
+            amount: transaction.amount,
+            currencyCode: transaction.currencyCode,
+            userName: userWallet.user.userName,
+          },
+        );
+      }
+    }
+
+    if (
+      (transaction.status === 'failed' || transaction.status === 'cancelled') &&
+      inititatedTipTransaction
+    ) {
+      // transactionData.status = TipTransactionStatus.CANCELLED;
+      await this.prismaRepository.tipTransaction.update({
+        where: { reference: transaction.reference },
+        data: {
+          status: TipTransactionStatus.CANCELLED,
+        },
+      });
+    }
+  }
+
+  private async cancelReocurringTipPlan(planId: string) {
+    const transaction =
+      await this.prismaRepository.reocurringTipTransaction.findFirst({
+        where: { paymentPlan: planId, status: TipTransactionStatus.INITIATED },
+      });
+
+    if (transaction) {
+      await this.prismaRepository.reocurringTipTransaction.update({
+        where: { id: transaction.id },
+        data: { status: TipTransactionStatus.CANCELLED },
+      });
+
+      this.logger.debug(
+        {
+          method: this.logContext('cancelReocurringTipPlan'),
+        },
+        'Payment plan cancelled',
+      );
+    }
+
+    this.logger.warn(
+      {
+        method: this.logContext('cancelReocurringTipPlan'),
+        planId,
+      },
+      'An Initiated payment plan not found or plan has already been cancelled',
+    );
+  }
+}

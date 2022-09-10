@@ -38,6 +38,34 @@ export class NotificationService {
     );
   }
 
+  public async sendUserSuccessfulTipNotification(
+    receiverEmail: string,
+    receiverName: string,
+    tip: { amount: number; currencyCode: string; customerName: string },
+  ) {
+    const mailMessage = `You have been tipped a total of ${tip.currencyCode} ${tip.amount} by ${tip.customerName}`;
+    await this.emailService.sendEmail(
+      receiverEmail,
+      'Tip received 🎉',
+      mailMessage,
+      receiverName,
+    );
+  }
+
+  public async sendCustomersSuccessfulTipNotification(
+    receiverEmail: string,
+    receiverName: string,
+    tip: { amount: number; currencyCode: string; userName: string },
+  ) {
+    const mailMessage = `You have successfully tipped ${tip.userName} a total of ${tip.currencyCode} ${tip.amount}.`;
+    await this.emailService.sendEmail(
+      receiverEmail,
+      'Tip received 🎉',
+      mailMessage,
+      receiverName,
+    );
+  }
+
   public async sendPasswordResetTokenNotification(
     passwordResetUrl: string,
     receiver: string,

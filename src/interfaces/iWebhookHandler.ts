@@ -1,0 +1,49 @@
+import { IRouteHandlerParams } from 'src/modules/webhooks/webhooks.service';
+
+export interface IVerifiedTransactionPayload {
+  eventType: string;
+  paymentPlan?: string;
+  amount: number;
+  reference: string;
+  transactionId: number;
+  status: string;
+  currencyCode: string;
+  customer: {
+    name: string;
+    email: string;
+  };
+  meta: {
+    transaction_type: string;
+    creathor_username: string;
+    tip_link_id?: string;
+    store_link_id?: string;
+    affiliate_link_id?: string;
+  };
+}
+
+export interface IPaymentProviderVerifiedTransactionPayload {
+  amount: number;
+  reference: string;
+  transactionId: number;
+  status: string;
+  currencyCode: string;
+  customer: {
+    name: string;
+    email: string;
+  };
+  meta: {
+    transaction_type: string;
+    creathor_username: string;
+    tip_link_id?: string;
+    store_link_id?: string;
+    affiliate_link_id?: string;
+  };
+}
+
+export interface IWebhookHandler {
+  verifyWebhookSignature(data: IRouteHandlerParams): IRouteHandlerParams;
+  cancelSubscription(
+    data: IRouteHandlerParams,
+  ): IRouteHandlerParams & { planId?: string };
+  verifyTransaction(reqBody: any): Promise<IVerifiedTransactionPayload>;
+}
