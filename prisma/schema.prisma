@@ -36,7 +36,7 @@ model UserTipLink {
   userId String
 
   tipLink   TipLink @relation(fields: [tipLinkId], references: [id], onDelete: Cascade)
-  tipLinkId String
+  tipLinkId String  @unique
 
   currency   Currency? @relation(fields: [currencyId], references: [id], onDelete: Cascade)
   currencyId String?
