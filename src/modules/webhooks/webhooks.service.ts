@@ -91,6 +91,9 @@ export class WebhooksService {
       },
       include: { user: true },
     });
+    const tipLink = await this.prismaRepository.userTipLink.findFirst({
+      where: { tipLinkId: transaction.meta.tip_link_id },
+    });
     const inititatedTipTransaction =
       await this.prismaRepository.tipTransaction.findFirst({
         where: {
@@ -109,6 +112,11 @@ export class WebhooksService {
       transaction.amount,
       serviceCharge,
     );
+    // Tiplink income
+    const tipLinkIncome =
+      (this.helpers.toCent(tipLink.income.toNumber()) +
+        this.helpers.toCent(transaction.amount)) /
+      100;
 
     // Checks if transaction is reocurring with a paymentPlan
     if (
@@ -116,36 +124,51 @@ export class WebhooksService {
         transaction.status === 'successful') &&
       transaction.paymentPlan
     ) {
-      const [updatedTipTransaction, updatedUserWallet, customerUpdate] =
-        await this.prismaRepository.$transaction([
-          this.prismaRepository.reocurringTipTransaction.create({
-            data: {
-              status: TipTransactionStatus.SUCCESSFUL,
-              transactionId: transaction.transactionId,
-              paymentPlan: transaction.paymentPlan,
-              amount: new Prisma.Decimal(transaction.amount),
-              currencyId: userWallet.currencyId,
-              customerId: customer.id,
-              tipLinkId: transaction.meta.tip_link_id,
-              reference: transaction.reference,
-            },
-          }),
-          this.prismaRepository.userWallet.update({
-            where: { id: userWallet.id },
-            data: { balance: new Prisma.Decimal(creditUser) },
-          }),
-          this.prismaRepository.customer.update({
-            where: { email: transaction.customer.email },
-            data: {
-              totalTransactions: customer.totalTransactions + 1,
-              totalVolume: new Prisma.Decimal(
-                customer.totalVolume.toNumber() + transaction.amount,
-              ),
-            },
-          }),
-        ]);
+      const [
+        updatedTipTransaction,
+        updatedUserWallet,
+        updatedLinkIncome,
+        customerUpdate,
+      ] = await this.prismaRepository.$transaction([
+        this.prismaRepository.reocurringTipTransaction.create({
+          data: {
+            status: TipTransactionStatus.SUCCESSFUL,
+            transactionId: transaction.transactionId,
+            paymentPlan: transaction.paymentPlan,
+            amount: new Prisma.Decimal(transaction.amount),
+            currencyId: userWallet.currencyId,
+            customerId: customer.id,
+            tipLinkId: transaction.meta.tip_link_id,
+            reference: transaction.reference,
+          },
+        }),
+        this.prismaRepository.userWallet.update({
+          where: { id: userWallet.id },
+          data: { balance: new Prisma.Decimal(creditUser) },
+        }),
+        this.prismaRepository.userTipLink.update({
+          where: { tipLinkId: transaction.meta.tip_link_id },
+          data: {
+            income: new Prisma.Decimal(tipLinkIncome),
+          },
+        }),
+        this.prismaRepository.customer.update({
+          where: { email: transaction.customer.email },
+          data: {
+            totalTransactions: customer.totalTransactions + 1,
+            totalVolume: new Prisma.Decimal(
+              customer.totalVolume.toNumber() + transaction.amount,
+            ),
+          },
+        }),
+      ]);
 
-      if (updatedTipTransaction && updatedUserWallet && customerUpdate) {
+      if (
+        updatedTipTransaction &&
+        updatedUserWallet &&
+        customerUpdate &&
+        updatedLinkIncome
+      ) {
         // Email users about tip
         await this.notificationService.sendUserSuccessfulTipNotification(
           userWallet.user.email,
@@ -175,31 +198,46 @@ export class WebhooksService {
         transaction.status === 'successful') &&
       inititatedTipTransaction
     ) {
-      const [updatedTipTransaction, updatedUserWallet, customerUpdate] =
-        await this.prismaRepository.$transaction([
-          this.prismaRepository.tipTransaction.update({
-            where: { reference: transaction.reference },
-            data: {
-              status: TipTransactionStatus.SUCCESSFUL,
-              transactionId: transaction.transactionId,
-            },
-          }),
-          this.prismaRepository.userWallet.update({
-            where: { id: userWallet.id },
-            data: { balance: new Prisma.Decimal(creditUser) },
-          }),
-          this.prismaRepository.customer.update({
-            where: { email: transaction.customer.email },
-            data: {
-              totalTransactions: customer.totalTransactions + 1,
-              totalVolume: new Prisma.Decimal(
-                customer.totalVolume.toNumber() + transaction.amount,
-              ),
-            },
-          }),
-        ]);
+      const [
+        updatedTipTransaction,
+        updatedUserWallet,
+        updatedLinkIncome,
+        customerUpdate,
+      ] = await this.prismaRepository.$transaction([
+        this.prismaRepository.tipTransaction.update({
+          where: { reference: transaction.reference },
+          data: {
+            status: TipTransactionStatus.SUCCESSFUL,
+            transactionId: transaction.transactionId,
+          },
+        }),
+        this.prismaRepository.userWallet.update({
+          where: { id: userWallet.id },
+          data: { balance: new Prisma.Decimal(creditUser) },
+        }),
+        this.prismaRepository.userTipLink.update({
+          where: { tipLinkId: transaction.meta.tip_link_id },
+          data: {
+            income: new Prisma.Decimal(tipLinkIncome),
+          },
+        }),
+        this.prismaRepository.customer.update({
+          where: { email: transaction.customer.email },
+          data: {
+            totalTransactions: customer.totalTransactions + 1,
+            totalVolume: new Prisma.Decimal(
+              customer.totalVolume.toNumber() + transaction.amount,
+            ),
+          },
+        }),
+      ]);
 
-      if (updatedTipTransaction && updatedUserWallet && customerUpdate) {
+      if (
+        updatedTipTransaction &&
+        updatedUserWallet &&
+        customerUpdate &&
+        updatedLinkIncome
+      ) {
         // Email users about tip
         await this.notificationService.sendUserSuccessfulTipNotification(
           userWallet.user.email,
