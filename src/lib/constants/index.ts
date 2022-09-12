@@ -40,6 +40,11 @@ export class Constants {
 
   public static readonly GetTipPaymentLinkMessage = 'Tip payment link';
 
+  public static readonly SendEmailVerificationTokenLink =
+    'Email verification token generated';
+  public static readonly ValidateEmailVerificationTOkenMessage =
+    'Email verified';
+
   // Pagination
   public static readonly PageSize = 10;
 }

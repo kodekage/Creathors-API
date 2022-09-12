@@ -150,6 +150,7 @@ export class WebhooksService {
           where: { tipLinkId: transaction.meta.tip_link_id },
           data: {
             income: new Prisma.Decimal(tipLinkIncome),
+            totalTips: tipLink.totalTips + 1,
           },
         }),
         this.prismaRepository.customer.update({
@@ -219,6 +220,7 @@ export class WebhooksService {
           where: { tipLinkId: transaction.meta.tip_link_id },
           data: {
             income: new Prisma.Decimal(tipLinkIncome),
+            totalTips: tipLink.totalTips + 1,
           },
         }),
         this.prismaRepository.customer.update({

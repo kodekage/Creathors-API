@@ -82,6 +82,24 @@ export class AuthService implements IAuthService {
     };
   }
 
+  /**
+   * Generates token and caches for 30 mins
+   *
+   * @param email
+   * @returns string token for email verification
+   */
+  private async generateAndCacheEmailVerficationToken(
+    email: string,
+  ): Promise<string> {
+    const token = crypto.randomBytes(16).toString('hex');
+
+    const CACHE_KEY = `EmailVerification_${token}`;
+    // cache token for 30mins
+    await this.cacheManager.set(CACHE_KEY, email, { ttl: 60 * 30 });
+
+    return token;
+  }
+
   constructor(
     private prismaRepository: PrismaRepository,
     @Inject(CACHE_MANAGER) private cacheManager: Cache,
@@ -192,9 +210,13 @@ export class AuthService implements IAuthService {
         },
       });
 
+    const emailVerificationToken =
+      await this.generateAndCacheEmailVerficationToken(body.email);
+
     await this.notificationService.sendWelcomeNotification(
       body.email,
       body.firstName,
+      emailVerificationToken,
     );
 
     return user;
@@ -302,5 +324,47 @@ export class AuthService implements IAuthService {
     await this.cacheManager.del(CACHE_KEY);
 
     return null;
+  }
+
+  public async sendEmailVerifcationLink(email: string): Promise<void> {
+    const user = await this.prismaRepository.user.findFirst({
+      where: { email },
+    });
+
+    if (!user) throw new BadRequestException('Invalid email');
+
+    const emailVerificationToken =
+      await this.generateAndCacheEmailVerficationToken(email);
+
+    await this.notificationService.sendEmailVerificationTokenLinkNotification(
+      email,
+      user.firstName,
+      emailVerificationToken,
+    );
+
+    return null;
+  }
+
+  public async validateEmailVerificationToken(token: string): Promise<string> {
+    const CACHE_KEY = `EmailVerification_${token}`;
+    // token email
+    const tokenEmail: string = await this.cacheManager.get(CACHE_KEY);
+
+    if (!tokenEmail) throw new UnauthorizedException('invalid token');
+
+    const user = await this.prismaRepository.user.update({
+      where: { email: tokenEmail },
+      data: { isEmailVerified: true },
+    });
+
+    await this.notificationService.sendSuccessfulEmailVerificationNotification(
+      tokenEmail,
+      user.firstName,
+    );
+
+    // invalidate cache
+    await this.cacheManager.del(CACHE_KEY);
+
+    return 'Email verified';
   }
 }
