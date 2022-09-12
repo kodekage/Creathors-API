@@ -93,15 +93,16 @@ model ReocurringTipTransaction {
 }
 
 model User {
-  id          String   @id @default(uuid())
-  firstName   String   @db.VarChar(250)
-  lastName    String   @db.VarChar(250)
-  userName    String   @unique @db.VarChar(250)
-  email       String   @unique @db.VarChar()
-  phoneNumber String   @unique @db.VarChar(25)
-  password    String   @db.VarChar()
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id              String   @id @default(uuid())
+  firstName       String   @db.VarChar(250)
+  lastName        String   @db.VarChar(250)
+  userName        String   @unique @db.VarChar(250)
+  email           String   @unique @db.VarChar()
+  phoneNumber     String   @unique @db.VarChar(25)
+  password        String   @db.VarChar()
+  isEmailVerified Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 
   userTipLinks                  UserTipLink[]
   userWallets                   UserWallet[]

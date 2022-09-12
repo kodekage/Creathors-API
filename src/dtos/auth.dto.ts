@@ -95,3 +95,17 @@ export class AuthResetPasswordDto {
   @ApiProperty({ description: 'New user password' })
   public confirmPassword: string;
 }
+
+export class AuthVerificationEmailDto {
+  @IsEmail()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'User email' })
+  public email: string;
+}
+
+export class AuthEmailVerificationTokenDto {
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'User email verification token' })
+  public token: string;
+}

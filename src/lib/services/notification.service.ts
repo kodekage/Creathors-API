@@ -6,35 +6,26 @@ export class NotificationService {
   constructor(private emailService: MailgunRepository) {}
 
   // TODO: update verification email link
-  public async sendWelcomeNotification(receiver: string, firstName: string) {
+  public async sendWelcomeNotification(
+    receiver: string,
+    firstName: string,
+    token: string,
+  ) {
     const message = `
       Thanks for signing up to use the creathors platform. You account has been registered successfully 🚀 \n\n
 
-      Please verify your account email address
+      Please verify your account email address (link expires in 30 mins)
     `;
-    const url = `${process.env.DASHBOARD_SERVICE_URL}/verify`;
-    const urlMessage = 'Verify your email address';
+    const actionUrl = `${process.env.DASHBOARD_SERVICE_URL}/verify/${token}`;
+    const actionText = 'Verify your email address';
 
     await this.emailService.sendActionEmail(
       receiver,
       'Welcome',
       message,
       firstName,
-      url,
-      urlMessage,
-    );
-  }
-
-  public async sendEmailVerificationNotification(receiver: string) {
-    const mailMessage = 'Email verified';
-    const mailHtml = `
-      <p>Your email has been successfully verified.</p>
-    `;
-    await this.emailService.sendEmail(
-      receiver,
-      'Email verified',
-      mailMessage,
-      mailHtml,
+      actionUrl,
+      actionText,
     );
   }
 
@@ -100,6 +91,43 @@ export class NotificationService {
       receiver,
       'Successful Password Reset',
       mailMessage,
+      firstName,
+    );
+  }
+
+  public async sendEmailVerificationTokenLinkNotification(
+    receiver: string,
+    firstName: string,
+    token: string,
+  ) {
+    const actionUrl = `${process.env.DASHBOARD_SERVICE_URL}/verify/${token}`;
+    const actionText = 'Verify your email address';
+
+    const message = `
+      Please verify your account email address (link expires in 30 mins)
+    `;
+
+    await this.emailService.sendActionEmail(
+      receiver,
+      'Verify Email 🔓',
+      message,
+      firstName,
+      actionUrl,
+      actionText,
+    );
+  }
+
+  public async sendSuccessfulEmailVerificationNotification(
+    receiver: string,
+    firstName: string,
+  ) {
+    const message = `
+      Your email has been successfully verified
+    `;
+    await this.emailService.sendEmail(
+      receiver,
+      'Email verified 🎉',
+      message,
       firstName,
     );
   }

@@ -55,6 +55,7 @@ describe('UsersController', () => {
         email: 'test@test.test',
         phoneNumber: '08100724509',
         userName: 'test',
+        isEmailVerified: true,
       };
       jest
         .spyOn(usersService, 'getUserInformation')

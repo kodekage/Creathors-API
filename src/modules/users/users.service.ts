@@ -30,6 +30,7 @@ export class UsersService implements IUsersService {
       email: user.email,
       phoneNumber: user.phoneNumber,
       userName: user.userName,
+      isEmailVerified: user.isEmailVerified,
     };
 
     return result;

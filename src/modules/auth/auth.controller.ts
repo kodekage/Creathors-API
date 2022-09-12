@@ -1,8 +1,10 @@
 import {
   Body,
   Controller,
+  Get,
   HttpCode,
   HttpStatus,
+  Param,
   Post,
   Query,
   Req,
@@ -14,12 +16,14 @@ import { Request } from 'express';
 import { Constants } from 'src/lib/constants';
 import { ResponseMessage } from 'src/lib/decorators/responseMessage.decorator';
 import {
+  AuthEmailVerificationTokenDto,
   AuthForgotPasswordDto,
   AuthLogoutQueryDto,
   AuthResetPasswordDto,
   AuthResetTokenDto,
   AuthSigninDto,
   AuthSignupDto,
+  AuthVerificationEmailDto,
 } from 'src/dtos/auth.dto';
 import {
   AuthForgotPasswordResponse,
@@ -98,5 +102,25 @@ export class AuthController {
     @Body() body: AuthResetPasswordDto,
   ): Promise<void> {
     return this.authService.resetPassword(query, body);
+  }
+
+  @Post('verify/email')
+  @ResponseMessage(Constants.SendEmailVerificationTokenLink)
+  @HttpCode(HttpStatus.CREATED)
+  @CustomOpenApiSuccessResponse(undefined, HttpStatus.CREATED)
+  public sendEmailVerifcationLink(
+    @Body() body: AuthVerificationEmailDto,
+  ): Promise<void> {
+    return this.authService.sendEmailVerifcationLink(body.email);
+  }
+
+  @Get('verify/email/:token')
+  @ResponseMessage(Constants.ValidateEmailVerificationTOkenMessage)
+  @HttpCode(HttpStatus.OK)
+  @CustomOpenApiSuccessResponse()
+  public validateEmailVerificationToken(
+    @Param() params: AuthEmailVerificationTokenDto,
+  ): Promise<string> {
+    return this.authService.validateEmailVerificationToken(params.token);
   }
 }

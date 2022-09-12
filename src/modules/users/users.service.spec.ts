@@ -43,6 +43,7 @@ describe('UsersService', () => {
         email: 'test@test.test',
         phoneNumber: '08100724509',
         userName: 'test',
+        isEmailVerified: true,
       };
       MockPrismaService.user.findFirst.mockResolvedValueOnce(expected);
 

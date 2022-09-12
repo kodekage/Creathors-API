@@ -157,7 +157,7 @@ export class TipsController {
   }
 
   @Patch(':id/enable')
-  @ResponseMessage(Constants.DisableTipLinkMessage)
+  @ResponseMessage(Constants.EnableTipLinkMessage)
   @UseGuards(AccessTokenAuthGuard)
   @HttpCode(HttpStatus.OK)
   @CustomOpenApiSuccessResponse()
