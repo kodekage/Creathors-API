@@ -68,7 +68,6 @@ export class UsersController {
     )
     file: Express.Multer.File,
   ): Promise<EditUserInformationDto> {
-    // console.log('\n\n\n', { file }, '\n\n\n');
     return this.userService.editUserInformation(user.sub, {
       ...body,
       profilePicture: file,
