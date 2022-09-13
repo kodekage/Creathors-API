@@ -15,6 +15,7 @@ import { PrismaClientKnownErrorsExceptionFiler } from 'src/lib/exceptions/prisma
 import { Helpers } from 'src/lib/services/helpers';
 import { FlutterwaveRepository } from 'src/lib/repositories/paymentProviders/flutterwave/flutterwave.repository';
 import { HttpModule } from '@nestjs/axios';
+import { CloudinaryRepository } from 'src/lib/repositories/mediaProcessor/cloudinary/cloudinary.repository';
 
 @Module({
   imports: [
@@ -39,6 +40,7 @@ import { HttpModule } from '@nestjs/axios';
     AccessTokenAuthGuard,
     Helpers,
     FlutterwaveRepository,
+    CloudinaryRepository,
     {
       provide: APP_FILTER,
       useClass: HttpExceptionFilter,
@@ -54,6 +56,7 @@ import { HttpModule } from '@nestjs/axios';
     NotificationService,
     CacheModule,
     FlutterwaveRepository,
+    CloudinaryRepository,
   ],
 })
 export class SharedModule {}

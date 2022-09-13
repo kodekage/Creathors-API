@@ -206,7 +206,7 @@ export class TipsService implements ITipService {
 
     const data = transactions.map((transaction) => ({
       id: transaction.id,
-      tipperName: transaction.customer.id,
+      tipperName: transaction.customer.name,
       payment: {
         amount: transaction.amount.toNumber(),
         currency: transaction.currency.code,

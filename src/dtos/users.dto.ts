@@ -4,7 +4,9 @@ import {
   IsBoolean,
   IsNotEmpty,
   IsNotEmptyObject,
+  IsOptional,
   IsString,
+  IsUrl,
   IsUUID,
   ValidateNested,
 } from 'class-validator';
@@ -15,7 +17,12 @@ export class EditUserInformationDto extends PickType(AuthSignupDto, [
   'firstName',
   'lastName',
   'phoneNumber',
-]) {}
+]) {
+  @IsUrl()
+  @IsOptional()
+  @ApiProperty({ description: 'User profile image url' })
+  public readonly profilePictureUrl?: string;
+}
 
 export class ChangePasswordSecuritySettingsDto {
   @IsString()
