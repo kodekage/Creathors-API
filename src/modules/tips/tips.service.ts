@@ -166,7 +166,15 @@ export class TipsService implements ITipService {
       this.prismaRepository.userTipLink.findMany({
         skip: this.helper.getPaginationOffset(pageNumber, pageSize),
         take: pageSize,
-        where: { userId },
+        where: {
+          userId,
+          tipLink: {
+            status: filter?.status ? filter.status : undefined,
+            title: {
+              search: filter?.search ? filter.search : undefined,
+            },
+          },
+        },
         orderBy: { createdAt: 'desc' },
         include: { tipLink: true, currency: true },
       }),
@@ -237,7 +245,10 @@ export class TipsService implements ITipService {
     linkSlug: string,
   ): Promise<VerifiyTipLinkResponse> {
     const result = await this.prismaRepository.userTipLink.findFirst({
-      where: { user: { userName }, tipLink: { slug: linkSlug } },
+      where: {
+        user: { userName },
+        tipLink: { slug: linkSlug, status: Status.ENABLED },
+      },
       include: { user: true, tipLink: true, currency: true },
     });
 

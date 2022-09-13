@@ -351,7 +351,10 @@ describe('TipsService', () => {
       ]);
 
       // Act
-      const result = await tipService.getTipLinks(userId);
+      const result = await tipService.getTipLinks(userId, {
+        search: 'search',
+        status: 'ENABLED',
+      });
 
       // Assert
       expect(MockPrismaService.userTipLink.findMany).toBeCalled();

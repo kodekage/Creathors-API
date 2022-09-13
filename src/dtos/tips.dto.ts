@@ -1,5 +1,6 @@
 import { ApiProperty, PickType } from '@nestjs/swagger';
-import { IsNotEmpty, IsString, IsUUID } from 'class-validator';
+import { Status } from '@prisma/client';
+import { IsNotEmpty, IsOptional, IsString, IsUUID } from 'class-validator';
 import { PaginationFilterDto } from './pagination.dto';
 
 export class CreateTipLinkDto {
@@ -48,6 +49,17 @@ export class VerifyTipLinkDto {
   public linkSlug: string;
 }
 
-export class TipLinksFilterDto extends PaginationFilterDto {}
+export class TipLinksFilterDto extends PaginationFilterDto {
+  @IsString()
+  @IsOptional()
+  @ApiProperty({ description: 'Tip link visibility status' })
+  public readonly status?: Status;
+
+  @IsString()
+  // @IsNotEmpty()
+  @IsOptional()
+  @ApiProperty({ description: 'Tip link search name' })
+  public readonly search?: string;
+}
 
 export class TipLinkTransactionsFilterDto extends PaginationFilterDto {}
