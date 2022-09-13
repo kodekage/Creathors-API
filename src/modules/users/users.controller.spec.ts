@@ -5,10 +5,16 @@ import {
   EditUserNotificationPreferenceDto,
   UserNotificationPreferenceDto,
 } from 'src/dtos/users.dto';
+import { CloudinaryRepository } from 'src/lib/repositories/mediaProcessor/cloudinary/cloudinary.repository';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
 import { UserInformationResponse } from 'src/lib/responses/users.response';
 import { DecodedJwt } from 'src/types/auth';
-import { MockPrismaService, mockUser } from 'src/utils/testMocks';
+import {
+  MockMediaProcessor,
+  MockPrismaService,
+  mockUser,
+} from 'src/utils/testMocks';
+import { Readable } from 'stream';
 import { UsersController } from './users.controller';
 import { UsersService } from './users.service';
 
@@ -30,6 +36,7 @@ describe('UsersController', () => {
       providers: [
         UsersService,
         { provide: PrismaRepository, useValue: MockPrismaService },
+        { provide: CloudinaryRepository, useValue: MockMediaProcessor },
       ],
     }).compile();
 
@@ -56,6 +63,7 @@ describe('UsersController', () => {
         phoneNumber: '08100724509',
         userName: 'test',
         isEmailVerified: true,
+        profilePictureUrl: 'https://example.com/exampl.png',
       };
       jest
         .spyOn(usersService, 'getUserInformation')
@@ -79,12 +87,28 @@ describe('UsersController', () => {
         email: 'test@test.test',
         phoneNumber: '08100724509',
       };
+      const file: Express.Multer.File = {
+        fieldname: '',
+        originalname: '',
+        encoding: '',
+        mimetype: '',
+        size: 0,
+        stream: new Readable(),
+        destination: '',
+        filename: '',
+        path: '',
+        buffer: undefined,
+      };
       jest
         .spyOn(usersService, 'editUserInformation')
         .mockResolvedValueOnce(editData);
 
       // Act
-      const result = await usersController.editUserInformation(user, editData);
+      const result = await usersController.editUserInformation(
+        user,
+        editData,
+        file,
+      );
 
       // Assert
       expect(usersService.editUserInformation).toBeCalled();

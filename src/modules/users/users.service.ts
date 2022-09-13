@@ -7,12 +7,16 @@ import {
   UserNotificationPreferenceDto,
 } from 'src/dtos/users.dto';
 import { IUsersService } from 'src/interfaces/iUsersService';
+import { CloudinaryRepository } from 'src/lib/repositories/mediaProcessor/cloudinary/cloudinary.repository';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
 import { UserInformationResponse } from 'src/lib/responses/users.response';
 
 @Injectable()
 export class UsersService implements IUsersService {
-  constructor(private prismaRepository: PrismaRepository) {}
+  constructor(
+    private prismaRepository: PrismaRepository,
+    private mediaProcessor: CloudinaryRepository,
+  ) {}
 
   public async getUserInformation(
     userId: string,
@@ -31,6 +35,7 @@ export class UsersService implements IUsersService {
       phoneNumber: user.phoneNumber,
       userName: user.userName,
       isEmailVerified: user.isEmailVerified,
+      profilePictureUrl: user.profilePictureUrl,
     };
 
     return result;
@@ -38,8 +43,13 @@ export class UsersService implements IUsersService {
 
   public async editUserInformation(
     userId: string,
-    body: EditUserInformationDto,
+    body: EditUserInformationDto & { profilePicture: Express.Multer.File },
   ): Promise<EditUserInformationDto> {
+    const result = await this.mediaProcessor.uploadProfilePicture(
+      body.profilePicture,
+      userId,
+    );
+
     const user = await this.prismaRepository.user.update({
       where: { id: userId },
       data: {
@@ -47,6 +57,7 @@ export class UsersService implements IUsersService {
         firstName: body.firstName.trim(),
         lastName: body.lastName.trim(),
         phoneNumber: body.phoneNumber,
+        profilePictureUrl: result.url,
       },
     });
 
@@ -55,6 +66,7 @@ export class UsersService implements IUsersService {
       lastName: user.lastName,
       email: user.email,
       phoneNumber: user.phoneNumber,
+      profilePictureUrl: user.profilePictureUrl,
     };
 
     return data;

@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import * as randomString from 'randomstring';
+import { Readable } from 'stream';
 
 @Injectable()
 export class Helpers {
@@ -46,7 +47,17 @@ export class Helpers {
     return (balanceInCent + creditAmountInCent - serviceChargeInCent) / 100;
   }
 
-  toCent(amount: number): number {
+  public toCent(amount: number): number {
     return amount * 100;
+  }
+
+  public bufferToStream(buffer: Buffer): Readable {
+    const readable = new Readable({
+      read() {
+        this.push(buffer);
+        this.push(null);
+      },
+    });
+    return readable;
   }
 }

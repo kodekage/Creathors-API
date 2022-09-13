@@ -1,5 +1,5 @@
 import { ApiProperty, PickType } from '@nestjs/swagger';
-import { IsBoolean, IsNotEmpty, IsUUID } from 'class-validator';
+import { IsBoolean, IsNotEmpty, IsUrl, IsUUID } from 'class-validator';
 import { AuthSignupDto } from 'src/dtos/auth.dto';
 
 export class UserInformationResponse extends PickType(AuthSignupDto, [
@@ -18,4 +18,9 @@ export class UserInformationResponse extends PickType(AuthSignupDto, [
   @IsNotEmpty()
   @ApiProperty({ description: 'User email verification' })
   public readonly isEmailVerified: boolean;
+
+  @IsUrl()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'User profile image url' })
+  public readonly profilePictureUrl: string;
 }

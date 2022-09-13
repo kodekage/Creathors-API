@@ -136,6 +136,10 @@ export const MockRefreshTokenAuthGuard = {
   }),
 };
 
+export const MockMediaProcessor = {
+  uploadProfilePicture: jest.fn().mockResolvedValue({}),
+};
+
 export const MockPaymentProvider = {
   verifyBankAccount: jest.fn().mockResolvedValue({}),
   getSupportedBanks: jest.fn().mockResolvedValue({}),

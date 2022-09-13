@@ -15,6 +15,7 @@ import { ResourcesModule } from './resources/resources.module';
 import { TipsModule } from './tips/tips.module';
 import { RemittanceModule } from './remittance/remittance.module';
 import { WebhooksModule } from './webhooks/webhooks.module';
+import { CloudinaryConfiguration } from 'src/configs/media';
 
 @Module({
   imports: [
@@ -30,6 +31,7 @@ import { WebhooksModule } from './webhooks/webhooks.module';
         JwtSecretConfiguration,
         ServiceUrlsConfiguration,
         FlutterwaveConfiguration,
+        CloudinaryConfiguration,
       ],
     }),
     LoggerModule.forRoot(logConfiguration),
