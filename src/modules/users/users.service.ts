@@ -45,23 +45,30 @@ export class UsersService implements IUsersService {
     userId: string,
     body: EditUserInformationDto & { profilePicture: Express.Multer.File },
   ): Promise<EditUserInformationDto> {
-    const result = await this.mediaProcessor.uploadProfilePicture(
-      body.profilePicture,
-      userId,
-    );
+    const result =
+      body.profilePicture &&
+      (await this.mediaProcessor.uploadProfilePicture(
+        body.profilePicture,
+        userId,
+      ));
+
+    const data: any = {
+      email: body.email.trim(),
+      firstName: body.firstName.trim(),
+      lastName: body.lastName.trim(),
+      phoneNumber: body.phoneNumber,
+    };
+
+    if (result) {
+      data.profilePictureUrl = result.url;
+    }
 
     const user = await this.prismaRepository.user.update({
       where: { id: userId },
-      data: {
-        email: body.email.trim(),
-        firstName: body.firstName.trim(),
-        lastName: body.lastName.trim(),
-        phoneNumber: body.phoneNumber,
-        profilePictureUrl: result.url,
-      },
+      data,
     });
 
-    const data: EditUserInformationDto = {
+    const response: EditUserInformationDto = {
       firstName: user.firstName,
       lastName: user.lastName,
       email: user.email,
@@ -69,7 +76,7 @@ export class UsersService implements IUsersService {
       profilePictureUrl: user.profilePictureUrl,
     };
 
-    return data;
+    return response;
   }
 
   public async changeUserPassword(

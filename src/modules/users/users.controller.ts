@@ -64,6 +64,7 @@ export class UsersController {
     @UploadedFile(
       new ParseFilePipe({
         validators: [new MaxFileSizeValidator({ maxSize: 800 * 1024 })],
+        fileIsRequired: false,
       }),
     )
     file: Express.Multer.File,
