@@ -20,6 +20,7 @@ import {
   AuthResetTokenDto,
   AuthSigninDto,
   AuthSignupDto,
+  AuthVerifySignupDetailsDto,
 } from 'src/dtos/auth.dto';
 import { v4 as uuidV4 } from 'uuid';
 import { ConfigService } from '@nestjs/config';
@@ -366,5 +367,25 @@ export class AuthService implements IAuthService {
     await this.cacheManager.del(CACHE_KEY);
 
     return 'Email verified';
+  }
+
+  public async verifySignupDetails(
+    body: AuthVerifySignupDetailsDto,
+  ): Promise<void> {
+    const user = await this.prismaRepository.user.findFirst({
+      where: {
+        OR: [
+          { email: body.email },
+          { phoneNumber: body.phoneNumber },
+          { userName: body.userName },
+        ],
+      },
+    });
+
+    if (user) {
+      throw new BadRequestException(
+        'email or username or phone number already exists',
+      );
+    }
   }
 }

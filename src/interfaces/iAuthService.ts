@@ -5,6 +5,7 @@ import {
   AuthResetTokenDto,
   AuthSigninDto,
   AuthSignupDto,
+  AuthVerifySignupDetailsDto,
 } from 'src/dtos/auth.dto';
 import {
   AuthForgotPasswordResponse,
@@ -34,4 +35,6 @@ export interface IAuthService {
     query: AuthResetTokenDto,
     body: AuthResetPasswordDto,
   ): Promise<void>;
+
+  verifySignupDetails(body: AuthVerifySignupDetailsDto): Promise<void>;
 }
