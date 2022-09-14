@@ -161,7 +161,15 @@ export class TipsService implements ITipService {
     // Offset pagination
     const [count, result] = await this.prismaRepository.$transaction([
       this.prismaRepository.userTipLink.count({
-        where: { userId },
+        where: {
+          userId,
+          tipLink: {
+            status: filter?.status ? filter.status : undefined,
+            title: {
+              search: filter?.search ? filter.search : undefined,
+            },
+          },
+        },
       }),
       this.prismaRepository.userTipLink.findMany({
         skip: this.helper.getPaginationOffset(pageNumber, pageSize),
