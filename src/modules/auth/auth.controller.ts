@@ -24,6 +24,7 @@ import {
   AuthSigninDto,
   AuthSignupDto,
   AuthVerificationEmailDto,
+  AuthVerifySignupDetailsDto,
 } from 'src/dtos/auth.dto';
 import {
   AuthForgotPasswordResponse,
@@ -122,5 +123,15 @@ export class AuthController {
     @Param() params: AuthEmailVerificationTokenDto,
   ): Promise<string> {
     return this.authService.validateEmailVerificationToken(params.token);
+  }
+
+  @Post('verify/signup')
+  @ResponseMessage(Constants.VerifyTipLinkMessage)
+  @HttpCode(HttpStatus.OK)
+  @CustomOpenApiSuccessResponse()
+  public verifySignupDetails(
+    @Body() body: AuthVerifySignupDetailsDto,
+  ): Promise<void> {
+    return this.authService.verifySignupDetails(body);
   }
 }

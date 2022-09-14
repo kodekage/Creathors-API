@@ -1,4 +1,4 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional, PickType } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
   IsEmail,
@@ -109,3 +109,9 @@ export class AuthEmailVerificationTokenDto {
   @ApiProperty({ description: 'User email verification token' })
   public token: string;
 }
+
+export class AuthVerifySignupDetailsDto extends PickType(AuthSignupDto, [
+  'userName',
+  'email',
+  'phoneNumber',
+] as const) {}
