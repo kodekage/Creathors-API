@@ -1,12 +1,19 @@
 import { ApiProperty, PickType } from '@nestjs/swagger';
 import { Status } from '@prisma/client';
-import { IsNotEmpty, IsOptional, IsString, IsUUID } from 'class-validator';
+import {
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Matches,
+} from 'class-validator';
 import { PaginationFilterDto } from './pagination.dto';
 
 export class CreateTipLinkDto {
   @IsString()
   @IsNotEmpty()
   @ApiProperty({ description: 'Tip link name' })
+  @Matches(/^[A-Za-z0-9 ]+$/, { message: 'Special characters not allowed' })
   public name: string;
 
   @IsString()
