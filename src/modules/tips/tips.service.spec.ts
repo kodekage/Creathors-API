@@ -477,11 +477,32 @@ describe('TipsService', () => {
             transactionReference: 'Tips_xfe25364840xdfifbn',
             createdAt: new Date('2022-08-31T10:43:10.972Z'),
           },
+          {
+            id: linkId,
+            payment: {
+              amount: 50000,
+              currency: 'NGN',
+            },
+            tipperName: 'Daniel Moses',
+            transactionReference: 'Tips_xfe25364840xdfifbn',
+            createdAt: new Date('2022-08-31T10:43:10.972Z'),
+          },
         ],
-        count: 1,
+        count: 2,
       };
       MockPrismaService.$transaction.mockResolvedValueOnce([
         1,
+        1,
+        [
+          {
+            id: linkId,
+            amount: new Prisma.Decimal(50000),
+            reference: 'Tips_xfe25364840xdfifbn',
+            createdAt: new Date('2022-08-31T10:43:10.972Z'),
+            customer: { name: 'Daniel Moses' },
+            currency: { code: 'NGN' },
+          },
+        ],
         [
           {
             id: linkId,
@@ -519,11 +540,32 @@ describe('TipsService', () => {
             transactionReference: 'Tips_xfe25364840xdfifbn',
             createdAt: new Date('2022-08-31T10:43:10.972Z'),
           },
+          {
+            id: linkId,
+            payment: {
+              amount: 50000,
+              currency: 'NGN',
+            },
+            tipperName: 'Daniel Moses',
+            transactionReference: 'Tips_xfe25364840xdfifbn',
+            createdAt: new Date('2022-08-31T10:43:10.972Z'),
+          },
         ],
-        count: 1,
+        count: 2,
       };
       MockPrismaService.$transaction.mockResolvedValueOnce([
         1,
+        1,
+        [
+          {
+            id: linkId,
+            amount: new Prisma.Decimal(50000),
+            reference: 'Tips_xfe25364840xdfifbn',
+            createdAt: new Date('2022-08-31T10:43:10.972Z'),
+            customer: { name: 'Daniel Moses' },
+            currency: { code: 'NGN' },
+          },
+        ],
         [
           {
             id: linkId,
