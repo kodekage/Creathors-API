@@ -48,4 +48,7 @@ export class Constants {
 
   // Pagination
   public static readonly PageSize = 10;
+
+  // wallets
+  public static readonly GetUserWalletsMessage = 'User wallets';
 }

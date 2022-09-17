@@ -81,17 +81,6 @@ export class InitiatePaymentDTO {
   public planId?: number;
 }
 
-// export class InitiateReocurringPaymentDTO extends PickType(InitiatePaymentDTO, [
-//   'amount',
-//   'creathor',
-//   'currency',
-//   'customer',
-//   'redirectUrl',
-//   'transactionReference',
-// ] as const) {
-
-// }
-
 class TipLinkDetails {
   @ApiProperty({ description: 'TipLink Id' })
   @IsUUID()
