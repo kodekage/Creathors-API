@@ -207,8 +207,16 @@ export class TipsService implements ITipService {
     const pageNumber = this.helper.setPaginationPageNumber(filter?.pageNumber);
     const pageSize = this.helper.setPaginationPageSize(filter?.pageSize);
 
-    const [count, transactions] = await this.prismaRepository.$transaction([
+    const [
+      oneTimeCount,
+      recurringCount,
+      oneTimetransactions,
+      recurringTipTransaction,
+    ] = await this.prismaRepository.$transaction([
       this.prismaRepository.tipTransaction.count({
+        where: { tipLinkId: linkId },
+      }),
+      this.prismaRepository.reocurringTipTransaction.count({
         where: { tipLinkId: linkId },
       }),
       this.prismaRepository.tipTransaction.findMany({
@@ -218,7 +226,16 @@ export class TipsService implements ITipService {
         orderBy: { createdAt: 'desc' },
         include: { customer: true, currency: true },
       }),
+      this.prismaRepository.reocurringTipTransaction.findMany({
+        skip: this.helper.getPaginationOffset(pageNumber, pageSize),
+        take: pageSize,
+        where: { tipLinkId: linkId },
+        orderBy: { createdAt: 'desc' },
+        include: { customer: true, currency: true },
+      }),
     ]);
+
+    const transactions = oneTimetransactions.concat(recurringTipTransaction);
 
     const data = transactions.map((transaction) => ({
       id: transaction.id,
@@ -231,7 +248,7 @@ export class TipsService implements ITipService {
       createdAt: transaction.createdAt,
     }));
 
-    return { data, count };
+    return { data, count: oneTimeCount + recurringCount };
   }
 
   public async getTipLinkPreview(linkId: string): Promise<TipLinkPreview> {
