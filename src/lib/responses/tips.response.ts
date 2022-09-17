@@ -28,15 +28,15 @@ export class CreateTipLinkResponse extends PickType(CreateTipLinkDto, [
   public slug: string;
 }
 
-class Income {
+export class Income {
   @IsNumber()
   @IsNotEmpty()
-  @ApiProperty({ description: 'Tip link income amount' })
+  @ApiProperty({ description: 'Income amount' })
   public amount: number;
 
   @IsNumber()
   @IsNotEmpty()
-  @ApiProperty({ description: 'Tip link income currency code' })
+  @ApiProperty({ description: 'Income currency code' })
   public currency: string;
 }
 
