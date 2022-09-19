@@ -51,4 +51,5 @@ export class Constants {
 
   // wallets
   public static readonly GetUserWalletsMessage = 'User wallets';
+  public static readonly WalletTransactions = 'User wallets transaction';
 }

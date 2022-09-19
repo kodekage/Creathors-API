@@ -1,7 +1,9 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { PinoLogger } from 'nestjs-pino';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
+import { Helpers } from 'src/lib/services/helpers';
 import {
+  MockHelpers,
   MockPinoLogger,
   MockPrismaService,
   mockUser,
@@ -20,6 +22,7 @@ describe('WalletsController', () => {
         WalletsService,
         { provide: PrismaRepository, useValue: MockPrismaService },
         { provide: PinoLogger, useValue: MockPinoLogger },
+        { provide: Helpers, useValue: MockHelpers },
       ],
     }).compile();
 

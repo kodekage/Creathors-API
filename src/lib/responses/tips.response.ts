@@ -40,7 +40,7 @@ export class Income {
   public currency: string;
 }
 
-class Payment {
+export class Payment {
   @IsNumber()
   @IsNotEmpty()
   @ApiProperty({ description: 'Transaction payment amount' })
