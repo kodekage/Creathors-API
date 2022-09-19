@@ -24,5 +24,6 @@ export interface IRemittanceService {
    */
   initiateUserWithdrawal(
     data: InitiateWithdrawalDto,
+    userId: string,
   ): Promise<InitiateWithdrawalResponse>;
 }

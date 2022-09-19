@@ -120,14 +120,15 @@ export class RemittanceService implements IRemittanceService {
 
   public async initiateUserWithdrawal(
     data: InitiateWithdrawalDto,
+    userId: string,
   ): Promise<InitiateWithdrawalResponse> {
     const userWallet = await this.prismaRepository.userWallet.findFirst({
-      where: { id: data.walletId },
+      where: { id: data.walletId, userId },
       include: { currency: true, user: true },
     });
     const withdrawalAccount =
       await this.prismaRepository.withdrawalAccount.findFirst({
-        where: { id: data.withdrawalAccountId },
+        where: { id: data.withdrawalAccountId, userId },
       });
 
     const payload: IInitiateTransfer = {
