@@ -12,31 +12,17 @@ datasource db {
 }
 
 model TipLink {
-  id          String   @id @default(uuid())
-  title       String   @db.VarChar(200)
-  slug        String   @db.VarChar(200)
+  id          String @id @default(uuid())
+  title       String @db.VarChar(200)
+  slug        String @db.VarChar(200)
   description String
   status      Status
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
 
-  userTipLinks             UserTipLink[]
-  tipTransactions          TipTransaction[]
-  ReocurringTipTransaction ReocurringTipTransaction[]
-
-  @@map("tip_links")
-}
-
-model UserTipLink {
-  id        String   @id @default(uuid())
   totalTips Int      @default(0)
-  income    Decimal?
+  income    Decimal? @default(0)
 
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId String
-
-  tipLink   TipLink @relation(fields: [tipLinkId], references: [id], onDelete: Cascade)
-  tipLinkId String  @unique
 
   currency   Currency? @relation(fields: [currencyId], references: [id], onDelete: Cascade)
   currencyId String?
@@ -44,8 +30,31 @@ model UserTipLink {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@map("users_tip_links")
+  tipTransactions          TipTransaction[]
+  ReocurringTipTransaction ReocurringTipTransaction[]
+
+  @@map("tip_links")
 }
+
+// model UserTipLink {
+//   id        String   @id @default(uuid())
+//   totalTips Int      @default(0)
+//   income    Decimal?
+
+//   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+//   userId String
+
+//   tipLink   TipLink @relation(fields: [tipLinkId], references: [id], onDelete: Cascade)
+//   tipLinkId String  @unique
+
+//   currency   Currency? @relation(fields: [currencyId], references: [id], onDelete: Cascade)
+//   currencyId String?
+
+//   createdAt DateTime @default(now())
+//   updatedAt DateTime @updatedAt
+
+//   @@map("users_tip_links")
+// }
 
 model TipTransaction {
   id            String               @id @default(uuid())
@@ -105,11 +114,11 @@ model User {
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 
-  userTipLinks                  UserTipLink[]
   userWallets                   UserWallet[]
   withdrawalAccounts            WithdrawalAccount[]
   withdrawalTransactions        WithdrawalTransaction[]
   userNotificationConfiguration UserNotificationConfiguration?
+  TipLink                       TipLink[]
 
   @@map("users")
 }
@@ -235,9 +244,9 @@ model Currency {
 
   userWallets              UserWallet[]
   withdrawalAccounts       WithdrawalAccount[]
-  UserTipLink              UserTipLink[]
   TipTransaction           TipTransaction[]
   ReocurringTipTransaction ReocurringTipTransaction[]
+  TipLink                  TipLink[]
 
   @@map("currencies")
 }
