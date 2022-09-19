@@ -35,6 +35,16 @@ export class Helpers {
     });
   }
 
+  public generateTransferReference(): string {
+    const ref = randomString.generate({
+      length: 15,
+      capitalization: 'uppercase',
+      charset: 'alphanumeric',
+    });
+
+    return process.env.NODE_ENV !== 'production' ? `${ref}_PMCKDU_1` : ref;
+  }
+
   public creditUser(
     balance: number,
     creditAmount: number,
@@ -45,6 +55,18 @@ export class Helpers {
     const serviceChargeInCent = serviceCharge * 100;
 
     return (balanceInCent + creditAmountInCent - serviceChargeInCent) / 100;
+  }
+
+  public debitUser(
+    balance: number,
+    debitAmount: number,
+    serviceCharge: number,
+  ): number {
+    const balanceInCent = balance * 100;
+    const debitAmountInCent = debitAmount * 100;
+    const serviceChargeInCent = serviceCharge * 100;
+
+    return (balanceInCent - debitAmountInCent - serviceChargeInCent) / 100;
   }
 
   public toCent(amount: number): number {

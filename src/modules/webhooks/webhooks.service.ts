@@ -1,12 +1,15 @@
 import { Injectable } from '@nestjs/common';
-import { Prisma, TipTransactionStatus } from '@prisma/client';
+import { Prisma, TipTransactionStatus, WithdrawalStatus } from '@prisma/client';
 import { Request, Response } from 'express';
 import { PinoLogger } from 'nestjs-pino';
 import { WebhookQueryDto } from 'src/dtos/webhook.dto';
 import { TransactionTypes } from 'src/enums/app';
-import { PaymentProviders } from 'src/enums/paymentProviders';
+import { EventTypes, PaymentProviders } from 'src/enums/paymentProviders';
 import { WebhookHandlerFactory } from 'src/factories/webhookHandler';
-import { IVerifiedTransactionPayload } from 'src/interfaces/iWebhookHandler';
+import {
+  IPaymentProviderVerifiedTransferPayload,
+  IVerifiedTransactionPayload,
+} from 'src/interfaces/iWebhookHandler';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
 import { Helpers } from 'src/lib/services/helpers';
 import { NotificationService } from 'src/lib/services/notification.service';
@@ -51,7 +54,14 @@ export class WebhooksService {
           return this.cancelReocurringTipPlan(result.planId);
         }
 
-        return await handler
+        // Handle transfer webhook payloads
+        if (res.body['event.type'] === EventTypes.TRANSFER) {
+          return handler
+            .verifyTransfer(res.body)
+            .then((res) => this.transferResolver(res));
+        }
+
+        return handler
           .verifyTransaction(res.body)
           .then((res) => this.transactionResolverRouter(res));
       })
@@ -268,7 +278,6 @@ export class WebhooksService {
       (transaction.status === 'failed' || transaction.status === 'cancelled') &&
       inititatedTipTransaction
     ) {
-      // transactionData.status = TipTransactionStatus.CANCELLED;
       await this.prismaRepository.tipTransaction.update({
         where: { reference: transaction.reference },
         data: {
@@ -305,5 +314,95 @@ export class WebhooksService {
       },
       'An Initiated payment plan not found or plan has already been cancelled',
     );
+  }
+
+  private async transferResolver(
+    verifiedTransfer: IPaymentProviderVerifiedTransferPayload,
+  ) {
+    this.logger.debug(
+      {
+        method: this.logContext('transferResolver'),
+        verifiedTransfer,
+      },
+      'Resolving transfer',
+    );
+
+    const userWallet = await this.prismaRepository.userWallet.findFirstOrThrow({
+      where: {
+        id: verifiedTransfer.meta.user_wallet_id,
+        user: { userName: verifiedTransfer.meta.creathor_username },
+      },
+      include: { user: true, walletType: true },
+    });
+
+    // service charge is NGN 50 flate rate
+    const serviceCharge = 50;
+    // Removes from user balance
+    const debitUser = this.helpers.debitUser(
+      userWallet.balance.toNumber(),
+      verifiedTransfer.amount,
+      serviceCharge,
+    );
+
+    if (verifiedTransfer.status === 'SUCCESSFUL') {
+      this.logger.debug(
+        {
+          method: this.logContext('transferResolver'),
+          serviceCharge,
+          debitUser,
+        },
+        'Resolving SUCCESSFUL transfer',
+      );
+      const [updatedUserWallet, updatedWithdrawalTransaction] =
+        await this.prismaRepository.$transaction([
+          this.prismaRepository.userWallet.update({
+            where: { id: verifiedTransfer.meta.user_wallet_id },
+            data: { balance: new Prisma.Decimal(debitUser) },
+          }),
+          this.prismaRepository.withdrawalTransaction.update({
+            where: { reference: verifiedTransfer.reference },
+            data: {
+              status: WithdrawalStatus.SUCCESSFUL,
+              transactionId: verifiedTransfer.transactionId,
+            },
+          }),
+        ]);
+
+      if (updatedUserWallet && updatedWithdrawalTransaction) {
+        this.logger.debug(
+          {
+            method: this.logContext('transferResolver'),
+          },
+          'Nofifying user about Succesful transfer',
+        );
+        await this.notificationService.sendUserSuccessfulTransferNotification(
+          userWallet.user.email,
+          userWallet.user.firstName,
+          {
+            amount: verifiedTransfer.amount,
+            currencyCode: verifiedTransfer.currencyCode,
+            wallet: userWallet.walletType.name,
+          },
+        );
+      }
+    }
+
+    if (verifiedTransfer.status !== 'SUCCESSFUL') {
+      this.logger.debug(
+        {
+          method: this.logContext('transferResolver'),
+          status: verifiedTransfer.status,
+        },
+        'Resolving FAILED transfer',
+      );
+
+      // Cancels transfers not successful
+      await this.prismaRepository.withdrawalTransaction.update({
+        where: { reference: verifiedTransfer.reference },
+        data: {
+          status: WithdrawalStatus.FAILED,
+        },
+      });
+    }
   }
 }

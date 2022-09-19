@@ -1,17 +1,22 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { Prisma, TipTransactionStatus } from '@prisma/client';
+import { Prisma, TipTransactionStatus, WithdrawalStatus } from '@prisma/client';
 import {
   CreateTipRemittanceLinkDto,
   InitiatePaymentDTO,
+  InitiateWithdrawalDto,
 } from 'src/dtos/remittance.dto';
 import { TipsInterval } from 'src/enums/app';
 import { IFlutterwavePaymentPlan } from 'src/interfaces/iFlutterwave';
+import { IInitiateTransfer } from 'src/interfaces/iPaymentProvider';
 import { IRemittanceService } from 'src/interfaces/iRemittanceService';
 import { IServiceUrlsConfiguration } from 'src/interfaces/iServiceUrlsConfiguration';
 import { FlutterwaveRepository } from 'src/lib/repositories/paymentProviders/flutterwave/flutterwave.repository';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
-import { CreatePaymentLinkResponse } from 'src/lib/responses/paymentProviders.response';
+import {
+  CreatePaymentLinkResponse,
+  InitiateWithdrawalResponse,
+} from 'src/lib/responses/paymentProviders.response';
 import { Helpers } from 'src/lib/services/helpers';
 
 @Injectable()
@@ -109,6 +114,50 @@ export class RemittanceService implements IRemittanceService {
         data: reocurringTransaction,
       });
     }
+
+    return result;
+  }
+
+  public async initiateUserWithdrawal(
+    data: InitiateWithdrawalDto,
+  ): Promise<InitiateWithdrawalResponse> {
+    const userWallet = await this.prismaRepository.userWallet.findFirst({
+      where: { id: data.walletId },
+      include: { currency: true, user: true },
+    });
+    const withdrawalAccount =
+      await this.prismaRepository.withdrawalAccount.findFirst({
+        where: { id: data.withdrawalAccountId },
+      });
+
+    const payload: IInitiateTransfer = {
+      amount: data.amount,
+      reference: this.helper.generateTransferReference(),
+      currencyCode: userWallet.currency.code,
+      accountNumber: withdrawalAccount.accountNumber,
+      accountBankCode: withdrawalAccount.bankCode,
+      narration: `Creathor Payout to ${userWallet.user.userName}`,
+      user: {
+        username: userWallet.user.userName,
+        walletId: userWallet.id,
+      },
+    };
+
+    const result = await this.paymentProvider.initiateTransfer(payload);
+
+    const transaction = {
+      amount: new Prisma.Decimal(payload.amount),
+      status: WithdrawalStatus.PROCESSING,
+      reference: result.reference,
+      userId: userWallet.user.id,
+      userWalletId: data.walletId,
+      withdrawalAccountId: data.withdrawalAccountId,
+      transactionId: result.id,
+    };
+
+    await this.prismaRepository.withdrawalTransaction.create({
+      data: transaction,
+    });
 
     return result;
   }

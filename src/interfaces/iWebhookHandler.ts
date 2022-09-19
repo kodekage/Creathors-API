@@ -40,10 +40,26 @@ export interface IPaymentProviderVerifiedTransactionPayload {
   };
 }
 
+export interface IPaymentProviderVerifiedTransferPayload {
+  transactionId: number;
+  reference: string;
+  amount: number;
+  status: string;
+  currencyCode: string;
+  meta: {
+    creathor_username: string;
+    transaction_type: string;
+    user_wallet_id: string;
+  };
+}
+
 export interface IWebhookHandler {
   verifyWebhookSignature(data: IRouteHandlerParams): IRouteHandlerParams;
   cancelSubscription(
     data: IRouteHandlerParams,
   ): IRouteHandlerParams & { planId?: string };
   verifyTransaction(reqBody: any): Promise<IVerifiedTransactionPayload>;
+  verifyTransfer(
+    reqBody: any,
+  ): Promise<IPaymentProviderVerifiedTransferPayload>;
 }

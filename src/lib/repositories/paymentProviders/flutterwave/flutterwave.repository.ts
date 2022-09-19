@@ -16,12 +16,20 @@ import {
   IFlutterwaveBankVerification,
   IFlutterwaveCheckoutPayload,
   IFlutterwavePaymentPlan,
+  IFlutterwaveTransfers,
 } from 'src/interfaces/iFlutterwave';
-import { IPaymentProvider } from 'src/interfaces/iPaymentProvider';
-import { IPaymentProviderVerifiedTransactionPayload } from 'src/interfaces/iWebhookHandler';
+import {
+  IInitiateTransfer,
+  IPaymentProvider,
+} from 'src/interfaces/iPaymentProvider';
+import {
+  IPaymentProviderVerifiedTransactionPayload,
+  IPaymentProviderVerifiedTransferPayload,
+} from 'src/interfaces/iWebhookHandler';
 import {
   CreatePaymentLinkResponse,
   CreatePaymentPlanResponse,
+  InitiateWithdrawalResponse,
   SupportedBanksResponse,
   VerifyBankAccountResponse,
 } from 'src/lib/responses/paymentProviders.response';
@@ -323,6 +331,93 @@ export class FlutterwaveRepository implements IPaymentProvider {
           error,
         },
         'Could not verify transaction',
+      );
+      throw new BadRequestException(error);
+    }
+  }
+
+  public async initiateTransfer(
+    data: IInitiateTransfer,
+  ): Promise<InitiateWithdrawalResponse> {
+    try {
+      const body: IFlutterwaveTransfers = {
+        reference: data.reference,
+        account_bank: data.accountBankCode,
+        account_number: data.accountNumber,
+        narration: data.narration,
+        amount: data.amount,
+        currency: data.currencyCode,
+        meta: {
+          transaction_type: TransactionTypes.WITHDRAWAL,
+          creathor_username: data.user.username,
+          user_wallet_id: data.user.walletId,
+        },
+      };
+      const response = await this.httpService
+        .post('/transfers', body, this.requestConfig())
+        .toPromise();
+
+      this.logger.debug(
+        {
+          method: this.logContext('initiateTransfer'),
+          data: response.data.data,
+        },
+        'Transfer request initiated',
+      );
+
+      return {
+        status: response.data.data.status,
+        reference: response.data.data.reference,
+        id: response.data.data.id,
+        amount: response.data.data.ammount,
+      };
+    } catch (error) {
+      this.logger.error(
+        {
+          method: this.logContext('initiateTransfer'),
+          error,
+        },
+        'Could not initiate transfer',
+      );
+      throw new BadRequestException(error);
+    }
+  }
+
+  public async verifyTransfer(
+    transferId: number,
+  ): Promise<IPaymentProviderVerifiedTransferPayload> {
+    try {
+      const response = await this.httpService
+        .get(`/transfers/${transferId}`, this.requestConfig())
+        .toPromise();
+
+      this.logger.debug(
+        {
+          method: this.logContext('verifyTransfer'),
+          response: response.data.data,
+        },
+        'Transfer verified',
+      );
+
+      return {
+        transactionId: response.data.data.id,
+        reference: response.data.data.reference,
+        amount: response.data.data.amount,
+        status: response.data.data.status,
+        currencyCode: response.data.data.currency,
+        meta: {
+          creathor_username: response.data.data.meta.creathor_username,
+          transaction_type: response.data.data.meta.transaction_type,
+          user_wallet_id: response.data.data.meta?.user_wallet_id,
+        },
+      };
+    } catch (error) {
+      this.logger.error(
+        {
+          method: this.logContext('verifyTransfer'),
+          error,
+        },
+        'Could not verify transfer',
       );
       throw new BadRequestException(error);
     }

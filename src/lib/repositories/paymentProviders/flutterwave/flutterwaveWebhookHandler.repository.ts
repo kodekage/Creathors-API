@@ -1,8 +1,12 @@
 import { BadGatewayException, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PinoLogger } from 'nestjs-pino';
-import { IFlutterwaveConfiguration } from 'src/interfaces/iFlutterwave';
 import {
+  IFlutterwaveConfiguration,
+  IFlutterwaveWithdrawalWebhookPayload,
+} from 'src/interfaces/iFlutterwave';
+import {
+  IPaymentProviderVerifiedTransferPayload,
   IVerifiedTransactionPayload,
   IWebhookHandler,
 } from 'src/interfaces/iWebhookHandler';
@@ -107,5 +111,15 @@ export class FlutterwaveWebhookHandlerRepository implements IWebhookHandler {
 
     // planId will always only have a value if an cancel susbscription event is sent
     return { ...data, planId: String(body.data.plan.id) };
+  }
+
+  public async verifyTransfer(
+    reqBody: IFlutterwaveWithdrawalWebhookPayload,
+  ): Promise<IPaymentProviderVerifiedTransferPayload> {
+    const response = await this.flutterwaveRepository.verifyTransfer(
+      reqBody.transfer.id,
+    );
+
+    return response;
   }
 }

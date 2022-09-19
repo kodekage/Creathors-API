@@ -115,3 +115,22 @@ export class CreateTipRemittanceLinkDto extends PickType(InitiatePaymentDTO, [
   @IsNotEmpty()
   public readonly interval: string;
 }
+
+export class InitiateWithdrawalDto {
+  @ApiProperty({ description: 'User wallet ID' })
+  @IsUUID()
+  @IsString()
+  @IsNotEmpty()
+  public readonly walletId: string;
+
+  @ApiProperty({ description: 'User withdrawal account ID' })
+  @IsUUID()
+  @IsString()
+  @IsNotEmpty()
+  public readonly withdrawalAccountId: string;
+
+  @ApiProperty({ description: 'Payout amount' })
+  @IsNumber()
+  @IsNotEmpty()
+  public readonly amount: number;
+}
