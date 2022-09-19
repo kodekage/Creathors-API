@@ -59,7 +59,7 @@ export interface IFlutterwaveWithdrawalTransfer {
   fee: number;
   status: string;
   reference: string;
-  meta: any;
+  meta: PaymentMetaData;
   narration: string;
   approver: any;
   complete_message: string;
@@ -68,7 +68,7 @@ export interface IFlutterwaveWithdrawalTransfer {
   bank_name: string;
 }
 
-export interface IFlutterwaveWithdrawalPayload {
+export interface IFlutterwaveWithdrawalWebhookPayload {
   [key: string]: any;
   transfer: IFlutterwaveWithdrawalTransfer;
 }
@@ -78,4 +78,14 @@ export interface IFlutterwavePaymentPlan {
   name: string;
   interval: string;
   currency: string;
+}
+
+export interface IFlutterwaveTransfers {
+  account_bank: string;
+  account_number: string;
+  amount: number;
+  narration: string;
+  currency: string;
+  reference: string;
+  meta: PaymentMetaData;
 }

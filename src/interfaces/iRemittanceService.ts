@@ -1,5 +1,11 @@
-import { CreateTipRemittanceLinkDto } from 'src/dtos/remittance.dto';
-import { CreatePaymentLinkResponse } from 'src/lib/responses/paymentProviders.response';
+import {
+  CreateTipRemittanceLinkDto,
+  InitiateWithdrawalDto,
+} from 'src/dtos/remittance.dto';
+import {
+  CreatePaymentLinkResponse,
+  InitiateWithdrawalResponse,
+} from 'src/lib/responses/paymentProviders.response';
 
 export interface IRemittanceService {
   /**
@@ -10,4 +16,14 @@ export interface IRemittanceService {
   generateTipPaymentLink(
     payload: CreateTipRemittanceLinkDto,
   ): Promise<CreatePaymentLinkResponse>;
+
+  /**
+   *  Inititate withdrawal request for users
+   *
+   * @param data
+   */
+  initiateUserWithdrawal(
+    data: InitiateWithdrawalDto,
+    userId: string,
+  ): Promise<InitiateWithdrawalResponse>;
 }

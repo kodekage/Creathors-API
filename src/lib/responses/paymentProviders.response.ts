@@ -48,3 +48,25 @@ export class CreatePaymentPlanResponse {
   @IsNotEmpty()
   public readonly planToken: string;
 }
+
+export class InitiateWithdrawalResponse {
+  @ApiProperty({ description: 'Withdrawal status' })
+  @IsString()
+  @IsNotEmpty()
+  public readonly status: string;
+
+  @ApiProperty({ description: 'Withdrawal reference' })
+  @IsString()
+  @IsNotEmpty()
+  public readonly reference: string;
+
+  @ApiProperty({ description: 'Withdrawal ID' })
+  @IsNumber()
+  @IsNotEmpty()
+  public readonly id: number;
+
+  @ApiProperty({ description: 'Withdrawal amount' })
+  @IsNumber()
+  @IsNotEmpty()
+  public readonly amount: number;
+}

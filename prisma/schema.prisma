@@ -185,9 +185,11 @@ model WithdrawalAccount {
 }
 
 model WithdrawalTransaction {
-  id        String  @id @default(uuid())
-  amount    Decimal
-  reference String  @unique @db.VarChar(20)
+  id            String           @id @default(uuid())
+  amount        Decimal
+  reference     String           @unique @db.VarChar(50)
+  transactionId Int?             @unique @db.Integer
+  status        WithdrawalStatus
 
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId String
@@ -249,4 +251,10 @@ enum TipTransactionStatus {
   INITIATED
   SUCCESSFUL
   CANCELLED
+}
+
+enum WithdrawalStatus {
+  PROCESSING
+  SUCCESSFUL
+  FAILED
 }

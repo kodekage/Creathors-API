@@ -2,6 +2,7 @@ import { InitiatePaymentDTO } from 'src/dtos/remittance.dto';
 import {
   CreatePaymentLinkResponse,
   CreatePaymentPlanResponse,
+  InitiateWithdrawalResponse,
   SupportedBanksResponse,
   VerifyBankAccountResponse,
 } from 'src/lib/responses/paymentProviders.response';
@@ -64,11 +65,33 @@ export interface IPaymentProvider {
   ): Promise<CreatePaymentPlanResponse>;
 
   /**
-   * Verifies a transaction against fluuterwave system
+   * Verifies a transaction against payment provider system
    *
    * @param transactionReference
    */
   verifyTransaction(
     transactionReference: string,
   ): Promise<IPaymentProviderVerifiedTransactionPayload>;
+
+  /**
+   * Initate transfer
+   *
+   * @param data
+   */
+  initiateTransfer(
+    data: IInitiateTransfer,
+  ): Promise<InitiateWithdrawalResponse>;
+}
+
+export interface IInitiateTransfer {
+  amount: number;
+  reference: string;
+  currencyCode: string;
+  accountBankCode: string;
+  accountNumber: string;
+  narration: string;
+  user: {
+    username: string;
+    walletId: string;
+  };
 }

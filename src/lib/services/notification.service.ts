@@ -131,4 +131,22 @@ export class NotificationService {
       firstName,
     );
   }
+
+  public async sendUserSuccessfulTransferNotification(
+    receiverEmail: string,
+    receiverName: string,
+    transfer: {
+      amount: number;
+      currencyCode: string;
+      wallet: string;
+    },
+  ) {
+    const mailMessage = `You have successfully withdrawn a total of ${transfer.currencyCode} ${transfer.amount} from ${transfer.wallet}`;
+    await this.emailService.sendEmail(
+      receiverEmail,
+      'Withdrawal Successful 🎉',
+      mailMessage,
+      receiverName,
+    );
+  }
 }
