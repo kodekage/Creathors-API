@@ -82,4 +82,10 @@ export class Helpers {
     });
     return readable;
   }
+
+  public percentageIncrese(initialValue: number, currentValue: number): number {
+    const result = ((currentValue - initialValue) / initialValue) * 100;
+
+    return result;
+  }
 }
