@@ -101,16 +101,12 @@ export class WebhooksService {
       },
       include: { user: true },
     });
-    const tipLink = await this.prismaRepository.userTipLink.findFirst({
-      where: { tipLinkId: transaction.meta.tip_link_id },
+
+    const tipLink = await this.prismaRepository.tipLink.findFirst({
+      where: { id: transaction.meta.tip_link_id },
+      include: { user: true, currency: true },
     });
-    const inititatedTipTransaction =
-      await this.prismaRepository.tipTransaction.findFirst({
-        where: {
-          reference: transaction.reference,
-          status: TipTransactionStatus.INITIATED,
-        },
-      });
+
     const customer = await this.prismaRepository.customer.findFirst({
       where: { email: transaction.customer.email },
     });
@@ -129,35 +125,32 @@ export class WebhooksService {
       100;
 
     // Checks if transaction is reocurring with a paymentPlan
-    if (
-      (transaction.status === 'sucess' ||
-        transaction.status === 'successful') &&
-      transaction.paymentPlan
-    ) {
+    if (transaction.status === 'successful' && transaction.paymentPlan) {
       const [
         updatedTipTransaction,
         updatedUserWallet,
         updatedLinkIncome,
         customerUpdate,
       ] = await this.prismaRepository.$transaction([
-        this.prismaRepository.reocurringTipTransaction.create({
+        this.prismaRepository.tipTransaction.create({
           data: {
             status: TipTransactionStatus.SUCCESSFUL,
             transactionId: transaction.transactionId,
             paymentPlan: transaction.paymentPlan,
             amount: new Prisma.Decimal(transaction.amount),
-            currencyId: userWallet.currencyId,
+            currencyId: tipLink.currency.id,
             customerId: customer.id,
             tipLinkId: transaction.meta.tip_link_id,
             reference: transaction.reference,
+            userId: tipLink.userId,
           },
         }),
         this.prismaRepository.userWallet.update({
           where: { id: userWallet.id },
           data: { balance: new Prisma.Decimal(creditUser) },
         }),
-        this.prismaRepository.userTipLink.update({
-          where: { tipLinkId: transaction.meta.tip_link_id },
+        this.prismaRepository.tipLink.update({
+          where: { id: transaction.meta.tip_link_id },
           data: {
             income: new Prisma.Decimal(tipLinkIncome),
             totalTips: tipLink.totalTips + 1,
@@ -204,30 +197,31 @@ export class WebhooksService {
       }
     }
 
-    if (
-      (transaction.status === 'sucess' ||
-        transaction.status === 'successful') &&
-      inititatedTipTransaction
-    ) {
+    if (transaction.status === 'successful' && !transaction.paymentPlan) {
       const [
         updatedTipTransaction,
         updatedUserWallet,
         updatedLinkIncome,
         customerUpdate,
       ] = await this.prismaRepository.$transaction([
-        this.prismaRepository.tipTransaction.update({
-          where: { reference: transaction.reference },
+        this.prismaRepository.tipTransaction.create({
           data: {
             status: TipTransactionStatus.SUCCESSFUL,
             transactionId: transaction.transactionId,
+            amount: new Prisma.Decimal(transaction.amount),
+            currencyId: tipLink.currency.id,
+            customerId: customer.id,
+            tipLinkId: transaction.meta.tip_link_id,
+            reference: transaction.reference,
+            userId: tipLink.userId,
           },
         }),
         this.prismaRepository.userWallet.update({
           where: { id: userWallet.id },
           data: { balance: new Prisma.Decimal(creditUser) },
         }),
-        this.prismaRepository.userTipLink.update({
-          where: { tipLinkId: transaction.meta.tip_link_id },
+        this.prismaRepository.tipLink.update({
+          where: { id: transaction.meta.tip_link_id },
           data: {
             income: new Prisma.Decimal(tipLinkIncome),
             totalTips: tipLink.totalTips + 1,
@@ -274,27 +268,29 @@ export class WebhooksService {
       }
     }
 
-    if (
-      (transaction.status === 'failed' || transaction.status === 'cancelled') &&
-      inititatedTipTransaction
-    ) {
-      await this.prismaRepository.tipTransaction.update({
-        where: { reference: transaction.reference },
+    if (transaction.status === 'failed' || transaction.status === 'cancelled') {
+      await this.prismaRepository.tipTransaction.create({
         data: {
           status: TipTransactionStatus.CANCELLED,
+          transactionId: transaction.transactionId,
+          amount: new Prisma.Decimal(transaction.amount),
+          currencyId: tipLink.currency.id,
+          customerId: customer.id,
+          tipLinkId: transaction.meta.tip_link_id,
+          reference: transaction.reference,
+          userId: tipLink.userId,
         },
       });
     }
   }
 
   private async cancelReocurringTipPlan(planId: string) {
-    const transaction =
-      await this.prismaRepository.reocurringTipTransaction.findFirst({
-        where: { paymentPlan: planId, status: TipTransactionStatus.INITIATED },
-      });
+    const transaction = await this.prismaRepository.tipTransaction.findFirst({
+      where: { paymentPlan: planId, status: TipTransactionStatus.INITIATED },
+    });
 
     if (transaction) {
-      await this.prismaRepository.reocurringTipTransaction.update({
+      await this.prismaRepository.tipTransaction.update({
         where: { id: transaction.id },
         data: { status: TipTransactionStatus.CANCELLED },
       });

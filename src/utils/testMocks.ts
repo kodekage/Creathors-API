@@ -58,14 +58,6 @@ export const MockPrismaService = {
   tipLink: {
     findMany: jest.fn().mockResolvedValue([]),
     findUnique: jest.fn().mockResolvedValue({}),
-    findFirst: jest.fn(),
-    update: jest.fn().mockResolvedValue({}),
-    create: jest.fn().mockResolvedValue({}),
-    delete: jest.fn().mockResolvedValue({}),
-  },
-  userTipLink: {
-    findMany: jest.fn().mockResolvedValue([]),
-    findUnique: jest.fn().mockResolvedValue({}),
     findFirst: jest.fn().mockResolvedValue({}),
     update: jest.fn().mockResolvedValue({}),
     create: jest.fn().mockResolvedValue({}),
