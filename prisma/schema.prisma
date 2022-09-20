@@ -21,8 +21,8 @@ model TipLink {
   totalTips Int      @default(0)
   income    Decimal? @default(0)
 
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  userId String
+  user   User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String?
 
   currency   Currency? @relation(fields: [currencyId], references: [id], onDelete: Cascade)
   currencyId String?
@@ -30,61 +30,21 @@ model TipLink {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  tipTransactions          TipTransaction[]
-  ReocurringTipTransaction ReocurringTipTransaction[]
+  tipTransactions TipTransaction[]
 
   @@map("tip_links")
 }
 
-// model UserTipLink {
-//   id        String   @id @default(uuid())
-//   totalTips Int      @default(0)
-//   income    Decimal?
-
-//   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-//   userId String
-
-//   tipLink   TipLink @relation(fields: [tipLinkId], references: [id], onDelete: Cascade)
-//   tipLinkId String  @unique
-
-//   currency   Currency? @relation(fields: [currencyId], references: [id], onDelete: Cascade)
-//   currencyId String?
-
-//   createdAt DateTime @default(now())
-//   updatedAt DateTime @updatedAt
-
-//   @@map("users_tip_links")
-// }
-
 model TipTransaction {
-  id            String               @id @default(uuid())
-  amount        Decimal
-  reference     String               @unique @db.VarChar(20)
-  transactionId Int?                 @unique @db.Integer
-  status        TipTransactionStatus
-
-  customer   Customer @relation(fields: [customerId], references: [id], onDelete: SetNull)
-  customerId String
-
-  tipLink   TipLink @relation(fields: [tipLinkId], references: [id], onDelete: Cascade)
-  tipLinkId String
-
-  currency   Currency @relation(fields: [currencyId], references: [id], onDelete: Cascade)
-  currencyId String
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@map("tip_transactions")
-}
-
-model ReocurringTipTransaction {
   id            String               @id @default(uuid())
   amount        Decimal
   reference     String               @db.VarChar(20)
   transactionId Int?                 @db.Integer
-  paymentPlan   String               @db.VarChar(20)
+  paymentPlan   String?              @db.VarChar(20)
   status        TipTransactionStatus
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
 
   customer   Customer @relation(fields: [customerId], references: [id], onDelete: SetNull)
   customerId String
@@ -98,7 +58,8 @@ model ReocurringTipTransaction {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@map("reocurring_tip_transactions")
+  @@index([reference, userId])
+  @@map("tip_transactions")
 }
 
 model User {
@@ -119,6 +80,7 @@ model User {
   withdrawalTransactions        WithdrawalTransaction[]
   userNotificationConfiguration UserNotificationConfiguration?
   TipLink                       TipLink[]
+  TipTransaction                TipTransaction[]
 
   @@map("users")
 }
@@ -225,8 +187,7 @@ model Customer {
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 
-  tipTransactions          TipTransaction[]
-  ReocurringTipTransaction ReocurringTipTransaction[]
+  tipTransactions TipTransaction[]
 
   @@map("customers")
 }
@@ -242,11 +203,10 @@ model Currency {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  userWallets              UserWallet[]
-  withdrawalAccounts       WithdrawalAccount[]
-  TipTransaction           TipTransaction[]
-  ReocurringTipTransaction ReocurringTipTransaction[]
-  TipLink                  TipLink[]
+  userWallets        UserWallet[]
+  withdrawalAccounts WithdrawalAccount[]
+  TipTransaction     TipTransaction[]
+  TipLink            TipLink[]
 
   @@map("currencies")
 }

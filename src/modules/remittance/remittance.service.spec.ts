@@ -55,6 +55,10 @@ describe('RemittanceService', () => {
       const response: CreatePaymentLinkResponse = {
         link: 'https://ravemodal-dev.herokuapp.com/v3/hosted/pay/8ccc63c28f29c0a5a867',
       };
+      MockPrismaService.tipLink.findFirst.mockResolvedValueOnce({
+        user: { id: '12345' },
+        currency: { code: 'NGN' },
+      });
       MockPaymentProvider.createTipPaymentLink.mockResolvedValueOnce({
         ...response,
       });
@@ -88,6 +92,10 @@ describe('RemittanceService', () => {
       const response: CreatePaymentLinkResponse = {
         link: 'https://ravemodal-dev.herokuapp.com/v3/hosted/pay/8ccc63c28f29c0a5a867',
       };
+      MockPrismaService.tipLink.findFirst.mockResolvedValueOnce({
+        user: { id: '12345' },
+        currency: { code: 'NGN' },
+      });
       MockPaymentProvider.createPaymentPlan.mockResolvedValueOnce({
         planId: 1234,
         planToken: 'xyz',

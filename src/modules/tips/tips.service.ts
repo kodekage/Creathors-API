@@ -1,5 +1,5 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
-import { Prisma, Status } from '@prisma/client';
+import { Prisma, Status, TipTransactionStatus } from '@prisma/client';
 import {
   CreateTipLinkDto,
   EditTipLinkDto,
@@ -33,8 +33,8 @@ export class TipsService implements ITipService {
     const linkSlug = this.helper.sluggify(data.name, ' ');
 
     // Check to see if user already has the link slug
-    const userTipLinkExist = await this.prismaRepository.userTipLink.findFirst({
-      where: { userId, tipLink: { slug: linkSlug } },
+    const userTipLinkExist = await this.prismaRepository.tipLink.findFirst({
+      where: { userId, slug: linkSlug },
     });
 
     if (userTipLinkExist)
@@ -52,14 +52,10 @@ export class TipsService implements ITipService {
         slug: linkSlug,
         description: data.description,
         status: Status.ENABLED,
-        userTipLinks: {
-          create: {
-            userId,
-            income: new Prisma.Decimal(0),
-            totalTips: 0,
-            currencyId: data.currencyId,
-          },
-        },
+        userId,
+        income: new Prisma.Decimal(0),
+        totalTips: 0,
+        currencyId: data.currencyId,
       },
     });
 
@@ -80,8 +76,8 @@ export class TipsService implements ITipService {
     const linkSlug = this.helper.sluggify(body.name, ' ');
 
     // Check to see if user already has the link slug
-    const userTipLinkExist = await this.prismaRepository.userTipLink.findFirst({
-      where: { userId, tipLink: { slug: linkSlug } },
+    const userTipLinkExist = await this.prismaRepository.tipLink.findFirst({
+      where: { userId, slug: linkSlug },
     });
 
     if (userTipLinkExist)
@@ -125,29 +121,24 @@ export class TipsService implements ITipService {
   public async getTipLinkDetail(
     linkId: string,
   ): Promise<TipLinkDetailsResponse> {
-    const result = await this.prismaRepository.userTipLink.findFirst({
-      where: { tipLinkId: linkId },
-      select: {
-        tipLink: true,
-        income: true,
-        currency: true,
-        totalTips: true,
-      },
+    const result = await this.prismaRepository.tipLink.findFirst({
+      where: { id: linkId },
+      include: { currency: true },
     });
 
     if (!result) throw new BadRequestException('Link details not found');
 
     return {
-      id: result.tipLink.id,
-      name: result.tipLink.title,
-      description: result.tipLink.description,
-      slug: result.tipLink.slug,
+      id: result.id,
+      name: result.title,
+      description: result.description,
+      slug: result.slug,
       totalTips: result.totalTips,
       income: {
         amount: result.income.toNumber(),
         currency: result.currency?.code,
       },
-      status: result.tipLink.status,
+      status: result.status,
     };
   }
 
@@ -160,41 +151,37 @@ export class TipsService implements ITipService {
 
     // Offset pagination
     const [count, result] = await this.prismaRepository.$transaction([
-      this.prismaRepository.userTipLink.count({
+      this.prismaRepository.tipLink.count({
         where: {
           userId,
-          tipLink: {
-            status: filter?.status ? filter.status : undefined,
-            title: {
-              search: filter?.search ? filter.search : undefined,
-            },
+          status: filter?.status ? filter.status : undefined,
+          title: {
+            search: filter?.search ? filter.search : undefined,
           },
         },
       }),
-      this.prismaRepository.userTipLink.findMany({
+      this.prismaRepository.tipLink.findMany({
         skip: this.helper.getPaginationOffset(pageNumber, pageSize),
         take: pageSize,
         where: {
           userId,
-          tipLink: {
-            status: filter?.status ? filter.status : undefined,
-            title: {
-              search: filter?.search ? filter.search : undefined,
-            },
+          status: filter?.status ? filter.status : undefined,
+          title: {
+            search: filter?.search ? filter.search : undefined,
           },
         },
         orderBy: { createdAt: 'desc' },
-        include: { tipLink: true, currency: true },
+        include: { currency: true },
       }),
     ]);
 
     const data = result.map((item) => ({
-      id: item.tipLink.id,
-      name: item.tipLink.title,
+      id: item.id,
+      name: item.title,
       totalTips: item.totalTips,
       income: { amount: item.income.toNumber(), currency: item.currency?.code },
-      status: item.tipLink.status,
-      createdAt: item.tipLink.createdAt,
+      status: item.status,
+      createdAt: item.createdAt,
     }));
 
     return { data, count };
@@ -207,35 +194,18 @@ export class TipsService implements ITipService {
     const pageNumber = this.helper.setPaginationPageNumber(filter?.pageNumber);
     const pageSize = this.helper.setPaginationPageSize(filter?.pageSize);
 
-    const [
-      oneTimeCount,
-      recurringCount,
-      oneTimetransactions,
-      recurringTipTransaction,
-    ] = await this.prismaRepository.$transaction([
+    const [count, transactions] = await this.prismaRepository.$transaction([
       this.prismaRepository.tipTransaction.count({
-        where: { tipLinkId: linkId },
-      }),
-      this.prismaRepository.reocurringTipTransaction.count({
         where: { tipLinkId: linkId },
       }),
       this.prismaRepository.tipTransaction.findMany({
         skip: this.helper.getPaginationOffset(pageNumber, pageSize),
         take: pageSize,
-        where: { tipLinkId: linkId },
-        orderBy: { createdAt: 'desc' },
-        include: { customer: true, currency: true },
-      }),
-      this.prismaRepository.reocurringTipTransaction.findMany({
-        skip: this.helper.getPaginationOffset(pageNumber, pageSize),
-        take: pageSize,
-        where: { tipLinkId: linkId },
+        where: { tipLinkId: linkId, status: TipTransactionStatus.SUCCESSFUL },
         orderBy: { createdAt: 'desc' },
         include: { customer: true, currency: true },
       }),
     ]);
-
-    const transactions = oneTimetransactions.concat(recurringTipTransaction);
 
     const data = transactions.map((transaction) => ({
       id: transaction.id,
@@ -248,18 +218,18 @@ export class TipsService implements ITipService {
       createdAt: transaction.createdAt,
     }));
 
-    return { data, count: oneTimeCount + recurringCount };
+    return { data, count };
   }
 
   public async getTipLinkPreview(linkId: string): Promise<TipLinkPreview> {
-    const result = await this.prismaRepository.userTipLink.findFirst({
-      where: { tipLinkId: linkId },
-      include: { user: true, tipLink: true, currency: true },
+    const result = await this.prismaRepository.tipLink.findFirst({
+      where: { id: linkId },
+      include: { user: true, currency: true },
     });
 
     return {
-      name: result.tipLink.title,
-      description: result.tipLink.description,
+      name: result.title,
+      description: result.description,
       userName: result.user.userName,
       currency: result.currency?.code,
     };
@@ -269,20 +239,21 @@ export class TipsService implements ITipService {
     userName: string,
     linkSlug: string,
   ): Promise<VerifiyTipLinkResponse> {
-    const result = await this.prismaRepository.userTipLink.findFirst({
+    const result = await this.prismaRepository.tipLink.findFirst({
       where: {
         user: { userName },
-        tipLink: { slug: linkSlug, status: Status.ENABLED },
+        slug: linkSlug,
+        status: Status.ENABLED,
       },
-      include: { user: true, tipLink: true, currency: true },
+      include: { user: true, currency: true },
     });
 
     if (!result) throw new BadRequestException('Link not found');
 
     return {
-      id: result.tipLink.id,
-      name: result.tipLink.title,
-      description: result.tipLink.description,
+      id: result.id,
+      name: result.title,
+      description: result.description,
       userName: result.user.userName,
       currencyId: result.currency?.id,
     };
