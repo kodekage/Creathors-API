@@ -46,7 +46,7 @@ export class Payment {
   @ApiProperty({ description: 'Transaction payment amount' })
   public amount: number;
 
-  @IsNumber()
+  @IsString()
   @IsNotEmpty()
   @ApiProperty({ description: 'Transaction payment currency code' })
   public currency: string;
