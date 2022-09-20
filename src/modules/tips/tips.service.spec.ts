@@ -51,7 +51,7 @@ describe('TipsService', () => {
         slug: 'buy-me-beer',
         description: 'link for receiving payments',
       };
-      MockPrismaService.userTipLink.findFirst.mockResolvedValueOnce(undefined);
+      MockPrismaService.tipLink.findFirst.mockResolvedValueOnce(undefined);
       MockPrismaService.tipLink.create.mockResolvedValueOnce({
         ...response,
         title: response.name,
@@ -61,7 +61,7 @@ describe('TipsService', () => {
       const result = await tipService.createTipLink(mockUser.sub, body);
 
       // Arrange
-      expect(MockPrismaService.userTipLink.findFirst).toBeCalled();
+      expect(MockPrismaService.tipLink.findFirst).toBeCalled();
       expect(MockPrismaService.tipLink.create).toBeCalled();
       expect(result).toEqual(response);
     });
@@ -73,13 +73,13 @@ describe('TipsService', () => {
         description: 'link for receiving payments',
         currencyId: mockUser.jti,
       };
-      MockPrismaService.userTipLink.findFirst.mockResolvedValueOnce({});
+      MockPrismaService.tipLink.findFirst.mockResolvedValueOnce({});
 
       // Act
       const result = tipService.createTipLink(mockUser.sub, body);
 
       // Arrange
-      expect(MockPrismaService.userTipLink.findFirst).toBeCalled();
+      expect(MockPrismaService.tipLink.findFirst).toBeCalled();
       expect(MockPrismaService.tipLink.create).not.toBeCalled();
       expect(result).rejects.toThrowError('You already have this link');
     });
@@ -99,7 +99,7 @@ describe('TipsService', () => {
         slug: 'buy-me-beer',
         description: 'link for receiving payments',
       };
-      MockPrismaService.userTipLink.findFirst.mockResolvedValueOnce(undefined);
+      MockPrismaService.tipLink.findFirst.mockResolvedValueOnce(undefined);
       MockPrismaService.tipLink.update.mockResolvedValueOnce({
         ...response,
         title: response.name,
@@ -109,7 +109,7 @@ describe('TipsService', () => {
       const result = await tipService.editTipLink(mockUser.sub, body);
 
       // Arrange
-      expect(MockPrismaService.userTipLink.findFirst).toBeCalled();
+      expect(MockPrismaService.tipLink.findFirst).toBeCalled();
       expect(MockPrismaService.tipLink.update).toBeCalled();
       expect(result).toEqual(response);
     });
@@ -127,7 +127,7 @@ describe('TipsService', () => {
         slug: 'buy-me-beer',
         description: 'link for receiving payments',
       };
-      MockPrismaService.userTipLink.findFirst.mockResolvedValueOnce({});
+      MockPrismaService.tipLink.findFirst.mockResolvedValueOnce({});
       MockPrismaService.tipLink.update.mockResolvedValueOnce({
         ...response,
         title: response.name,
@@ -137,7 +137,7 @@ describe('TipsService', () => {
       const result = tipService.editTipLink(mockUser.sub, body);
 
       // Arrange
-      expect(MockPrismaService.userTipLink.findFirst).toBeCalled();
+      expect(MockPrismaService.tipLink.findFirst).toBeCalled();
       expect(MockPrismaService.tipLink.update).not.toBeCalled();
       expect(result).rejects.toThrowError('You already have this link');
     });
@@ -229,13 +229,10 @@ describe('TipsService', () => {
         },
         status: Status.ENABLED,
       };
-      MockPrismaService.userTipLink.findFirst.mockResolvedValueOnce({
+      MockPrismaService.tipLink.findFirst.mockResolvedValueOnce({
         ...response,
         income: new Prisma.Decimal(response.income.amount),
-        tipLink: {
-          ...response,
-          title: response.name,
-        },
+        title: response.name,
         currency: {
           code: 'NGN',
         },
@@ -245,14 +242,14 @@ describe('TipsService', () => {
       const result = await tipService.getTipLinkDetail(linkId);
 
       // Assert
-      expect(MockPrismaService.userTipLink.findFirst).toBeCalled();
+      expect(MockPrismaService.tipLink.findFirst).toBeCalled();
       expect(result).toEqual(response);
     });
 
     test('should throw error for request to get invalid link', async () => {
       // Arrange
       const linkId: string = mockUser.sub;
-      MockPrismaService.userTipLink.findFirst.mockRejectedValueOnce(
+      MockPrismaService.tipLink.findFirst.mockRejectedValueOnce(
         new BadRequestException('Record not found'),
       );
 
@@ -260,20 +257,20 @@ describe('TipsService', () => {
       const result = tipService.getTipLinkDetail(linkId);
 
       // Assert
-      expect(MockPrismaService.userTipLink.findFirst).toBeCalled();
+      expect(MockPrismaService.tipLink.findFirst).toBeCalled();
       expect(result).rejects.toThrowError();
     });
 
     test('should throw error for request to get details for links without tips data', async () => {
       // Arrange
       const linkId: string = mockUser.sub;
-      MockPrismaService.userTipLink.findFirst.mockResolvedValueOnce(null);
+      MockPrismaService.tipLink.findFirst.mockResolvedValueOnce(null);
 
       // Act
       const result = tipService.getTipLinkDetail(linkId);
 
       // Assert
-      expect(MockPrismaService.userTipLink.findFirst).toBeCalled();
+      expect(MockPrismaService.tipLink.findFirst).toBeCalled();
       expect(result).rejects.toThrowError();
     });
 
@@ -292,20 +289,17 @@ describe('TipsService', () => {
         },
         status: Status.DISABLED,
       };
-      MockPrismaService.userTipLink.findFirst.mockResolvedValueOnce({
+      MockPrismaService.tipLink.findFirst.mockResolvedValueOnce({
         ...response,
         income: new Prisma.Decimal(response.income.amount),
-        tipLink: {
-          ...response,
-          title: response.name,
-        },
+        title: response.name,
       });
 
       // Act
       const result = await tipService.getTipLinkDetail(linkId);
 
       // Assert
-      expect(MockPrismaService.userTipLink.findFirst).toBeCalled();
+      expect(MockPrismaService.tipLink.findFirst).toBeCalled();
       expect(result).toEqual(response);
     });
   });
@@ -336,13 +330,10 @@ describe('TipsService', () => {
           {
             ...response.data[0],
             income: new Prisma.Decimal(response.data[0].income.amount),
-            tipLink: {
-              ...response.data[0],
-              title: response.data[0].name,
-              slug: 'buy-me-beer',
-              status: response.data[0].status,
-              createdAt: response.data[0].createdAt,
-            },
+            title: response.data[0].name,
+            slug: 'buy-me-beer',
+            status: response.data[0].status,
+            createdAt: response.data[0].createdAt,
             currency: {
               code: 'NGN',
             },
@@ -357,8 +348,8 @@ describe('TipsService', () => {
       });
 
       // Assert
-      expect(MockPrismaService.userTipLink.findMany).toBeCalled();
-      expect(MockPrismaService.userTipLink.count).toBeCalled();
+      expect(MockPrismaService.tipLink.findMany).toBeCalled();
+      expect(MockPrismaService.tipLink.count).toBeCalled();
       expect(MockPrismaService.$transaction).toBeCalled();
       expect(result).toStrictEqual(response);
     });
@@ -388,13 +379,10 @@ describe('TipsService', () => {
           {
             ...response.data[0],
             income: new Prisma.Decimal(response.data[0].income.amount),
-            tipLink: {
-              ...response.data[0],
-              title: response.data[0].name,
-              slug: 'buy-me-beer',
-              status: response.data[0].status,
-              createdAt: response.data[0].createdAt,
-            },
+            title: response.data[0].name,
+            slug: 'buy-me-beer',
+            status: response.data[0].status,
+            createdAt: response.data[0].createdAt,
             currency: {
               code: 'NGN',
             },
@@ -409,8 +397,8 @@ describe('TipsService', () => {
       });
 
       // Assert
-      expect(MockPrismaService.userTipLink.findMany).toBeCalled();
-      expect(MockPrismaService.userTipLink.count).toBeCalled();
+      expect(MockPrismaService.tipLink.findMany).toBeCalled();
+      expect(MockPrismaService.tipLink.count).toBeCalled();
       expect(MockPrismaService.$transaction).toBeCalled();
       expect(result).toStrictEqual(response);
     });
@@ -441,13 +429,10 @@ describe('TipsService', () => {
           {
             ...response.data[0],
             income: new Prisma.Decimal(response.data[0].income.amount),
-            tipLink: {
-              ...response.data[0],
-              title: response.data[0].name,
-              slug: 'buy-me-beer',
-              status: response.data[0].status,
-              createdAt: response.data[0].createdAt,
-            },
+            title: response.data[0].name,
+            slug: 'buy-me-beer',
+            status: response.data[0].status,
+            createdAt: response.data[0].createdAt,
           },
         ],
       ]);
@@ -456,7 +441,7 @@ describe('TipsService', () => {
       const result = await tipService.getTipLinks(linkId);
 
       // Assert
-      expect(MockPrismaService.userTipLink.findMany).toBeCalled();
+      expect(MockPrismaService.tipLink.findMany).toBeCalled();
       expect(result).toEqual(response);
     });
   });
@@ -477,32 +462,11 @@ describe('TipsService', () => {
             transactionReference: 'Tips_xfe25364840xdfifbn',
             createdAt: new Date('2022-08-31T10:43:10.972Z'),
           },
-          {
-            id: linkId,
-            payment: {
-              amount: 50000,
-              currency: 'NGN',
-            },
-            tipperName: 'Daniel Moses',
-            transactionReference: 'Tips_xfe25364840xdfifbn',
-            createdAt: new Date('2022-08-31T10:43:10.972Z'),
-          },
         ],
-        count: 2,
+        count: 1,
       };
       MockPrismaService.$transaction.mockResolvedValueOnce([
         1,
-        1,
-        [
-          {
-            id: linkId,
-            amount: new Prisma.Decimal(50000),
-            reference: 'Tips_xfe25364840xdfifbn',
-            createdAt: new Date('2022-08-31T10:43:10.972Z'),
-            customer: { name: 'Daniel Moses' },
-            currency: { code: 'NGN' },
-          },
-        ],
         [
           {
             id: linkId,
@@ -540,32 +504,11 @@ describe('TipsService', () => {
             transactionReference: 'Tips_xfe25364840xdfifbn',
             createdAt: new Date('2022-08-31T10:43:10.972Z'),
           },
-          {
-            id: linkId,
-            payment: {
-              amount: 50000,
-              currency: 'NGN',
-            },
-            tipperName: 'Daniel Moses',
-            transactionReference: 'Tips_xfe25364840xdfifbn',
-            createdAt: new Date('2022-08-31T10:43:10.972Z'),
-          },
         ],
-        count: 2,
+        count: 1,
       };
       MockPrismaService.$transaction.mockResolvedValueOnce([
         1,
-        1,
-        [
-          {
-            id: linkId,
-            amount: new Prisma.Decimal(50000),
-            reference: 'Tips_xfe25364840xdfifbn',
-            createdAt: new Date('2022-08-31T10:43:10.972Z'),
-            customer: { name: 'Daniel Moses' },
-            currency: { code: 'NGN' },
-          },
-        ],
         [
           {
             id: linkId,
@@ -602,12 +545,10 @@ describe('TipsService', () => {
         userName: 'kodekage',
         currency: 'NGN',
       };
-      MockPrismaService.userTipLink.findFirst.mockResolvedValueOnce({
+      MockPrismaService.tipLink.findFirst.mockResolvedValueOnce({
         currency: { code: 'NGN' },
-        tipLink: {
-          title: 'Buy Me Beer',
-          description: 'link for buying prosper beer',
-        },
+        title: 'Buy Me Beer',
+        description: 'link for buying prosper beer',
         user: { userName: 'kodekage' },
       });
 
@@ -615,7 +556,7 @@ describe('TipsService', () => {
       const result = await tipService.getTipLinkPreview(userId);
 
       // Assert
-      expect(MockPrismaService.userTipLink.findFirst).toBeCalled();
+      expect(MockPrismaService.tipLink.findFirst).toBeCalled();
       expect(result).toStrictEqual(response);
     });
 
@@ -628,12 +569,10 @@ describe('TipsService', () => {
         userName: 'kodekage',
         currency: undefined,
       };
-      MockPrismaService.userTipLink.findFirst.mockResolvedValueOnce({
+      MockPrismaService.tipLink.findFirst.mockResolvedValueOnce({
         currency: undefined,
-        tipLink: {
-          title: 'Buy Me Beer',
-          description: 'link for buying prosper beer',
-        },
+        title: 'Buy Me Beer',
+        description: 'link for buying prosper beer',
         user: { userName: 'kodekage' },
       });
 
@@ -641,7 +580,7 @@ describe('TipsService', () => {
       const result = await tipService.getTipLinkPreview(linkId);
 
       // Assert
-      expect(MockPrismaService.userTipLink.findFirst).toBeCalled();
+      expect(MockPrismaService.tipLink.findFirst).toBeCalled();
       expect(result).toStrictEqual(response);
       expect(result).toEqual(response);
     });
@@ -659,13 +598,12 @@ describe('TipsService', () => {
         currencyId: '12345',
         id: '12345',
       };
-      MockPrismaService.userTipLink.findFirst.mockResolvedValueOnce({
+      MockPrismaService.tipLink.findFirst.mockResolvedValueOnce({
         currency: { code: 'NGN', id: '12345' },
-        tipLink: {
-          title: 'Buy Me Beer',
-          description: 'link for buying prosper beer',
-          id: '12345',
-        },
+        title: 'Buy Me Beer',
+        description: 'link for buying prosper beer',
+        id: '12345',
+
         user: { userName: 'kodekage' },
       });
 
@@ -673,7 +611,7 @@ describe('TipsService', () => {
       const result = await tipService.verifyTipLink(userName, linkSlug);
 
       // Assert
-      expect(MockPrismaService.userTipLink.findFirst).toBeCalled();
+      expect(MockPrismaService.tipLink.findFirst).toBeCalled();
       expect(result).toStrictEqual(response);
     });
 
@@ -681,13 +619,13 @@ describe('TipsService', () => {
       // Arrange
       const userName = 'kodekage';
       const linkSlug = 'buy-me-beer';
-      MockPrismaService.userTipLink.findFirst.mockResolvedValueOnce(null);
+      MockPrismaService.tipLink.findFirst.mockResolvedValueOnce(null);
 
       // Act
       const result = tipService.verifyTipLink(userName, linkSlug);
 
       // Assert
-      expect(MockPrismaService.userTipLink.findFirst).toBeCalled();
+      expect(MockPrismaService.tipLink.findFirst).toBeCalled();
       expect(result).rejects.toThrowError();
     });
 
@@ -702,13 +640,11 @@ describe('TipsService', () => {
         userName: 'kodekage',
         currencyId: undefined,
       };
-      MockPrismaService.userTipLink.findFirst.mockResolvedValueOnce({
+      MockPrismaService.tipLink.findFirst.mockResolvedValueOnce({
         currency: undefined,
-        tipLink: {
-          title: 'Buy Me Beer',
-          description: 'link for buying prosper beer',
-          id: '12345',
-        },
+        title: 'Buy Me Beer',
+        description: 'link for buying prosper beer',
+        id: '12345',
         user: { userName: 'kodekage' },
       });
 
@@ -716,7 +652,7 @@ describe('TipsService', () => {
       const result = await tipService.verifyTipLink(userName, linkSlug);
 
       // Assert
-      expect(MockPrismaService.userTipLink.findFirst).toBeCalled();
+      expect(MockPrismaService.tipLink.findFirst).toBeCalled();
       expect(result).toStrictEqual(response);
       expect(result).toEqual(response);
     });

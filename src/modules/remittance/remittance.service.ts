@@ -31,8 +31,9 @@ export class RemittanceService implements IRemittanceService {
   public async generateTipPaymentLink(
     payload: CreateTipRemittanceLinkDto,
   ): Promise<CreatePaymentLinkResponse> {
-    const currency = await this.prismaRepository.currency.findFirst({
-      where: { id: payload.currencyId },
+    const tipLink = await this.prismaRepository.tipLink.findFirst({
+      where: { id: payload.linkDetails.tipLinkId },
+      include: { user: true, currency: true },
     });
 
     const tipServiceUrl =
@@ -40,7 +41,7 @@ export class RemittanceService implements IRemittanceService {
         'serviceUrlConfig',
       ).tipServiceUrl;
 
-    const tipLink = `${tipServiceUrl}/${payload.creathor.username}/${payload.linkDetails.tipLinkSlug}`;
+    const tipLinkURL = `${tipServiceUrl}/${payload.creathor.username}/${payload.linkDetails.tipLinkSlug}`;
 
     const paymentLinkPayload: InitiatePaymentDTO = {
       transactionReference: this.helper.generateTransactionReference(),
@@ -50,8 +51,8 @@ export class RemittanceService implements IRemittanceService {
         name: payload.customer.name,
         email: payload.customer.email,
       },
-      currency: currency.code,
-      redirectUrl: tipLink,
+      currency: tipLink.currency.code,
+      redirectUrl: tipLinkURL,
     };
     let result: CreatePaymentLinkResponse;
 
@@ -75,6 +76,7 @@ export class RemittanceService implements IRemittanceService {
       currencyId: payload.currencyId,
       customerId: customer.id,
       reference: paymentLinkPayload.transactionReference,
+      userId: tipLink.user.id,
     };
 
     if (payload.interval === TipsInterval.ONE_TIME) {
@@ -83,7 +85,9 @@ export class RemittanceService implements IRemittanceService {
         payload.linkDetails.tipLinkId,
       );
 
-      await this.prismaRepository.tipTransaction.create({ data: transaction });
+      await this.prismaRepository.tipTransaction.create({
+        data: { ...transaction },
+      });
     }
 
     if (payload.interval !== TipsInterval.ONE_TIME) {
@@ -91,7 +95,7 @@ export class RemittanceService implements IRemittanceService {
         name: `Tipping Plan - Tip ${payload.creathor.username}`,
         amount: payload.amount,
         interval: payload.interval,
-        currency: currency.code,
+        currency: tipLink.currency.code,
       };
       // Creates payment reocurring plan
       const paymentPlan = await this.paymentProvider.createPaymentPlan(
@@ -110,7 +114,7 @@ export class RemittanceService implements IRemittanceService {
         paymentPlan: String(paymentPlan.planId),
       };
 
-      await this.prismaRepository.reocurringTipTransaction.create({
+      await this.prismaRepository.tipTransaction.create({
         data: reocurringTransaction,
       });
     }
