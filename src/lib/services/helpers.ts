@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { format } from 'date-fns';
 import * as randomString from 'randomstring';
 import { Readable } from 'stream';
 
@@ -81,5 +82,21 @@ export class Helpers {
       },
     });
     return readable;
+  }
+
+  public percentageChange(initialValue: number, currentValue: number): number {
+    const result = ((currentValue - initialValue) / initialValue) * 100;
+
+    return result;
+  }
+
+  public getLastWeeksDate(): Date {
+    const now = new Date();
+
+    return new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7);
+  }
+
+  public formatDate(date: Date): string {
+    return format(date, 'yyyy-MM-dd');
   }
 }

@@ -16,6 +16,7 @@ import { TipsModule } from './tips/tips.module';
 import { RemittanceModule } from './remittance/remittance.module';
 import { WebhooksModule } from './webhooks/webhooks.module';
 import { CloudinaryConfiguration } from 'src/configs/media';
+import { AnalyticsModule } from './analytics/analytics.module';
 
 @Module({
   imports: [
@@ -39,6 +40,7 @@ import { CloudinaryConfiguration } from 'src/configs/media';
     TipsModule,
     RemittanceModule,
     WebhooksModule,
+    AnalyticsModule,
   ],
 })
 export class AppModule {}
