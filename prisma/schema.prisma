@@ -75,12 +75,12 @@ model User {
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 
-  userWallets                   UserWallet[]
-  withdrawalAccounts            WithdrawalAccount[]
-  withdrawalTransactions        WithdrawalTransaction[]
-  userNotificationConfiguration UserNotificationConfiguration?
-  TipLink                       TipLink[]
-  TipTransaction                TipTransaction[]
+  userWallets                    UserWallet[]
+  withdrawalAccounts             WithdrawalAccount[]
+  withdrawalTransactions         WithdrawalTransaction[]
+  userNotificationConfigurations UserNotificationConfiguration?
+  tipLinks                       TipLink[]
+  tipTransactions                TipTransaction[]
 
   @@map("users")
 }
