@@ -1,6 +1,6 @@
 import { BadRequestException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
-import * as argon2 from 'argon2';
+import * as bcrypt from 'bcrypt';
 import {
   ChangePasswordSecuritySettingsDto,
   EditUserInformationDto,
@@ -126,7 +126,7 @@ describe('UsersService', () => {
         id: userId,
         password: 'wrong',
       });
-      jest.spyOn(argon2, 'verify').mockResolvedValueOnce(false);
+      jest.spyOn(bcrypt, 'compare').mockImplementationOnce(() => false);
 
       // Act
       const result = userService.changeUserPassword(userId, body);
@@ -146,7 +146,7 @@ describe('UsersService', () => {
         newPassword: 'testing',
         confirmNewPassword: 'testingss',
       };
-      jest.spyOn(argon2, 'verify').mockResolvedValueOnce(true);
+      jest.spyOn(bcrypt, 'compare').mockImplementationOnce(() => true);
 
       // Act
       const result = userService.changeUserPassword(userId, body);
@@ -163,7 +163,7 @@ describe('UsersService', () => {
         newPassword: 'testing',
         confirmNewPassword: 'testing',
       };
-      jest.spyOn(argon2, 'verify').mockResolvedValueOnce(true);
+      jest.spyOn(bcrypt, 'compare').mockImplementationOnce(() => true);
 
       // Act
       const result = await userService.changeUserPassword(userId, body);

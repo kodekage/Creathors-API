@@ -1,5 +1,5 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
-import * as argon2 from 'argon2';
+import * as bcrypt from 'bcrypt';
 import {
   ChangePasswordSecuritySettingsDto,
   EditUserInformationDto,
@@ -87,9 +87,9 @@ export class UsersService implements IUsersService {
       where: { id: userId },
       select: { id: true, password: true },
     });
-    const validPassword = await argon2.verify(
-      user.password,
+    const validPassword = await bcrypt.compare(
       body.currentPassword,
+      user.password,
     );
 
     if (!validPassword)
@@ -99,7 +99,7 @@ export class UsersService implements IUsersService {
     if (body.newPassword !== body.confirmNewPassword)
       throw new BadRequestException('password mis-match');
 
-    const newPasswordHash = await argon2.hash(body.newPassword);
+    const newPasswordHash = await bcrypt.hash(body.newPassword, 10);
     await this.prismaRepository.user.update({
       where: { id: userId },
       data: { password: newPasswordHash },
