@@ -9,7 +9,7 @@ import {
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { Prisma } from '@prisma/client';
-import * as argon2 from 'argon2';
+import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
 import { Cache } from 'cache-manager';
 import { PinoLogger } from 'nestjs-pino';
@@ -128,7 +128,7 @@ export class AuthService implements IAuthService {
         throw new NotFoundException(error);
       });
 
-    const validPassword = await argon2.verify(user.password, body.password);
+    const validPassword = await bcrypt.compare(body.password, user.password);
 
     if (!validPassword) throw new NotFoundException('invalid user');
 
@@ -153,7 +153,7 @@ export class AuthService implements IAuthService {
       { method: this.logContext('signUp') },
       'Creating new user',
     );
-    const hashPassword = await argon2.hash(body.password);
+    const hashPassword = await bcrypt.hash(body.password, 10);
     const containsWithdrawalAccount = !!body.withdrawalAccount;
 
     const wallets = await this.prismaRepository.walletType.findMany({
@@ -306,7 +306,7 @@ export class AuthService implements IAuthService {
     if (body.password !== body.confirmPassword)
       throw new BadRequestException('Password mismatch');
 
-    const newPasswordHash = await argon2.hash(body.password);
+    const newPasswordHash = await bcrypt.hash(body.password, 10);
 
     const user = await this.prismaRepository.user.update({
       where: { email: tokenEmail },

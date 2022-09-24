@@ -26,7 +26,7 @@ import {
 import { AppModule } from 'src/modules/app.module';
 import { Constants } from 'src/lib/constants';
 import { RefreshTokenAuthGuard } from './guards/refreshToken.guard';
-import * as argon2 from 'argon2';
+import * as bcrypt from 'bcrypt';
 import { NotificationService } from 'src/lib/services/notification.service';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
 
@@ -123,7 +123,9 @@ describe('Auth', () => {
       id: '1234',
       firstName: 'prosper',
     });
-    jest.spyOn(argon2, 'verify').mockResolvedValueOnce(true);
+    jest
+      .spyOn(bcrypt, 'compare')
+      .mockImplementationOnce(() => Promise.resolve(true));
 
     return (
       // Act
@@ -146,7 +148,9 @@ describe('Auth', () => {
       id: '1234',
       firstName: 'prosper',
     });
-    jest.spyOn(argon2, 'verify').mockResolvedValueOnce(false);
+    jest
+      .spyOn(bcrypt, 'compare')
+      .mockImplementationOnce(() => Promise.resolve(false));
 
     return (
       // Act
