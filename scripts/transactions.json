@@ -691,7 +691,7 @@
 	},
 	{
 		"id" : 56,
-		"customer" : "{\"name\":\"Daniel\",\"email\":\"Oluwadanie@gnail.com\",\"phone\":\"08102688422\"}",
+		"customer" : "{\"name\":\"Daniel\",\"email\":\"Oluwadanie@gmail.com\",\"phone\":\"08102688422\"}",
 		"createdAt" : "2022-06-01T21:12:41.098Z",
 		"updatedAt" : "2022-06-02T16:44:53.641Z",
 		"currency" : "NGN",
