@@ -177,7 +177,7 @@ export class AuthService implements IAuthService {
           password: hashPassword,
           phoneNumber: body.phoneNumber.trim(),
           userName: body.userName.trim(),
-          userNotificationConfiguration: {
+          userNotificationConfigurations: {
             create: {
               loginPushAlert: true,
               loginEmailAlert: true,
