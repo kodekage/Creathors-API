@@ -75,7 +75,7 @@ export class FlutterwaveWebhookHandlerRepository implements IWebhookHandler {
   public async verifyTransaction(
     reqBody: any,
   ): Promise<IVerifiedTransactionPayload> {
-    const transactionReference: string = reqBody.txRef || reqBody.tx_ref;
+    const transactionReference: string = reqBody.txRef || reqBody.data.tx_ref;
 
     this.logger.debug(
       { method: this.logContext('verifyTransaction') },
