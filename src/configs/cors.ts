@@ -2,8 +2,8 @@ import { CorsOptions } from '@nestjs/common/interfaces/external/cors-options.int
 
 export const corsConfig: CorsOptions = {
   origin: [
-    /^(http|https):\/\/prod-api-creathor-africa\.herokuapp\.com$/,
-    /^(http|https):\/\/api\.creathor\.africa$/,
+    /^(http|https):\/\/dashboard\.creathor\.africa$/,
+    /^(http|https):\/\/pay\.creathor\.africa$/,
   ],
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   maxAge: 3600,
