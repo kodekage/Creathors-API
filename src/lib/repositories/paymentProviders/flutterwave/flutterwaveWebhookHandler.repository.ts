@@ -38,7 +38,7 @@ export class FlutterwaveWebhookHandlerRepository implements IWebhookHandler {
     }
 
     this.logger.debug(
-      { method: this.logContext('verifyWebhookSignature') },
+      { method: this.logContext('verifyWebhookSignature'), body },
       'Verfiying webhook signature',
     );
 
