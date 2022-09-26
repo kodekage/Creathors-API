@@ -56,6 +56,13 @@ export class WebhooksService {
 
         // Handle transfer webhook payloads
         if (res.body['event.type'] === EventTypes.TRANSFER) {
+          this.logger.debug(
+            {
+              method: this.logContext('routeRequest'),
+            },
+            'TRANSFER EVENT INTERCEPTED',
+          );
+
           return handler
             .verifyTransfer(res.body)
             .then((res) => this.transferResolver(res));
