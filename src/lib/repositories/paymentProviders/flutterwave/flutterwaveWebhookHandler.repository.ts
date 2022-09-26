@@ -117,7 +117,7 @@ export class FlutterwaveWebhookHandlerRepository implements IWebhookHandler {
     reqBody: IFlutterwaveWithdrawalWebhookPayload,
   ): Promise<IPaymentProviderVerifiedTransferPayload> {
     const response = await this.flutterwaveRepository.verifyTransfer(
-      reqBody.transfer.id,
+      reqBody.transfer.id || reqBody.data.id,
     );
 
     return response;
