@@ -302,7 +302,10 @@ export class FlutterwaveRepository implements IPaymentProvider {
         .toPromise();
 
       this.logger.debug(
-        { method: this.logContext('verifyTransaction') },
+        {
+          method: this.logContext('verifyTransaction'),
+          response: response.data,
+        },
         'Transaction verified',
       );
 

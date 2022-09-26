@@ -47,7 +47,7 @@ export const logConfiguration: Params = {
     }),
     name: 'Api-Creathor-Africa',
     autoLogging,
-    redact: ['body'],
+    redact: [],
     formatters: {
       level: (level: string) => ({ severity: stackdriverMapping(level) }),
     },
