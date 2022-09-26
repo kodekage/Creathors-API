@@ -63,8 +63,6 @@ export class RemittanceService implements IRemittanceService {
         email: payload.customer.email,
         name: payload.customer.name,
         phoneNumber: payload.customer.phone,
-        totalVolume: new Prisma.Decimal(0),
-        totalTransactions: 0,
       },
       select: { id: true },
     });

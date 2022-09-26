@@ -3,7 +3,7 @@
 
 generator client {
   provider        = "prisma-client-js"
-  previewFeatures = ["referentialIntegrity", "fullTextSearch"]
+  previewFeatures = ["referentialIntegrity", "fullTextSearch", "interactiveTransactions"]
 }
 
 datasource db {
@@ -182,8 +182,8 @@ model Customer {
   name              String   @db.VarChar(500)
   email             String   @unique @db.VarChar()
   phoneNumber       String   @unique @db.VarChar(25)
-  totalVolume       Decimal?
-  totalTransactions Int?
+  totalVolume       Decimal  @default(0)
+  totalTransactions Int      @default(0)
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 
