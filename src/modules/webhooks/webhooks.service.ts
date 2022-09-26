@@ -125,11 +125,6 @@ export class WebhooksService {
     const customer = await this.prismaRepository.customer.findFirst({
       where: { email: transaction.customer.email },
     });
-    // TODO: Remove logic after cleaning customer table
-    const customerTotalVolume =
-      customer.totalVolume !== null
-        ? customer.totalVolume.toNumber()
-        : Number(customer.totalVolume);
     // service charge is 5% of the tip ammount
     const serviceCharge = transaction.amount * 0.05;
     // Adds to user balance
@@ -150,8 +145,9 @@ export class WebhooksService {
         {
           method: this.logContext('tipsTransactionResolver'),
         },
-        'SUCESSFUL AND HAS PAYMENT PLAN',
+        'Resolving tip transaction with plan id',
       );
+
       const [
         updatedTipTransaction,
         updatedUserWallet,
@@ -228,8 +224,9 @@ export class WebhooksService {
         {
           method: this.logContext('tipsTransactionResolver'),
         },
-        'SUCESSFUL AND HAS NO PAYMENT PLAN',
+        'Resolving tip transaction without plan id',
       );
+
       try {
         const [
           updatedTipTransaction,
@@ -265,22 +262,11 @@ export class WebhooksService {
             data: {
               totalTransactions: customer.totalTransactions + 1,
               totalVolume: new Prisma.Decimal(
-                customerTotalVolume + transaction.amount,
+                customer.totalVolume.toNumber() + transaction.amount,
               ),
             },
           }),
         ]);
-
-        this.logger.debug(
-          {
-            method: this.logContext('tipsTransactionResolver'),
-            updatedTipTransaction,
-            updatedUserWallet,
-            customerUpdate,
-            updatedLinkIncome,
-          },
-          'SUCESSFUL TRNX AND HAS NO PAYMENT PLAN',
-        );
 
         if (
           updatedTipTransaction &&
