@@ -19,7 +19,8 @@
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "test:e2e": "jest --config ./jest-e2e.json --verbose --coverage --coverageDirectory=coverage",
     "migrate-user": "ts-node scripts/migrate-users",
-    "migrate-transactions": "ts-node scripts/migrate-transactions"
+    "migrate-transactions": "ts-node scripts/migrate-transactions",
+    "clean-customer": "ts-node scripts/clean-customer-db"
   },
   "dependencies": {
     "@nestjs/axios": "^0.1.0",
