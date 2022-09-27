@@ -115,6 +115,15 @@ export class WebhooksService {
       },
       'Resolving Tips Transaction',
     );
+
+    // checks if transaction is already successful
+    const isTransactionSuccessful =
+      await this.prismaRepository.tipTransaction.findFirst({
+        where: {
+          status: TipTransactionStatus.SUCCESSFUL,
+          reference: transaction.reference,
+        },
+      });
     const userWallet = await this.prismaRepository.userWallet.findFirst({
       where: {
         walletType: { name: 'TipWallet' },
@@ -147,7 +156,11 @@ export class WebhooksService {
       100;
 
     // Checks if transaction is reocurring with a paymentPlan
-    if (transaction.status === 'successful' && !!transaction.paymentPlan) {
+    if (
+      transaction.status === 'successful' &&
+      !isTransactionSuccessful &&
+      !!transaction.paymentPlan
+    ) {
       this.logger.debug(
         {
           method: this.logContext('tipsTransactionResolver'),
@@ -226,7 +239,11 @@ export class WebhooksService {
       }
     }
 
-    if (transaction.status === 'successful' && !transaction.paymentPlan) {
+    if (
+      transaction.status === 'successful' &&
+      !isTransactionSuccessful &&
+      !transaction.paymentPlan
+    ) {
       this.logger.debug(
         {
           method: this.logContext('tipsTransactionResolver'),
@@ -369,6 +386,14 @@ export class WebhooksService {
       'Resolving transfer',
     );
 
+    // checks if transaction is already successful
+    const isTransactionSuccessful =
+      await this.prismaRepository.withdrawalTransaction.findFirst({
+        where: {
+          status: WithdrawalStatus.SUCCESSFUL,
+          reference: verifiedTransfer.reference,
+        },
+      });
     const userWallet = await this.prismaRepository.userWallet.findFirstOrThrow({
       where: {
         id: verifiedTransfer.meta.user_wallet_id,
@@ -386,7 +411,7 @@ export class WebhooksService {
       serviceCharge,
     );
 
-    if (verifiedTransfer.status === 'SUCCESSFUL') {
+    if (verifiedTransfer.status === 'SUCCESSFUL' && !isTransactionSuccessful) {
       this.logger.debug(
         {
           method: this.logContext('transferResolver'),
