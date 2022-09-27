@@ -1,6 +1,7 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Prisma, TipTransactionStatus, WithdrawalStatus } from '@prisma/client';
+import * as bcrypt from 'bcrypt';
 import {
   CreateTipRemittanceLinkDto,
   InitiatePaymentDTO,
@@ -132,6 +133,27 @@ export class RemittanceService implements IRemittanceService {
       await this.prismaRepository.withdrawalAccount.findFirst({
         where: { id: data.withdrawalAccountId, userId },
       });
+    const wallet = await this.prismaRepository.userWallet.findFirst({
+      where: { id: data.walletId },
+    });
+
+    const confirmPassword = await bcrypt.compare(
+      data.password,
+      userWallet.user.password,
+    );
+
+    if (!confirmPassword) {
+      throw new BadRequestException('Unauthorized withdrawal');
+    }
+
+    // service charge is NGN 50 flate rate
+    const serviceCharge = 50;
+    const totalDebit = this.helper.toCent(data.amount + serviceCharge);
+    const userBalance = this.helper.toCent(wallet.balance.toNumber());
+
+    if (totalDebit > userBalance) {
+      throw new BadRequestException('Insufficient balance');
+    }
 
     const payload: IInitiateTransfer = {
       amount: data.amount,
