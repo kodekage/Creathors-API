@@ -133,4 +133,9 @@ export class InitiateWithdrawalDto {
   @IsNumber()
   @IsNotEmpty()
   public readonly amount: number;
+
+  @ApiProperty({ description: 'User password' })
+  @IsString()
+  @IsNotEmpty()
+  public readonly password: string;
 }
