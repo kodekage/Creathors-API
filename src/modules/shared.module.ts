@@ -1,5 +1,6 @@
 import { CacheModule, Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
 import * as redisStore from 'cache-manager-redis-store';
 import { RedisConfig } from '../types/redis';
 import { NotificationService } from '../lib/services/notification.service';
@@ -9,7 +10,7 @@ import { AccessTokenStrategy } from './auth/strategies/accessTokenJwt.strategy';
 import { AccessTokenAuthGuard } from './auth/guards/accessToken.guard';
 import { RefreshTokenAuthGuard } from './auth/guards/refreshToken.guard';
 import { PrismaRepository } from '../lib/repositories/prisma/prisma.repository';
-import { APP_FILTER } from '@nestjs/core';
+import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { HttpExceptionFilter } from 'src/lib/exceptions/httpExecption.filter';
 import { PrismaClientKnownErrorsExceptionFiler } from 'src/lib/exceptions/prismaException.filter';
 import { Helpers } from 'src/lib/services/helpers';
@@ -28,6 +29,10 @@ import { CloudinaryRepository } from 'src/lib/repositories/mediaProcessor/cloudi
         url: configService.get<RedisConfig>('redisConfig')?.redisUrl,
       }),
       inject: [ConfigService],
+    }),
+    ThrottlerModule.forRoot({
+      ttl: 60,
+      limit: 10,
     }),
   ],
   providers: [
@@ -48,6 +53,10 @@ import { CloudinaryRepository } from 'src/lib/repositories/mediaProcessor/cloudi
     {
       provide: APP_FILTER,
       useClass: PrismaClientKnownErrorsExceptionFiler,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard,
     },
   ],
   exports: [
