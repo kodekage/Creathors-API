@@ -12,6 +12,7 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { ApiExtraModels, ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { Request } from 'express';
 import { Constants } from 'src/lib/constants';
 import { ResponseMessage } from 'src/lib/decorators/responseMessage.decorator';
@@ -58,6 +59,7 @@ export class AuthController {
     return this.authService.signUp(body);
   }
 
+  @Throttle(3, 60)
   @Post('signin')
   @ResponseMessage(Constants.UserLoginMessage)
   @HttpCode(HttpStatus.OK)
