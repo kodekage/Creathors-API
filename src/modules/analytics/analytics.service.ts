@@ -24,68 +24,72 @@ export class AnalyticsService implements IAnalyticsService {
   public async userAnalytics(
     userId: string,
   ): Promise<UserAnalyticsResponse | null> {
-    const currentDateISOString = new Date().toISOString();
-    const lastWeekDateIsoString = this.helper.getLastWeeksDate().toISOString();
+    const currentMonth = new Date().getMonth();
+    const lastMonth = this.helper.getLastWeeksDate().getMonth();
     const defaultCurrency = await this.prismaRepository.currency.findFirst({
       where: { code: 'NGN' },
       select: { id: true, code: true },
     });
 
-    const [lastWeekTipSum, currentWeekTipSum, userWalletsSum] =
-      await this.prismaRepository.$transaction([
-        this.prismaRepository.tipTransaction.aggregate({
-          _sum: { amount: true },
-          where: {
-            userId,
-            status: TipTransactionStatus.SUCCESSFUL,
-            createdAt: { lte: lastWeekDateIsoString },
-            currencyId: defaultCurrency.id,
-          },
-        }),
-        this.prismaRepository.tipTransaction.aggregate({
-          _sum: { amount: true },
-          where: {
-            userId,
-            status: TipTransactionStatus.SUCCESSFUL,
-            createdAt: { lte: currentDateISOString },
-            currencyId: defaultCurrency.id,
-          },
-        }),
-        this.prismaRepository.userWallet.aggregate({
-          _sum: { balance: true },
-          where: { userId, currencyId: defaultCurrency.id },
-        }),
-      ]);
+    const successfulTransactions =
+      await this.prismaRepository.tipTransaction.findMany({
+        where: {
+          userId,
+          status: TipTransactionStatus.SUCCESSFUL,
+          currencyId: defaultCurrency.id,
+        },
+      });
 
-    const tipPercentageChange =
-      lastWeekTipSum._sum.amount !== null
-        ? this.helper.percentageChange(
-            lastWeekTipSum._sum.amount.toNumber(),
-            currentWeekTipSum._sum.amount.toNumber(),
-          )
-        : currentWeekTipSum._sum.amount;
+    const userWalletsSum = await this.prismaRepository.userWallet.aggregate({
+      _sum: { balance: true },
+      where: { userId, currencyId: defaultCurrency.id },
+    });
+
+    const totalTipAmount =
+      successfulTransactions.reduce((prev, current) => {
+        return prev + current.amount.toNumber();
+      }, 0) || 0;
+
+    const lastMonthTipSum =
+      successfulTransactions.reduce((prev, current) => {
+        if (current.createdAt.getMonth() == lastMonth)
+          return prev + current.amount.toNumber();
+      }, 0) || 0;
+
+    const currentMonthTipSum =
+      successfulTransactions.reduce((prev, current) => {
+        if (current.createdAt.getMonth() == currentMonth)
+          return prev + current.amount.toNumber();
+      }, 0) || 0;
+
+    const tipPercentageChange = this.helper.percentageChange(
+      lastMonthTipSum,
+      currentMonthTipSum,
+    );
+
     const balancePercentageChange =
       userWalletsSum._sum.balance !== null
         ? this.helper.percentageChange(
             userWalletsSum._sum.balance.toNumber(),
-            currentWeekTipSum._sum.amount.toNumber(),
+            totalTipAmount,
           )
         : userWalletsSum._sum.balance;
 
     // Compose analytics
     const analytics: UserAnalyticsResponse = {
       tips: {
-        totalAmount: Number(currentWeekTipSum._sum.amount),
+        totalAmount: totalTipAmount,
         currency: defaultCurrency.code,
-        percentageChange: Number(tipPercentageChange),
+        percentageChange: tipPercentageChange,
       },
       balance: {
         totalAmount: Number(userWalletsSum._sum.balance.toFixed(2)),
         currency: defaultCurrency.code,
         percentageChange: Number(balancePercentageChange.toFixed(2)),
       },
+      totalAmount: totalTipAmount,
     };
 
-    return currentWeekTipSum._sum.amount ? analytics : null;
+    return userWalletsSum._sum.balance.toNumber() === 0 ? null : analytics;
   }
 }
