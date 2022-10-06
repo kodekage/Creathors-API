@@ -81,6 +81,7 @@ model User {
   userNotificationConfigurations UserNotificationConfiguration?
   tipLinks                       TipLink[]
   tipTransactions                TipTransaction[]
+  Store                          Store[]
 
   @@map("users")
 }
@@ -207,8 +208,82 @@ model Currency {
   withdrawalAccounts WithdrawalAccount[]
   TipTransaction     TipTransaction[]
   TipLink            TipLink[]
+  Store              Store[]
 
   @@map("currencies")
+}
+
+model Store {
+  id        String   @id @default(uuid())
+  name      String   @db.VarChar(200)
+  income    Decimal  @default(0)
+  uniqueId  String   @unique @db.VarChar(20)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+
+  currency      Currency        @relation(fields: [currencyId], references: [id], onDelete: Cascade)
+  currencyId    String
+  StoreProducts StoreProducts[]
+
+  @@map("stores")
+}
+
+model StoreProducts {
+  id          String       @id @default(uuid())
+  name        String       @db.VarChar(200)
+  price       Decimal
+  description String       @db.VarChar(200)
+  uniqueId    String       @unique @db.VarChar(20)
+  categories  String       @db.VarChar()
+  quantity    Int          @default(0) @db.Integer
+  type        ProductTypes
+  visibiltiy  Boolean      @default(true) @db.Boolean
+  inStock     Boolean      @default(true) @db.Boolean
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  store   Store  @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  storeId String
+
+  ProductImages   ProductImages[]
+  ProductFiles    ProductFiles[]
+  storeProductsId String?
+
+  @@map("store_produtcs")
+}
+
+model ProductImages {
+  id        String   @id @default(uuid())
+  url       String   @db.VarChar(250)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  storeProduct StoreProducts @relation(fields: [productId], references: [id], onDelete: Cascade)
+  productId    String
+
+  @@map("product_images")
+}
+
+model ProductFiles {
+  id        String   @id @default(uuid())
+  url       String   @db.VarChar(250)
+  name      String   @db.VarChar(200)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  storeProduct StoreProducts @relation(fields: [productId], references: [id], onDelete: Cascade)
+  productId    String
+
+  @@map("product_files")
+}
+
+enum ProductTypes {
+  PHYSICAL
+  DIGITAL
 }
 
 enum Status {
