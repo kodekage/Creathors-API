@@ -1,5 +1,4 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { Prisma } from '@prisma/client';
 import { Type } from 'class-transformer';
 import {
   IsNotEmpty,
@@ -39,4 +38,9 @@ export class UserAnalyticsResponse {
   @Type(() => Analytics)
   @ApiProperty({ description: 'User Tips analytics' })
   public balance: Analytics;
+
+  @IsNumber()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'total service amount' })
+  public totalAmount: number;
 }

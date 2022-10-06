@@ -85,7 +85,7 @@ export class Helpers {
   }
 
   public percentageChange(initialValue: number, currentValue: number): number {
-    const result = ((currentValue - initialValue) / initialValue) * 100;
+    const result = (currentValue - initialValue) / 100;
 
     return result;
   }
