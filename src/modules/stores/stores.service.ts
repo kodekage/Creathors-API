@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { Status } from '@prisma/client';
 import { CreateStoreDto } from 'src/dtos/stores.dto';
 import { IStoresService } from 'src/interfaces/iStoresService';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
@@ -21,6 +22,7 @@ export class StoresService implements IStoresService {
         name: data.name,
         description: data.description,
         currencyId: data.currencyId,
+        status: Status.ENABLED,
         uniqueId: this.helper.generateUniqueId(),
         userId,
       },
