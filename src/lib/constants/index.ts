@@ -58,4 +58,5 @@ export class Constants {
 
   // Stores
   public static readonly CreateStoreMessage = 'Store created';
+  public static readonly GetUserStoresMessage = 'User stores';
 }

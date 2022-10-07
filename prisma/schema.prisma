@@ -218,6 +218,7 @@ model Store {
   name        String   @db.VarChar(200)
   description String?  @db.VarChar()
   income      Decimal  @default(0)
+  totalOrders Int      @default(0)
   uniqueId    String   @unique @db.VarChar(20)
   status      Status
   createdAt   DateTime @default(now())

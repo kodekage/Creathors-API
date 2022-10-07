@@ -1,6 +1,18 @@
 import { ApiProperty, PickType } from '@nestjs/swagger';
-import { IsDateString, IsNotEmpty, IsString, IsUUID } from 'class-validator';
+import { Status } from '@prisma/client';
+import { Type } from 'class-transformer';
+import {
+  IsDateString,
+  IsEnum,
+  IsNotEmpty,
+  IsNotEmptyObject,
+  IsNumber,
+  IsString,
+  IsUUID,
+  ValidateNested,
+} from 'class-validator';
 import { CreateStoreDto } from 'src/dtos/stores.dto';
+import { Income } from './tips.response';
 
 export class CreateStoreResponse extends PickType(CreateStoreDto, [
   'name',
@@ -26,4 +38,25 @@ export class CreateStoreResponse extends PickType(CreateStoreDto, [
   @IsNotEmpty()
   @ApiProperty({ description: 'Store update date' })
   public updatedAt: Date;
+}
+
+export class GetStoresResponse extends PickType(CreateStoreResponse, [
+  'name',
+  'id',
+] as const) {
+  @IsNotEmptyObject()
+  @ValidateNested()
+  @Type(() => Income)
+  @ApiProperty({ description: 'Store income' })
+  public income: Income;
+
+  @IsEnum(Status)
+  @IsNotEmpty()
+  @ApiProperty({ description: 'Store status enum' })
+  public status: Status;
+
+  @IsNumber()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'Total store orders' })
+  public totalOrders: number;
 }

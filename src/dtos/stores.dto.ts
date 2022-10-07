@@ -1,5 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { Status } from '@prisma/client';
 import { IsString, IsNotEmpty, Matches, IsOptional } from 'class-validator';
+import { PaginationFilterDto } from './pagination.dto';
 
 export class CreateStoreDto {
   @IsString()
@@ -18,4 +20,17 @@ export class CreateStoreDto {
   @IsNotEmpty()
   @ApiProperty({ description: 'Store supported currency' })
   public currencyId: string;
+}
+
+export class StoresFilterDto extends PaginationFilterDto {
+  @IsString()
+  @IsOptional()
+  @ApiProperty({ description: 'Store visibility status' })
+  public readonly status?: Status;
+
+  @IsString()
+  // @IsNotEmpty()
+  @IsOptional()
+  @ApiProperty({ description: 'Store search name' })
+  public readonly search?: string;
 }
