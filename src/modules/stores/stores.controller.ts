@@ -52,7 +52,7 @@ export class StoresController {
   @HttpCode(HttpStatus.OK)
   @CustomPaginationOpenApiSuccessResponse(GetStoresResponse)
   @UseInterceptors(PaginationApiResponseInterceptor)
-  public getUserTipLinks(
+  public getUserStores(
     @RequestUser() user: DecodedJwt,
     @Query() filter: StoresFilterDto,
   ): Promise<PaginationResponse<GetStoresResponse[]>> {
