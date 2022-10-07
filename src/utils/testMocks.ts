@@ -16,6 +16,15 @@ export const MockPrismaService = {
     findFirstOrThrow: jest.fn().mockResolvedValue({}),
     findFirst: jest.fn().mockResolvedValue({}),
   },
+  store: {
+    findMany: jest.fn().mockResolvedValue([]),
+    findUnique: jest.fn().mockResolvedValue({}),
+    update: jest.fn().mockResolvedValue({}),
+    create: jest.fn().mockResolvedValue({}),
+    delete: jest.fn().mockResolvedValue({}),
+    findFirstOrThrow: jest.fn().mockResolvedValue({}),
+    findFirst: jest.fn().mockResolvedValue({}),
+  },
   currency: {
     findMany: jest.fn().mockResolvedValue([]),
     findUnique: jest.fn().mockResolvedValue({}),
@@ -183,4 +192,5 @@ export const MockHelpers = {
   setPaginationPageNumber: jest.fn().mockResolvedValue(1),
   setPaginationPageSize: jest.fn().mockResolvedValue(10),
   generateTransactionReference: jest.fn().mockResolvedValue('reference'),
+  generateUniqueId: jest.fn().mockResolvedValue('12345'),
 };

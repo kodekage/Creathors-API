@@ -46,6 +46,14 @@ export class Helpers {
     return process.env.NODE_ENV !== 'production' ? `${ref}_PMCKDU_1` : ref;
   }
 
+  public generateUniqueId(): string {
+    return randomString.generate({
+      length: 15,
+      capitalization: 'lowercase',
+      charset: 'alphanumeric',
+    });
+  }
+
   public creditUser(
     balance: number,
     creditAmount: number,
