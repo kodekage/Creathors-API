@@ -55,4 +55,7 @@ export class Constants {
 
   // Analytics
   public static readonly UserAnalytics = 'User analytics';
+
+  // Stores
+  public static readonly CreateStoreMessage = 'Store created';
 }
