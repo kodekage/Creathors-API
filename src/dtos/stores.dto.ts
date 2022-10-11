@@ -81,3 +81,11 @@ export class CreateStoreProductParamDto {
   @ApiProperty({ description: 'Product ID' })
   public readonly storeId: string;
 }
+
+export class StoreProductsFilterDto extends PaginationFilterDto {
+  @IsString()
+  // @IsNotEmpty()
+  @IsOptional()
+  @ApiProperty({ description: 'Store product search name' })
+  public readonly search?: string;
+}

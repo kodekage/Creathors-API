@@ -17,6 +17,7 @@ import {
   CreateStoreDto,
   CreateStoreProductDto,
   CreateStoreProductParamDto,
+  StoreProductsFilterDto,
   StoresFilterDto,
 } from 'src/dtos/stores.dto';
 import { Constants } from 'src/lib/constants';
@@ -31,6 +32,7 @@ import {
   CreateStoreProductResponse,
   CreateStoreResponse,
   GetStoresResponse,
+  StoreProduct,
 } from 'src/lib/responses/stores.response';
 import { DecodedJwt } from 'src/types/auth';
 import { AccessTokenAuthGuard } from '../auth/guards/accessToken.guard';
@@ -42,6 +44,7 @@ import { StoresService } from './stores.service';
   CreateStoreResponse,
   GetStoresResponse,
   CreateStoreProductResponse,
+  StoreProduct,
 )
 @UseGuards(AccessTokenAuthGuard)
 @Controller('stores')
@@ -98,5 +101,17 @@ export class StoresController {
       ...body,
       ...files,
     });
+  }
+
+  @Get(':storeId/products')
+  @ResponseMessage(Constants.GetStoreProductsMessage)
+  @HttpCode(HttpStatus.OK)
+  @CustomPaginationOpenApiSuccessResponse(StoreProduct)
+  @UseInterceptors(PaginationApiResponseInterceptor)
+  public getTipLinkTransactions(
+    @Param() params: CreateStoreProductParamDto,
+    @Query() filter: StoreProductsFilterDto,
+  ): Promise<PaginationResponse<StoreProduct[]>> {
+    return this.storesService.getStoreProducts(params.storeId, filter);
   }
 }
