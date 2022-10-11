@@ -205,7 +205,7 @@ export class StoresService implements IStoresService {
       id: item.id,
       name: item.name,
       productType: item.type,
-      inStock: item.inStock,
+      inStock: item.quantity,
       display: item.visibiltiy,
       price: { amount: item.price.toNumber(), currency: store.currency.code },
       productImageUrl: item.productImages[0]?.url, // returns the first product image
