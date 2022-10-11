@@ -124,13 +124,17 @@ export class StoreProduct extends PickType(CreateStoreProductResponse, [
   'name',
   'productType',
   'inStock',
-  'visibility',
 ] as const) {
   @IsNotEmptyObject()
   @ValidateNested()
   @Type(() => ProductPrice)
   @ApiProperty({ description: 'product price' })
   public price: ProductPrice;
+
+  @IsBoolean()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'Product visibility' })
+  public display: boolean;
 
   @IsString()
   @IsNotEmpty()

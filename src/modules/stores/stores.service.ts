@@ -203,10 +203,9 @@ export class StoresService implements IStoresService {
       name: item.name,
       productType: item.type,
       inStock: item.inStock,
-      visibility: item.visibiltiy,
+      display: item.visibiltiy,
       price: { amount: item.price.toNumber(), currency: store.currencyId },
       productImageUrl: item.productImages[0]?.url, // returns the first product image
-      createdAt: item.createdAt,
     }));
 
     return { data, count };
