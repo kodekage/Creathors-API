@@ -1,9 +1,15 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { CreateStoreDto } from 'src/dtos/stores.dto';
+import { GoogleCloudStorageRepository } from 'src/lib/repositories/mediaProcessor/gcloudStorage.repository';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
 import { CreateStoreResponse } from 'src/lib/responses/stores.response';
 import { Helpers } from 'src/lib/services/helpers';
-import { MockHelpers, MockPrismaService, mockUser } from 'src/utils/testMocks';
+import {
+  MockHelpers,
+  MockMediaProcessor,
+  MockPrismaService,
+  mockUser,
+} from 'src/utils/testMocks';
 import { StoresService } from './stores.service';
 
 describe('StoresService', () => {
@@ -17,6 +23,7 @@ describe('StoresService', () => {
         StoresService,
         { provide: PrismaRepository, useValue: MockPrismaService },
         { provide: Helpers, useValue: MockHelpers },
+        { provide: GoogleCloudStorageRepository, useValue: MockMediaProcessor },
       ],
     }).compile();
 

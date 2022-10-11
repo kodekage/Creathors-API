@@ -7,7 +7,7 @@ import {
   EditUserNotificationPreferenceDto,
   UserNotificationPreferenceDto,
 } from 'src/dtos/users.dto';
-import { CloudinaryRepository } from 'src/lib/repositories/mediaProcessor/cloudinary/cloudinary.repository';
+import { GoogleCloudStorageRepository } from 'src/lib/repositories/mediaProcessor/gcloudStorage.repository';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
 import { UserInformationResponse } from 'src/lib/responses/users.response';
 import {
@@ -29,7 +29,7 @@ describe('UsersService', () => {
       providers: [
         UsersService,
         { provide: PrismaRepository, useValue: MockPrismaService },
-        { provide: CloudinaryRepository, useValue: MockMediaProcessor },
+        { provide: GoogleCloudStorageRepository, useValue: MockMediaProcessor },
       ],
     }).compile();
 
