@@ -6,5 +6,6 @@ export const ServiceUrlsConfiguration = registerAs(
   (): IServiceUrlsConfiguration => ({
     dashboardServiceUrl: process.env.DASHBOARD_SERVICE_URL,
     tipServiceUrl: process.env.TIP_SERVICE_URL,
+    storeServiceUrl: process.env.STORE_SERVICE_URL,
   }),
 );

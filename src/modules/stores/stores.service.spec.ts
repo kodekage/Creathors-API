@@ -1,3 +1,4 @@
+import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import { CreateStoreDto } from 'src/dtos/stores.dto';
 import { GoogleCloudStorageRepository } from 'src/lib/repositories/mediaProcessor/gcloudStorage.repository';
@@ -5,6 +6,7 @@ import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository'
 import { CreateStoreResponse } from 'src/lib/responses/stores.response';
 import { Helpers } from 'src/lib/services/helpers';
 import {
+  MockConfigService,
   MockHelpers,
   MockMediaProcessor,
   MockPrismaService,
@@ -24,6 +26,7 @@ describe('StoresService', () => {
         { provide: PrismaRepository, useValue: MockPrismaService },
         { provide: Helpers, useValue: MockHelpers },
         { provide: GoogleCloudStorageRepository, useValue: MockMediaProcessor },
+        { provide: ConfigService, useValue: MockConfigService },
       ],
     }).compile();
 

@@ -1,6 +1,7 @@
 import {
   CreateStoreDto,
   CreateStoreProductDto,
+  StoreProductsFilterDto,
   StoresFilterDto,
 } from 'src/dtos/stores.dto';
 import { PaginationResponse } from 'src/lib/responses/pagination.response';
@@ -8,6 +9,8 @@ import {
   CreateStoreProductResponse,
   CreateStoreResponse,
   GetStoresResponse,
+  StoreDetailResponse,
+  StoreProduct,
 } from 'src/lib/responses/stores.response';
 
 export interface IStoresService {
@@ -42,4 +45,20 @@ export interface IStoresService {
       productFiles?: Express.Multer.File[];
     },
   ): Promise<CreateStoreProductResponse>;
+
+  /**
+   *
+   * @param storeId
+   * @param filter
+   */
+  getStoreProducts(
+    storeId: string,
+    filter?: StoreProductsFilterDto,
+  ): Promise<PaginationResponse<StoreProduct[]>>;
+
+  /**
+   *
+   * @param storeId
+   */
+  getStoreDetail(storeId: string, userId: string): Promise<StoreDetailResponse>;
 }

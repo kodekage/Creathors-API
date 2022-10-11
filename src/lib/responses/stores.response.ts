@@ -145,3 +145,13 @@ export class StoreProduct extends PickType(CreateStoreProductResponse, [
   @ApiProperty({ description: 'Store product image url' })
   public productImageUrl: string;
 }
+
+export class StoreDetailResponse extends PickType(CreateStoreResponse, [
+  'uniqueId',
+  'name',
+] as const) {
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'Store url' })
+  public storeUrl: string;
+}

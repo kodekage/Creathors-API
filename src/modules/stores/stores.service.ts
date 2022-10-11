@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { Prisma, Status } from '@prisma/client';
 import {
   CreateStoreDto,
@@ -6,6 +7,7 @@ import {
   StoreProductsFilterDto,
   StoresFilterDto,
 } from 'src/dtos/stores.dto';
+import { IServiceUrlsConfiguration } from 'src/interfaces/iServiceUrlsConfiguration';
 import { IStoresService } from 'src/interfaces/iStoresService';
 import { GoogleCloudStorageRepository } from 'src/lib/repositories/mediaProcessor/gcloudStorage.repository';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
@@ -14,6 +16,7 @@ import {
   CreateStoreProductResponse,
   CreateStoreResponse,
   GetStoresResponse,
+  StoreDetailResponse,
   StoreProduct,
 } from 'src/lib/responses/stores.response';
 import { Helpers } from 'src/lib/services/helpers';
@@ -23,6 +26,7 @@ export class StoresService implements IStoresService {
   constructor(
     private readonly prismaRepository: PrismaRepository,
     private readonly helper: Helpers,
+    private configService: ConfigService,
     private mediaProcessor: GoogleCloudStorageRepository,
   ) {}
 
@@ -212,5 +216,24 @@ export class StoresService implements IStoresService {
     }));
 
     return { data, count };
+  }
+
+  public async getStoreDetail(
+    storeId: string,
+    userId: string,
+  ): Promise<StoreDetailResponse> {
+    const store = await this.prismaRepository.store.findFirst({
+      where: { id: storeId, userId },
+    });
+    const storeUrl = `${
+      this.configService.get<IServiceUrlsConfiguration>('serviceUrlConfig')
+        .storeServiceUrl
+    }/${store.uniqueId}`;
+
+    return {
+      uniqueId: store.uniqueId,
+      name: store.name,
+      storeUrl,
+    };
   }
 }
