@@ -195,7 +195,10 @@ export class StoresService implements IStoresService {
         orderBy: { createdAt: 'desc' },
         include: { productImages: true },
       }),
-      this.prismaRepository.store.findFirst({ where: { id: storeId } }),
+      this.prismaRepository.store.findFirst({
+        where: { id: storeId },
+        include: { currency: true },
+      }),
     ]);
 
     const data = result.map((item) => ({
@@ -204,7 +207,7 @@ export class StoresService implements IStoresService {
       productType: item.type,
       inStock: item.inStock,
       display: item.visibiltiy,
-      price: { amount: item.price.toNumber(), currency: store.currencyId },
+      price: { amount: item.price.toNumber(), currency: store.currency.code },
       productImageUrl: item.productImages[0]?.url, // returns the first product image
     }));
 
