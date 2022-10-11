@@ -3,6 +3,7 @@ import { Prisma, Status } from '@prisma/client';
 import {
   CreateStoreDto,
   CreateStoreProductDto,
+  StoreProductsFilterDto,
   StoresFilterDto,
 } from 'src/dtos/stores.dto';
 import { IStoresService } from 'src/interfaces/iStoresService';
@@ -13,6 +14,7 @@ import {
   CreateStoreProductResponse,
   CreateStoreResponse,
   GetStoresResponse,
+  StoreProduct,
 } from 'src/lib/responses/stores.response';
 import { Helpers } from 'src/lib/services/helpers';
 
@@ -162,5 +164,53 @@ export class StoresService implements IStoresService {
       createdAt: result.createdAt,
       updatedAt: result.updatedAt,
     };
+  }
+
+  public async getStoreProducts(
+    storeId: string,
+    filter?: StoreProductsFilterDto,
+  ): Promise<PaginationResponse<StoreProduct[]>> {
+    const pageNumber = this.helper.setPaginationPageNumber(filter?.pageNumber);
+    const pageSize = this.helper.setPaginationPageSize(filter?.pageSize);
+
+    // Offset pagination
+    const [count, result, store] = await this.prismaRepository.$transaction([
+      this.prismaRepository.storeProducts.count({
+        where: {
+          storeId,
+          name: {
+            search: filter?.search ? filter.search : undefined,
+          },
+        },
+      }),
+      this.prismaRepository.storeProducts.findMany({
+        skip: this.helper.getPaginationOffset(pageNumber, pageSize),
+        take: pageSize,
+        where: {
+          storeId,
+          name: {
+            search: filter?.search ? filter.search : undefined,
+          },
+        },
+        orderBy: { createdAt: 'desc' },
+        include: { productImages: true },
+      }),
+      this.prismaRepository.store.findFirst({
+        where: { id: storeId },
+        include: { currency: true },
+      }),
+    ]);
+
+    const data = result.map((item) => ({
+      id: item.id,
+      name: item.name,
+      productType: item.type,
+      inStock: item.inStock,
+      display: item.visibiltiy,
+      price: { amount: item.price.toNumber(), currency: store.currency.code },
+      productImageUrl: item.productImages[0]?.url, // returns the first product image
+    }));
+
+    return { data, count };
   }
 }

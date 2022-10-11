@@ -15,6 +15,18 @@ import {
 import { CreateStoreDto, CreateStoreProductDto } from 'src/dtos/stores.dto';
 import { Income } from './tips.response';
 
+export class ProductPrice {
+  @IsNumber()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'Product amount' })
+  public amount: number;
+
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'Product currency code' })
+  public currency: string;
+}
+
 export class CreateStoreResponse extends PickType(CreateStoreDto, [
   'name',
   'description',
@@ -105,4 +117,27 @@ export class CreateStoreProductResponse extends PickType(
   @IsNotEmpty()
   @ApiProperty({ description: 'Store update date' })
   public updatedAt: Date;
+}
+
+export class StoreProduct extends PickType(CreateStoreProductResponse, [
+  'id',
+  'name',
+  'productType',
+  'inStock',
+] as const) {
+  @IsNotEmptyObject()
+  @ValidateNested()
+  @Type(() => ProductPrice)
+  @ApiProperty({ description: 'product price' })
+  public price: ProductPrice;
+
+  @IsBoolean()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'Product visibility' })
+  public display: boolean;
+
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'Store product image url' })
+  public productImageUrl: string;
 }
