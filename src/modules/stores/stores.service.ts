@@ -104,7 +104,7 @@ export class StoresService implements IStoresService {
     let productImageUrls: string[];
     let productFileUrls: string[];
 
-    if (data.productImages.length > 0) {
+    if (data.productImages?.length > 0) {
       productImageUrls = await Promise.all(
         data.productImages.map(async (image) => {
           const result = await this.mediaProcessor.uploadFile(image, storeId);
@@ -114,7 +114,7 @@ export class StoresService implements IStoresService {
       );
     }
 
-    if (data.productFiles.length > 0) {
+    if (data.productFiles?.length > 0) {
       productFileUrls = await Promise.all(
         data.productFiles.map(async (file) => {
           const result = await this.mediaProcessor.uploadFile(file, storeId);
@@ -138,12 +138,12 @@ export class StoresService implements IStoresService {
         categories: data.categories ? data.categories : undefined,
         productFiles: {
           createMany: {
-            data: productFileUrls.map((url) => ({ url })),
+            data: productFileUrls?.map((url) => ({ url })) || [],
           },
         },
         productImages: {
           createMany: {
-            data: productImageUrls.map((url) => ({ url })),
+            data: productImageUrls?.map((url) => ({ url })) || [],
           },
         },
       },
