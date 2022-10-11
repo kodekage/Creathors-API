@@ -37,3 +37,4 @@ pgdata/
 initdb.d
 redisdata/
 .env
+/google-credentials.json

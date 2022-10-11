@@ -7,7 +7,8 @@ import {
   UserNotificationPreferenceDto,
 } from 'src/dtos/users.dto';
 import { IUsersService } from 'src/interfaces/iUsersService';
-import { CloudinaryRepository } from 'src/lib/repositories/mediaProcessor/cloudinary/cloudinary.repository';
+// import { CloudinaryRepository } from 'src/lib/repositories/mediaProcessor/cloudinary/cloudinary.repository';
+import { GoogleCloudStorageRepository } from 'src/lib/repositories/mediaProcessor/gcloudStorage.repository';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
 import { UserInformationResponse } from 'src/lib/responses/users.response';
 
@@ -15,7 +16,7 @@ import { UserInformationResponse } from 'src/lib/responses/users.response';
 export class UsersService implements IUsersService {
   constructor(
     private prismaRepository: PrismaRepository,
-    private mediaProcessor: CloudinaryRepository,
+    private mediaProcessor: GoogleCloudStorageRepository,
   ) {}
 
   public async getUserInformation(

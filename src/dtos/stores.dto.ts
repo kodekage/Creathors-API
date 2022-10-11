@@ -1,6 +1,12 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { Status } from '@prisma/client';
-import { IsString, IsNotEmpty, Matches, IsOptional } from 'class-validator';
+import { ProductTypes, Status } from '@prisma/client';
+import {
+  IsString,
+  IsNotEmpty,
+  Matches,
+  IsOptional,
+  IsUUID,
+} from 'class-validator';
 import { PaginationFilterDto } from './pagination.dto';
 
 export class CreateStoreDto {
@@ -33,4 +39,45 @@ export class StoresFilterDto extends PaginationFilterDto {
   @IsOptional()
   @ApiProperty({ description: 'Store search name' })
   public readonly search?: string;
+}
+
+export class CreateStoreProductDto {
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'Product name' })
+  @Matches(/^[A-Za-z0-9 ]+$/, { message: 'Special characters not allowed' })
+  public name: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'Product description' })
+  public description: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @IsOptional()
+  @ApiProperty({ description: 'Product categories' })
+  public categories?: string;
+
+  @ApiProperty({ description: 'Product price' })
+  @IsString()
+  @IsNotEmpty()
+  public readonly price: string;
+
+  @ApiProperty({ description: 'Available product quantity' })
+  @IsString()
+  @IsNotEmpty()
+  public readonly quantity: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'Store product type' })
+  public readonly productType: ProductTypes;
+}
+
+export class CreateStoreProductParamDto {
+  @IsUUID()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'Product ID' })
+  public readonly storeId: string;
 }
