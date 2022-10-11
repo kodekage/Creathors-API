@@ -241,7 +241,7 @@ model StoreProducts {
   price       Decimal
   description String       @db.VarChar(200)
   uniqueId    String       @unique @db.VarChar(20)
-  categories  String       @db.VarChar()
+  categories  String?      @db.VarChar()
   quantity    Int          @default(0) @db.Integer
   type        ProductTypes
   visibiltiy  Boolean      @default(true) @db.Boolean
@@ -253,9 +253,8 @@ model StoreProducts {
   store   Store  @relation(fields: [storeId], references: [id], onDelete: Cascade)
   storeId String
 
-  ProductImages   ProductImages[]
-  ProductFiles    ProductFiles[]
-  storeProductsId String?
+  productImages ProductImages[]
+  productFiles  ProductFiles[]
 
   @@map("store_produtcs")
 }
@@ -275,7 +274,6 @@ model ProductImages {
 model ProductFiles {
   id        String   @id @default(uuid())
   url       String   @db.VarChar(250)
-  name      String   @db.VarChar(200)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

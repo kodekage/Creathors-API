@@ -17,6 +17,7 @@ import { Helpers } from 'src/lib/services/helpers';
 import { FlutterwaveRepository } from 'src/lib/repositories/paymentProviders/flutterwave/flutterwave.repository';
 import { HttpModule } from '@nestjs/axios';
 import { CloudinaryRepository } from 'src/lib/repositories/mediaProcessor/cloudinary/cloudinary.repository';
+import { GoogleCloudStorageRepository } from 'src/lib/repositories/mediaProcessor/gcloudStorage.repository';
 
 @Module({
   imports: [
@@ -46,6 +47,7 @@ import { CloudinaryRepository } from 'src/lib/repositories/mediaProcessor/cloudi
     Helpers,
     FlutterwaveRepository,
     CloudinaryRepository,
+    GoogleCloudStorageRepository,
     {
       provide: APP_FILTER,
       useClass: HttpExceptionFilter,
@@ -66,6 +68,7 @@ import { CloudinaryRepository } from 'src/lib/repositories/mediaProcessor/cloudi
     CacheModule,
     FlutterwaveRepository,
     CloudinaryRepository,
+    GoogleCloudStorageRepository,
   ],
 })
 export class SharedModule {}

@@ -15,7 +15,10 @@ import { ResourcesModule } from './resources/resources.module';
 import { TipsModule } from './tips/tips.module';
 import { RemittanceModule } from './remittance/remittance.module';
 import { WebhooksModule } from './webhooks/webhooks.module';
-import { CloudinaryConfiguration } from 'src/configs/media';
+import {
+  CloudinaryConfiguration,
+  GoogleCloudStorageConfiguration,
+} from 'src/configs/media';
 import { AnalyticsModule } from './analytics/analytics.module';
 import { StoresModule } from './stores/stores.module';
 
@@ -34,6 +37,7 @@ import { StoresModule } from './stores/stores.module';
         ServiceUrlsConfiguration,
         FlutterwaveConfiguration,
         CloudinaryConfiguration,
+        GoogleCloudStorageConfiguration,
       ],
     }),
     LoggerModule.forRoot(logConfiguration),

@@ -2,6 +2,7 @@ import { ApiProperty, PickType } from '@nestjs/swagger';
 import { Status } from '@prisma/client';
 import { Type } from 'class-transformer';
 import {
+  IsBoolean,
   IsDateString,
   IsEnum,
   IsNotEmpty,
@@ -11,7 +12,7 @@ import {
   IsUUID,
   ValidateNested,
 } from 'class-validator';
-import { CreateStoreDto } from 'src/dtos/stores.dto';
+import { CreateStoreDto, CreateStoreProductDto } from 'src/dtos/stores.dto';
 import { Income } from './tips.response';
 
 export class CreateStoreResponse extends PickType(CreateStoreDto, [
@@ -59,4 +60,49 @@ export class GetStoresResponse extends PickType(CreateStoreResponse, [
   @IsNotEmpty()
   @ApiProperty({ description: 'Total store orders' })
   public totalOrders: number;
+}
+
+export class CreateStoreProductResponse extends PickType(
+  CreateStoreProductDto,
+  ['name', 'description', 'productType'] as const,
+) {
+  @ApiProperty({ description: 'Product price' })
+  @IsNumber()
+  @IsNotEmpty()
+  public readonly price: number;
+
+  @ApiProperty({ description: 'Available product quantity' })
+  @IsNumber()
+  @IsNotEmpty()
+  public readonly quantity: number;
+
+  @IsUUID()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'Product ID' })
+  public readonly id: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'Store uniqueId' })
+  public uniqueId: string;
+
+  @IsBoolean()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'Product availability for sale' })
+  public inStock: boolean;
+
+  @IsBoolean()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'Product visibility' })
+  public visibility: boolean;
+
+  @IsDateString()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'Store creation date' })
+  public createdAt: Date;
+
+  @IsDateString()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'Store update date' })
+  public updatedAt: Date;
 }

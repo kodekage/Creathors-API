@@ -4,13 +4,21 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Param,
   Post,
   Query,
+  UploadedFiles,
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
-import { ApiTags, ApiExtraModels } from '@nestjs/swagger';
-import { CreateStoreDto, StoresFilterDto } from 'src/dtos/stores.dto';
+import { FileFieldsInterceptor } from '@nestjs/platform-express';
+import { ApiTags, ApiExtraModels, ApiConsumes } from '@nestjs/swagger';
+import {
+  CreateStoreDto,
+  CreateStoreProductDto,
+  CreateStoreProductParamDto,
+  StoresFilterDto,
+} from 'src/dtos/stores.dto';
 import { Constants } from 'src/lib/constants';
 import { CustomOpenApiSuccessResponse } from 'src/lib/decorators/customOpenApiSuccessResponse.decorator';
 import { CustomPaginationOpenApiSuccessResponse } from 'src/lib/decorators/customPaginationOpenApiSuccessResponse.decorator';
@@ -20,6 +28,7 @@ import { PaginationApiResponseInterceptor } from 'src/lib/interceptors/paginatio
 import { ApiResponseInterceptor } from 'src/lib/interceptors/response.interceptor';
 import { PaginationResponse } from 'src/lib/responses/pagination.response';
 import {
+  CreateStoreProductResponse,
   CreateStoreResponse,
   GetStoresResponse,
 } from 'src/lib/responses/stores.response';
@@ -29,7 +38,11 @@ import { StoresService } from './stores.service';
 
 @Controller('stores')
 @ApiTags('Stores')
-@ApiExtraModels(CreateStoreResponse, GetStoresResponse)
+@ApiExtraModels(
+  CreateStoreResponse,
+  GetStoresResponse,
+  CreateStoreProductResponse,
+)
 @UseGuards(AccessTokenAuthGuard)
 @Controller('stores')
 export class StoresController {
@@ -57,5 +70,33 @@ export class StoresController {
     @Query() filter: StoresFilterDto,
   ): Promise<PaginationResponse<GetStoresResponse[]>> {
     return this.storesService.getStores(user.sub, filter);
+  }
+
+  @ApiConsumes('multipart/form-data')
+  @Post(':storeId/products')
+  @UseInterceptors(
+    FileFieldsInterceptor([
+      { name: 'productImages', maxCount: 5 },
+      { name: 'productFiles', maxCount: 10 },
+    ]),
+  )
+  @ResponseMessage(Constants.CreateStoreProductMessage)
+  @HttpCode(HttpStatus.CREATED)
+  @CustomOpenApiSuccessResponse(CreateStoreProductResponse, HttpStatus.CREATED)
+  @UseInterceptors(ApiResponseInterceptor)
+  public createUserStoreProducts(
+    @Param() param: CreateStoreProductParamDto,
+    @Body()
+    body: CreateStoreProductDto,
+    @UploadedFiles()
+    files: {
+      productImages?: Express.Multer.File[];
+      productFiles?: Express.Multer.File[];
+    },
+  ): Promise<CreateStoreProductResponse> {
+    return this.storesService.createStoreProduct(param.storeId, {
+      ...body,
+      ...files,
+    });
   }
 }

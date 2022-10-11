@@ -1,10 +1,16 @@
 import { Injectable } from '@nestjs/common';
-import { Status } from '@prisma/client';
-import { CreateStoreDto, StoresFilterDto } from 'src/dtos/stores.dto';
+import { Prisma, Status } from '@prisma/client';
+import {
+  CreateStoreDto,
+  CreateStoreProductDto,
+  StoresFilterDto,
+} from 'src/dtos/stores.dto';
 import { IStoresService } from 'src/interfaces/iStoresService';
+import { GoogleCloudStorageRepository } from 'src/lib/repositories/mediaProcessor/gcloudStorage.repository';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
 import { PaginationResponse } from 'src/lib/responses/pagination.response';
 import {
+  CreateStoreProductResponse,
   CreateStoreResponse,
   GetStoresResponse,
 } from 'src/lib/responses/stores.response';
@@ -15,6 +21,7 @@ export class StoresService implements IStoresService {
   constructor(
     private readonly prismaRepository: PrismaRepository,
     private readonly helper: Helpers,
+    private mediaProcessor: GoogleCloudStorageRepository,
   ) {}
 
   public async createStore(
@@ -85,5 +92,75 @@ export class StoresService implements IStoresService {
     }));
 
     return { data, count };
+  }
+
+  public async createStoreProduct(
+    storeId: string,
+    data: CreateStoreProductDto & {
+      productImages?: Express.Multer.File[];
+      productFiles?: Express.Multer.File[];
+    },
+  ): Promise<CreateStoreProductResponse> {
+    let productImageUrls: string[];
+    let productFileUrls: string[];
+
+    if (data.productImages.length > 0) {
+      productImageUrls = await Promise.all(
+        data.productImages.map(async (image) => {
+          const result = await this.mediaProcessor.uploadFile(image, storeId);
+
+          return result.url;
+        }),
+      );
+    }
+
+    if (data.productFiles.length > 0) {
+      productFileUrls = await Promise.all(
+        data.productFiles.map(async (file) => {
+          const result = await this.mediaProcessor.uploadFile(file, storeId);
+
+          return result.url;
+        }),
+      );
+    }
+
+    const result = await this.prismaRepository.storeProducts.create({
+      data: {
+        storeId,
+        name: data.name,
+        description: data.description,
+        price: new Prisma.Decimal(data.price),
+        inStock: Number(data.quantity) > 0,
+        uniqueId: this.helper.generateUniqueId(),
+        type: data.productType,
+        quantity: Number(data.quantity),
+        visibiltiy: true,
+        categories: data.categories ? data.categories : undefined,
+        productFiles: {
+          createMany: {
+            data: productFileUrls.map((url) => ({ url })),
+          },
+        },
+        productImages: {
+          createMany: {
+            data: productImageUrls.map((url) => ({ url })),
+          },
+        },
+      },
+    });
+
+    return {
+      id: result.id,
+      inStock: result.inStock,
+      name: result.name,
+      quantity: result.quantity,
+      uniqueId: result.uniqueId,
+      price: result.price.toNumber(),
+      description: result.description,
+      productType: result.type,
+      visibility: result.visibiltiy,
+      createdAt: result.createdAt,
+      updatedAt: result.updatedAt,
+    };
   }
 }
