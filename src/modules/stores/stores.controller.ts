@@ -32,6 +32,7 @@ import {
   CreateStoreProductResponse,
   CreateStoreResponse,
   GetStoresResponse,
+  StoreDetailResponse,
   StoreProduct,
 } from 'src/lib/responses/stores.response';
 import { DecodedJwt } from 'src/types/auth';
@@ -45,6 +46,7 @@ import { StoresService } from './stores.service';
   GetStoresResponse,
   CreateStoreProductResponse,
   StoreProduct,
+  StoreDetailResponse,
 )
 @UseGuards(AccessTokenAuthGuard)
 @Controller('stores')
@@ -73,6 +75,18 @@ export class StoresController {
     @Query() filter: StoresFilterDto,
   ): Promise<PaginationResponse<GetStoresResponse[]>> {
     return this.storesService.getStores(user.sub, filter);
+  }
+
+  @Get(':storeId')
+  @ResponseMessage(Constants.GetUserStoresMessage)
+  @HttpCode(HttpStatus.OK)
+  @CustomOpenApiSuccessResponse(StoreDetailResponse, HttpStatus.OK)
+  @UseInterceptors(ApiResponseInterceptor)
+  public getUserStoreDetails(
+    @RequestUser() user: DecodedJwt,
+    @Param() param: CreateStoreProductParamDto,
+  ): Promise<StoreDetailResponse> {
+    return this.storesService.getStoreDetail(param.storeId, user.sub);
   }
 
   @ApiConsumes('multipart/form-data')
