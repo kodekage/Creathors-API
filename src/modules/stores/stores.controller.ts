@@ -5,6 +5,7 @@ import {
   HttpCode,
   HttpStatus,
   Param,
+  Patch,
   Post,
   Query,
   UploadedFiles,
@@ -17,8 +18,10 @@ import {
   CreateStoreDto,
   CreateStoreProductDto,
   CreateStoreProductParamDto,
+  StoreProductIdDto,
   StoreProductsFilterDto,
   StoresFilterDto,
+  ToggleStoreProductVisibilityDto,
 } from 'src/dtos/stores.dto';
 import { Constants } from 'src/lib/constants';
 import { CustomOpenApiSuccessResponse } from 'src/lib/decorators/customOpenApiSuccessResponse.decorator';
@@ -122,10 +125,25 @@ export class StoresController {
   @HttpCode(HttpStatus.OK)
   @CustomPaginationOpenApiSuccessResponse(StoreProduct)
   @UseInterceptors(PaginationApiResponseInterceptor)
-  public getTipLinkTransactions(
+  public getUserStoreProducts(
     @Param() params: CreateStoreProductParamDto,
     @Query() filter: StoreProductsFilterDto,
   ): Promise<PaginationResponse<StoreProduct[]>> {
     return this.storesService.getStoreProducts(params.storeId, filter);
+  }
+
+  @Patch(':storeId/products')
+  @ResponseMessage(Constants.ToggleStoreProductMessage)
+  @HttpCode(HttpStatus.OK)
+  @CustomOpenApiSuccessResponse()
+  @UseInterceptors(ApiResponseInterceptor)
+  public toogleUserStoreProductVisibility(
+    @Body() body: ToggleStoreProductVisibilityDto,
+    @Query() query: StoreProductIdDto,
+  ): Promise<null> {
+    return this.storesService.toogleStoreProductVisibility(
+      body.display,
+      query.productId,
+    );
   }
 }

@@ -236,4 +236,16 @@ export class StoresService implements IStoresService {
       storeUrl,
     };
   }
+
+  public async toogleStoreProductVisibility(
+    data: boolean,
+    productId: string,
+  ): Promise<null> {
+    await this.prismaRepository.storeProducts.update({
+      where: { id: productId },
+      data: { visibiltiy: data },
+    });
+
+    return null;
+  }
 }

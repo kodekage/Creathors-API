@@ -61,4 +61,6 @@ export class Constants {
   public static readonly GetUserStoresMessage = 'User stores';
   public static readonly CreateStoreProductMessage = 'Store producted created';
   public static readonly GetStoreProductsMessage = 'Store products';
+  public static readonly ToggleStoreProductMessage =
+    'Product visibility updated';
 }
