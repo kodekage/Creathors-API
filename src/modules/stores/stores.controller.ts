@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpStatus,
@@ -145,5 +146,16 @@ export class StoresController {
       body.display,
       query.productId,
     );
+  }
+
+  @Delete(':storeId/products')
+  @ResponseMessage(Constants.DeleteStoreProductMessage)
+  @HttpCode(HttpStatus.OK)
+  @CustomOpenApiSuccessResponse()
+  @UseInterceptors(ApiResponseInterceptor)
+  public deleteUserStoreProduct(
+    @Query() query: StoreProductIdDto,
+  ): Promise<null> {
+    return this.storesService.deleteStoreProduct(query.productId);
   }
 }

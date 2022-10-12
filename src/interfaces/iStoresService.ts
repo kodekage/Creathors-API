@@ -68,4 +68,10 @@ export interface IStoresService {
    * @param productId
    */
   toogleStoreProductVisibility(data: boolean, productId: string): Promise<null>;
+
+  /**
+   *
+   * @param productId
+   */
+  deleteStoreProduct(productId: string): Promise<null>;
 }

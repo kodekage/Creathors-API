@@ -109,13 +109,17 @@ export class StoresService implements IStoresService {
   ): Promise<CreateStoreProductResponse> {
     let productImageUrls: string[];
     let productFileUrls: string[];
+    const uniqueId = this.helper.generateUniqueId();
 
     if (data.productImages?.length > 0) {
       productImageUrls = await Promise.all(
         data.productImages.map(async (image) => {
-          const result = await this.mediaProcessor.uploadFile(image, storeId);
+          const response = await this.mediaProcessor.uploadFile(
+            image,
+            uniqueId,
+          );
 
-          return result.url;
+          return response.url;
         }),
       );
     }
@@ -123,9 +127,9 @@ export class StoresService implements IStoresService {
     if (data.productFiles?.length > 0) {
       productFileUrls = await Promise.all(
         data.productFiles.map(async (file) => {
-          const result = await this.mediaProcessor.uploadFile(file, storeId);
+          const response = await this.mediaProcessor.uploadFile(file, uniqueId);
 
-          return result.url;
+          return response.url;
         }),
       );
     }
@@ -137,7 +141,7 @@ export class StoresService implements IStoresService {
         description: data.description,
         price: new Prisma.Decimal(data.price),
         inStock: Number(data.quantity) > 0,
-        uniqueId: this.helper.generateUniqueId(),
+        uniqueId,
         type: data.productType,
         quantity: Number(data.quantity),
         visibiltiy: true,
@@ -246,6 +250,18 @@ export class StoresService implements IStoresService {
       data: { visibiltiy: data },
     });
 
+    return null;
+  }
+
+  public async deleteStoreProduct(productId: string): Promise<null> {
+    const product = await this.prismaRepository.storeProducts.delete({
+      where: { id: productId },
+      include: { productFiles: true, productImages: true },
+    });
+
+    if (product.productFiles?.length > 0 || product.productImages?.length > 0) {
+      await this.mediaProcessor.deleteProductFiles(product.uniqueId);
+    }
     return null;
   }
 }
