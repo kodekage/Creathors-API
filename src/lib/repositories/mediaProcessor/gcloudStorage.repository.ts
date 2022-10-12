@@ -150,6 +150,31 @@ export class GoogleCloudStorageRepository implements IMediaProcessor {
     });
   }
 
+  public async deleteProductFiles(prefix: string): Promise<any> {
+    return new Promise((resolve, reject) => {
+      this.productFilesBucket().deleteFiles(
+        { prefix, force: true },
+        (err, response) => {
+          if (err) {
+            this.logger.error({
+              method: this.logContext('deleteFiles'),
+              error: err,
+            });
+
+            reject(err);
+          }
+
+          this.logger.debug({
+            method: this.logContext('deleteFiles'),
+            response,
+          });
+
+          resolve(response);
+        },
+      );
+    });
+  }
+
   private productFilesBucket(): Bucket {
     return this.storage.bucket(
       this.configService.get<IGoogleCloudStorageConfiguration>(
