@@ -6,6 +6,7 @@ import {
   Matches,
   IsOptional,
   IsUUID,
+  IsBoolean,
 } from 'class-validator';
 import { PaginationFilterDto } from './pagination.dto';
 
@@ -78,8 +79,21 @@ export class CreateStoreProductDto {
 export class CreateStoreProductParamDto {
   @IsUUID()
   @IsNotEmpty()
-  @ApiProperty({ description: 'Product ID' })
+  @ApiProperty({ description: 'Store ID' })
   public readonly storeId: string;
+}
+
+export class ToggleStoreProductVisibilityDto {
+  @IsBoolean()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'Store product visibility' })
+  public readonly display: boolean;
+}
+export class StoreProductIdDto {
+  @IsUUID()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'Store product ID' })
+  public readonly productId: string;
 }
 
 export class StoreProductsFilterDto extends PaginationFilterDto {

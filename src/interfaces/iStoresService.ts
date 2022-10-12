@@ -61,4 +61,11 @@ export interface IStoresService {
    * @param storeId
    */
   getStoreDetail(storeId: string, userId: string): Promise<StoreDetailResponse>;
+
+  /**
+   *
+   * @param data
+   * @param productId
+   */
+  toogleStoreProductVisibility(data: boolean, productId: string): Promise<null>;
 }
