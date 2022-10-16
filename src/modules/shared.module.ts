@@ -27,8 +27,7 @@ import { PinoLogger } from 'nestjs-pino';
     HttpModule,
     CacheModule.registerAsync({
       imports: [ConfigModule],
-      useFactory: async (configService: ConfigService) => ({
-        name: 'redis',
+      useFactory: (configService: ConfigService) => ({
         store: redisStore,
         url: configService.get<RedisConfig>('redisConfig')?.redisUrl,
       }),
