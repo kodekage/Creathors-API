@@ -2,7 +2,7 @@ import { CacheModule, Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
 import * as redisStore from 'cache-manager-redis-store';
-import { RedisConfig } from '../types/redis';
+import { QueueRedisConfig } from '../types/redis';
 import { NotificationService } from '../lib/services/notification.service';
 import { MailgunRepository } from '../lib/repositories/mailer/mailgun.repository';
 import { RefreshTokenStrategy } from './auth/strategies/refreshTokenJwt.strategy';
@@ -29,7 +29,7 @@ import { PinoLogger } from 'nestjs-pino';
       imports: [ConfigModule],
       useFactory: (configService: ConfigService) => ({
         store: redisStore,
-        url: configService.get<RedisConfig>('redisConfig')?.redisUrl,
+        url: configService.get<QueueRedisConfig>('queueRedisConfig')?.path,
       }),
       inject: [ConfigService],
     }),
