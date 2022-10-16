@@ -38,13 +38,12 @@ import { PinoLogger } from 'nestjs-pino';
       ttl: 60,
       limit: 10,
     }),
-    BullModule.registerQueueAsync({
-      useFactory: () => ({
-        name: 'remittance',
-        defaultJobOptions: {
-          removeOnComplete: true,
-        },
-      }),
+    BullModule.registerQueue({
+      configKey: 'task-queue-redis',
+      name: 'remittance',
+      defaultJobOptions: {
+        removeOnComplete: true,
+      },
     }),
   ],
   providers: [

@@ -44,7 +44,7 @@ import { QueueRedisConfig } from 'src/types/redis';
       ],
     }),
     LoggerModule.forRoot(logConfiguration),
-    BullModule.forRootAsync({
+    BullModule.forRootAsync('task-queue-redis', {
       imports: [ConfigModule],
       useFactory: async (configService: ConfigService) => ({
         redis: {
