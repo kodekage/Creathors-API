@@ -11,7 +11,7 @@ export const RedisConfiguration = registerAs(
 export const QueueRedisConfiguration = registerAs(
   'queueRedisConfig',
   (): QueueRedisConfig => {
-    const hostPort = process.env.REDIS_URL.split('@')[1];
+    const hostPort = process.env.REDISCLOUD_URL.split('@')[1];
     const [host, port] = hostPort.split(':');
 
     return {
