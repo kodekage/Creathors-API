@@ -51,6 +51,9 @@ import { QueueRedisConfig } from 'src/types/redis';
           host: configService.get<QueueRedisConfig>('queueRedisConfig')?.host,
           port: configService.get<QueueRedisConfig>('queueRedisConfig')?.port,
           path: configService.get<QueueRedisConfig>('queueRedisConfig')?.path,
+          tls: {
+            rejectUnauthorized: false,
+          },
         },
       }),
       inject: [ConfigService],
