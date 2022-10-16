@@ -18,9 +18,9 @@ import { FlutterwaveRepository } from 'src/lib/repositories/paymentProviders/flu
 import { HttpModule } from '@nestjs/axios';
 import { CloudinaryRepository } from 'src/lib/repositories/mediaProcessor/cloudinary/cloudinary.repository';
 import { GoogleCloudStorageRepository } from 'src/lib/repositories/mediaProcessor/gcloudStorage.repository';
+import { PinoLogger } from 'nestjs-pino';
 import { BullModule } from '@nestjs/bull';
 import { RemittanceQueueRepository } from 'src/lib/repositories/queue/queue.repository';
-import { PinoLogger } from 'nestjs-pino';
 
 @Module({
   imports: [
@@ -38,7 +38,6 @@ import { PinoLogger } from 'nestjs-pino';
       limit: 10,
     }),
     BullModule.registerQueue({
-      configKey: 'task-queue-redis',
       name: 'remittance',
       defaultJobOptions: {
         removeOnComplete: true,
@@ -57,9 +56,9 @@ import { PinoLogger } from 'nestjs-pino';
     FlutterwaveRepository,
     CloudinaryRepository,
     GoogleCloudStorageRepository,
-    RemittanceQueueRepository,
     ConfigService,
     PinoLogger,
+    RemittanceQueueRepository,
     {
       provide: APP_FILTER,
       useClass: HttpExceptionFilter,
@@ -81,9 +80,9 @@ import { PinoLogger } from 'nestjs-pino';
     FlutterwaveRepository,
     CloudinaryRepository,
     GoogleCloudStorageRepository,
-    RemittanceQueueRepository,
     ConfigService,
     PinoLogger,
+    RemittanceQueueRepository,
   ],
 })
 export class SharedModule {}

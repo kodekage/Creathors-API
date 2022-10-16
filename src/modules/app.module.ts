@@ -5,7 +5,7 @@ import { logConfiguration } from 'src/configs/logger';
 import { FlutterwaveConfiguration } from 'src/configs/paymentProviders';
 import { JwtSecretConfiguration } from '../configs/jwt';
 import { MailgunConfiguration } from '../configs/mailer';
-import { QueueRedisConfiguration, RedisConfiguration } from '../configs/redis';
+import { QueueRedisConfiguration } from '../configs/redis';
 import { ServiceUrlsConfiguration } from '../configs/serviceUrls';
 import { WalletsModule } from './accounts/wallets/wallets.module';
 import { WithdrawalAccountsModule } from './accounts/withdrawals/withdrawals.module';
@@ -33,7 +33,6 @@ import { QueueRedisConfig } from 'src/types/redis';
     ConfigModule.forRoot({
       isGlobal: true,
       load: [
-        RedisConfiguration,
         MailgunConfiguration,
         JwtSecretConfiguration,
         ServiceUrlsConfiguration,
@@ -44,10 +43,14 @@ import { QueueRedisConfig } from 'src/types/redis';
       ],
     }),
     LoggerModule.forRoot(logConfiguration),
-    BullModule.forRootAsync('task-queue-redis', {
+    BullModule.forRootAsync({
       imports: [ConfigModule],
-      useFactory: async (configService: ConfigService) => ({
-        redis: configService.get<QueueRedisConfig>('queueRedisConfig')?.path,
+      useFactory: (configService: ConfigService) => ({
+        name: 'remittance',
+        redis: {
+          host: configService.get<QueueRedisConfig>('queueRedisConfig').host,
+          port: configService.get<QueueRedisConfig>('queueRedisConfig').port,
+        },
       }),
       inject: [ConfigService],
     }),

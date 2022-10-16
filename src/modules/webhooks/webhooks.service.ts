@@ -216,12 +216,6 @@ export class WebhooksService {
         customerUpdate &&
         updatedLinkIncome
       ) {
-        // Push to Remittance Queue
-        await this.remittanceQueueRepository.addTipToQueue({
-          userId: userWallet.userId,
-          walletId: userWallet.id,
-          amount: transaction.amount,
-        });
         // Email users about tip
         await this.notificationService.sendUserSuccessfulTipNotification(
           userWallet.user.email,
@@ -243,6 +237,13 @@ export class WebhooksService {
             userName: userWallet.user.userName,
           },
         );
+
+        // Push to Remittance Queue
+        await this.remittanceQueueRepository.addTipToQueue({
+          userId: userWallet.userId,
+          walletId: userWallet.id,
+          amount: transaction.amount,
+        });
       }
     }
 
@@ -305,13 +306,6 @@ export class WebhooksService {
           customerUpdate &&
           updatedLinkIncome
         ) {
-          // Push to Remittance Queue
-          await this.remittanceQueueRepository.addTipToQueue({
-            userId: userWallet.userId,
-            walletId: userWallet.id,
-            amount: transaction.amount,
-          });
-
           // Email users about tip
           await this.notificationService.sendUserSuccessfulTipNotification(
             userWallet.user.email,
@@ -333,6 +327,13 @@ export class WebhooksService {
               userName: userWallet.user.userName,
             },
           );
+
+          // Push to Remittance Queue
+          await this.remittanceQueueRepository.addTipToQueue({
+            userId: userWallet.userId,
+            walletId: userWallet.id,
+            amount: transaction.amount,
+          });
         }
       } catch (error) {
         this.logger.error(
