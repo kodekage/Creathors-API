@@ -27,3 +27,9 @@ export interface IRemittanceService {
     userId: string,
   ): Promise<InitiateWithdrawalResponse>;
 }
+
+export interface IPendingTipMetaData {
+  userId: string;
+  amount: number;
+  walletId: string;
+}

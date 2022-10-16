@@ -4,6 +4,7 @@ import { PinoLogger } from 'nestjs-pino';
 import { CreateTipRemittanceLinkDto } from 'src/dtos/remittance.dto';
 import { FlutterwaveRepository } from 'src/lib/repositories/paymentProviders/flutterwave/flutterwave.repository';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
+import { RemittanceQueueRepository } from 'src/lib/repositories/queue/queue.repository';
 import { CreatePaymentLinkResponse } from 'src/lib/responses/paymentProviders.response';
 import { Helpers } from 'src/lib/services/helpers';
 import {
@@ -12,6 +13,7 @@ import {
   MockPaymentProvider,
   MockConfigService,
   MockHelpers,
+  MockRemittanceQueueRepository,
 } from 'src/utils/testMocks';
 import { RemittanceController } from './remittance.controller';
 import { RemittanceService } from './remittance.service';
@@ -30,6 +32,10 @@ describe('RemittanceController', () => {
         { provide: FlutterwaveRepository, useValue: MockPaymentProvider },
         { provide: ConfigService, useValue: MockConfigService },
         { provide: Helpers, useValue: MockHelpers },
+        {
+          provide: RemittanceQueueRepository,
+          useValue: MockRemittanceQueueRepository,
+        },
       ],
     }).compile();
 

@@ -1,7 +1,6 @@
 import { createMock } from '@golevelup/ts-jest';
 import { PinoLogger } from 'nestjs-pino';
 import { ExecutionContext } from '@nestjs/common';
-import { NotificationService } from 'src/lib/services/notification.service';
 import { DecodedJwt } from 'src/types/auth';
 import { WithdrawalAccountResponse } from 'src/lib/responses/withdrawalAccount.response';
 
@@ -102,7 +101,16 @@ export const MockPrismaService = {
   },
 };
 
-export const MockNotificationService = createMock<NotificationService>();
+export const MockNotificationService = {
+  sendWelcomeNotification: jest.fn(),
+  sendUserSuccessfulTipNotification: jest.fn(),
+  sendCustomersSuccessfulTipNotification: jest.fn(),
+  sendPasswordResetTokenNotification: jest.fn(),
+  sendSuccessfulPasswordResetNotification: jest.fn(),
+  sendEmailVerificationTokenLinkNotification: jest.fn(),
+  sendSuccessfulEmailVerificationNotification: jest.fn(),
+  sendUserSuccessfulTransferNotification: jest.fn(),
+};
 export const MockPinoLogger = createMock<PinoLogger>();
 export const MockJwtService = {
   signAsync: jest.fn().mockResolvedValue({}),
@@ -193,4 +201,8 @@ export const MockHelpers = {
   setPaginationPageSize: jest.fn().mockResolvedValue(10),
   generateTransactionReference: jest.fn().mockResolvedValue('reference'),
   generateUniqueId: jest.fn().mockResolvedValue('12345'),
+};
+
+export const MockRemittanceQueueRepository = {
+  addTipToQueue: jest.fn().mockResolvedValue(true),
 };

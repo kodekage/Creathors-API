@@ -33,8 +33,12 @@ export class WalletsService implements IWalletService {
     return userWallets.map((wallet) => ({
       id: wallet.id,
       walletType: wallet.walletType.name,
-      income: {
+      available: {
         amount: wallet.balance.toNumber(),
+        currency: wallet.currency.code,
+      },
+      pending: {
+        amount: wallet.pendingBalance.toNumber(),
         currency: wallet.currency.code,
       },
     }));

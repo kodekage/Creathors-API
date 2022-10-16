@@ -2,6 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { PinoLogger } from 'nestjs-pino';
 import { WebhookHandlerFactory } from 'src/factories/webhookHandler';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
+import { RemittanceQueueRepository } from 'src/lib/repositories/queue/queue.repository';
 import { Helpers } from 'src/lib/services/helpers';
 import { NotificationService } from 'src/lib/services/notification.service';
 import {
@@ -10,6 +11,7 @@ import {
   MockHelpers,
   MockNotificationService,
   MockWebhookHandlerFactory,
+  MockRemittanceQueueRepository,
 } from 'src/utils/testMocks';
 import { WebhooksService } from './webhooks.service';
 
@@ -25,6 +27,10 @@ describe('WebhooksService', () => {
         { provide: WebhookHandlerFactory, useValue: MockWebhookHandlerFactory },
         { provide: Helpers, useValue: MockHelpers },
         { provide: NotificationService, useValue: MockNotificationService },
+        {
+          provide: RemittanceQueueRepository,
+          useValue: MockRemittanceQueueRepository,
+        },
       ],
     }).compile();
 

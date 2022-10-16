@@ -103,10 +103,11 @@ model UserNotificationConfiguration {
 }
 
 model UserWallet {
-  id        String   @id @default(uuid())
-  balance   Decimal?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id             String   @id @default(uuid())
+  balance        Decimal?
+  pendingBalance Decimal? @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 
   walletType   WalletType @relation(fields: [walletTypeId], references: [id], onDelete: Cascade)
   walletTypeId String

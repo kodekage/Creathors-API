@@ -23,7 +23,6 @@ import {
   mockRefreshToken,
   MockRefreshTokenAuthGuard,
 } from 'src/utils/testMocks';
-import { AppModule } from 'src/modules/app.module';
 import { Constants } from 'src/lib/constants';
 import { RefreshTokenAuthGuard } from './guards/refreshToken.guard';
 import * as bcrypt from 'bcrypt';
@@ -34,27 +33,19 @@ describe('Auth', () => {
   let app: INestApplication;
 
   beforeEach(async () => {
-    jest.clearAllMocks();
-
     const moduleRef: TestingModule = await Test.createTestingModule({
-      imports: [AuthModule, AppModule],
-      providers: [
-        {
-          provide: CACHE_MANAGER,
-          useValue: MockCacheManager,
-        },
-      ],
+      imports: [AuthModule],
     })
       .overrideProvider(PrismaRepository)
       .useValue(MockPrismaService)
+      .overrideProvider(ConfigService)
+      .useValue(MockConfigService)
       .overrideProvider(NotificationService)
       .useValue(MockNotificationService)
       .overrideProvider(PinoLogger)
       .useValue(MockPinoLogger)
       .overrideProvider(JwtService)
       .useValue(MockJwtService)
-      .overrideProvider(ConfigService)
-      .useValue(MockConfigService)
       .overrideProvider('CACHE_MODULE_OPTIONS')
       .useValue({})
       .overrideProvider(CACHE_MANAGER)
@@ -350,5 +341,6 @@ describe('Auth', () => {
 
   afterEach(async () => {
     await app.close();
+    jest.clearAllMocks();
   });
 });

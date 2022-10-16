@@ -11,6 +11,7 @@ import {
   IVerifiedTransactionPayload,
 } from 'src/interfaces/iWebhookHandler';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
+import { RemittanceQueueRepository } from 'src/lib/repositories/queue/queue.repository';
 import { Helpers } from 'src/lib/services/helpers';
 import { NotificationService } from 'src/lib/services/notification.service';
 
@@ -30,6 +31,7 @@ export class WebhooksService {
     private readonly helpers: Helpers,
     private notificationService: NotificationService,
     private logger: PinoLogger,
+    private remittanceQueueRepository: RemittanceQueueRepository,
   ) {
     this.logContext = (functionName: string): string => {
       return `webhook-service.${functionName}`;
@@ -141,13 +143,12 @@ export class WebhooksService {
     const customer = await this.prismaRepository.customer.findFirst({
       where: { email: transaction.customer.email },
     });
-    // service charge is 5% of the tip ammount
-    const serviceCharge = transaction.amount * 0.05;
+
     // Adds to user balance
     const creditUser = this.helpers.creditUser(
-      userWallet.balance.toNumber(),
+      userWallet.pendingBalance.toNumber(),
       transaction.amount,
-      serviceCharge,
+      0,
     );
     // Tiplink income
     const tipLinkIncome =
@@ -189,7 +190,7 @@ export class WebhooksService {
         }),
         this.prismaRepository.userWallet.update({
           where: { id: userWallet.id },
-          data: { balance: new Prisma.Decimal(creditUser) },
+          data: { pendingBalance: new Prisma.Decimal(creditUser) },
         }),
         this.prismaRepository.tipLink.update({
           where: { id: transaction.meta.tip_link_id },
@@ -215,6 +216,12 @@ export class WebhooksService {
         customerUpdate &&
         updatedLinkIncome
       ) {
+        // Push to Remittance Queue
+        await this.remittanceQueueRepository.addTipToQueue({
+          userId: userWallet.userId,
+          walletId: userWallet.id,
+          amount: transaction.amount,
+        });
         // Email users about tip
         await this.notificationService.sendUserSuccessfulTipNotification(
           userWallet.user.email,
@@ -272,7 +279,7 @@ export class WebhooksService {
           }),
           this.prismaRepository.userWallet.update({
             where: { id: userWallet.id },
-            data: { balance: new Prisma.Decimal(creditUser) },
+            data: { pendingBalance: new Prisma.Decimal(creditUser) },
           }),
           this.prismaRepository.tipLink.update({
             where: { id: transaction.meta.tip_link_id },
@@ -298,6 +305,13 @@ export class WebhooksService {
           customerUpdate &&
           updatedLinkIncome
         ) {
+          // Push to Remittance Queue
+          await this.remittanceQueueRepository.addTipToQueue({
+            userId: userWallet.userId,
+            walletId: userWallet.id,
+            amount: transaction.amount,
+          });
+
           // Email users about tip
           await this.notificationService.sendUserSuccessfulTipNotification(
             userWallet.user.email,
