@@ -39,6 +39,7 @@ describe('WalletsService', () => {
           id: '7347b8e0-e3ee-45d4-943c-236925fb8d56',
           walletType: { name: 'TipsWallet' },
           balance: new Prisma.Decimal(100),
+          pendingBalance: new Prisma.Decimal(100),
           currency: { code: 'NGN' },
         },
       ]);
@@ -52,7 +53,8 @@ describe('WalletsService', () => {
         {
           id: '7347b8e0-e3ee-45d4-943c-236925fb8d56',
           walletType: 'TipsWallet',
-          income: { amount: 100, currency: 'NGN' },
+          available: { amount: 100, currency: 'NGN' },
+          pending: { amount: 100, currency: 'NGN' },
         },
       ]);
     });

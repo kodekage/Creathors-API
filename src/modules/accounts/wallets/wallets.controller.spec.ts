@@ -41,7 +41,8 @@ describe('WalletsController', () => {
         {
           id: '7347b8e0-e3ee-45d4-943c-236925fb8d56',
           walletType: 'TipsWallet',
-          income: { amount: 100, currency: 'NGN' },
+          available: { amount: 100, currency: 'NGN' },
+          pending: { amount: 100, currency: 'NGN' },
         },
       ]);
 
@@ -54,7 +55,8 @@ describe('WalletsController', () => {
         {
           id: '7347b8e0-e3ee-45d4-943c-236925fb8d56',
           walletType: 'TipsWallet',
-          income: { amount: 100, currency: 'NGN' },
+          available: { amount: 100, currency: 'NGN' },
+          pending: { amount: 100, currency: 'NGN' },
         },
       ]);
     });

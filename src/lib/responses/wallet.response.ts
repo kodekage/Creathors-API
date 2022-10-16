@@ -26,8 +26,14 @@ export class GetWalletResponse {
   @IsNotEmptyObject()
   @ValidateNested()
   @Type(() => Income)
-  @ApiProperty({ description: 'wallet total earning' })
-  public income: Income;
+  @ApiProperty({ description: 'Available wallet total earning' })
+  public available: Income;
+
+  @IsNotEmptyObject()
+  @ValidateNested()
+  @Type(() => Income)
+  @ApiProperty({ description: 'Pending wallet total earning' })
+  public pending: Income;
 }
 
 export class WalletTransaction extends PickType(TipLinkTransaction, [

@@ -194,3 +194,7 @@ export const MockHelpers = {
   generateTransactionReference: jest.fn().mockResolvedValue('reference'),
   generateUniqueId: jest.fn().mockResolvedValue('12345'),
 };
+
+export const MockRemittanceQueueRepository = {
+  addTipToQueue: jest.fn().mockResolvedValue(true),
+};

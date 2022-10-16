@@ -1,11 +1,11 @@
 import { Module } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { LoggerModule } from 'nestjs-pino';
 import { logConfiguration } from 'src/configs/logger';
 import { FlutterwaveConfiguration } from 'src/configs/paymentProviders';
 import { JwtSecretConfiguration } from '../configs/jwt';
 import { MailgunConfiguration } from '../configs/mailer';
-import { RedisConfiguration } from '../configs/redis';
+import { QueueRedisConfiguration, RedisConfiguration } from '../configs/redis';
 import { ServiceUrlsConfiguration } from '../configs/serviceUrls';
 import { WalletsModule } from './accounts/wallets/wallets.module';
 import { WithdrawalAccountsModule } from './accounts/withdrawals/withdrawals.module';
@@ -21,6 +21,8 @@ import {
 } from 'src/configs/media';
 import { AnalyticsModule } from './analytics/analytics.module';
 import { StoresModule } from './stores/stores.module';
+import { BullModule } from '@nestjs/bull';
+import { QueueRedisConfig } from 'src/types/redis';
 
 @Module({
   imports: [
@@ -38,9 +40,20 @@ import { StoresModule } from './stores/stores.module';
         FlutterwaveConfiguration,
         CloudinaryConfiguration,
         GoogleCloudStorageConfiguration,
+        QueueRedisConfiguration,
       ],
     }),
     LoggerModule.forRoot(logConfiguration),
+    BullModule.forRootAsync({
+      imports: [ConfigModule],
+      useFactory: async (configService: ConfigService) => ({
+        redis: {
+          host: configService.get<QueueRedisConfig>('queueRedisConfig')?.host,
+          port: configService.get<QueueRedisConfig>('queueRedisConfig')?.port,
+        },
+      }),
+      inject: [ConfigService],
+    }),
     ResourcesModule,
     TipsModule,
     RemittanceModule,
