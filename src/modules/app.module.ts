@@ -47,7 +47,13 @@ import { QueueRedisConfig } from 'src/types/redis';
     BullModule.forRootAsync({
       imports: [ConfigModule],
       useFactory: async (configService: ConfigService) => ({
-        redis: configService.get<QueueRedisConfig>('queueRedisConfig')?.path,
+        redis: {
+          host: configService.get<QueueRedisConfig>('queueRedisConfig')?.host,
+          port: configService.get<QueueRedisConfig>('queueRedisConfig')?.port,
+          tls: {
+            rejectUnauthorized: false,
+          },
+        },
       }),
       inject: [ConfigService],
     }),
