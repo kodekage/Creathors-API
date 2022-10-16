@@ -17,7 +17,9 @@ export const QueueRedisConfiguration = registerAs(
     return {
       host,
       port: parseInt(port),
-      path: process.env.REDIS_URL,
+      path: process.env.REDISCLOUD_URL,
+      // password: 'mGUxUmnXeMx6w6tHobFdquEvlIKSbygK',
+      // username: 'redis',
     };
   },
 );
