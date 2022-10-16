@@ -53,13 +53,13 @@ export class AuthService implements IAuthService {
       this.jwtService.signAsync(jwtPayload, {
         secret:
           this.configService.get<IJwtSecret>('jwtSecret').accessTokenSecret,
-        expiresIn: '5m',
+        expiresIn: '1h',
         jwtid: uuidV4(),
       }),
       this.jwtService.signAsync(jwtPayload, {
         secret:
           this.configService.get<IJwtSecret>('jwtSecret').refreshTokenSecret,
-        expiresIn: '7d',
+        expiresIn: '5h',
         jwtid: uuidV4(),
       }),
     ]);

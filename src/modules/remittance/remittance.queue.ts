@@ -20,7 +20,7 @@ export class RemittanceConsumer {
     };
   }
 
-  @Process('pending-tips')
+  @Process('pendingTips')
   public async processPendingTips(job: Job<IPendingTipMetaData>) {
     this.logger.debug(
       {
@@ -57,5 +57,7 @@ export class RemittanceConsumer {
         pendingBalance: new Prisma.Decimal(debitPendingBalance),
       },
     });
+
+    return {};
   }
 }
