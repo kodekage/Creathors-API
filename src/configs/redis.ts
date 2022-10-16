@@ -11,12 +11,12 @@ export const RedisConfiguration = registerAs(
 export const QueueRedisConfiguration = registerAs(
   'queueRedisConfig',
   (): QueueRedisConfig => {
-    // const hostPort = process.env.REDIS_URL.split('@')[1];
-    // const [host, port] = hostPort.split(':');
+    const hostPort = process.env.REDIS_URL.split('@')[1];
+    const [host, port] = hostPort.split(':');
 
     return {
-      host: process.env.REDIS_HOST,
-      port: parseInt(process.env.REDIS_PORT),
+      host,
+      port: parseInt(port),
       path: process.env.REDIS_URL,
     };
   },
