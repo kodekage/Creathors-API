@@ -20,6 +20,7 @@ import { CloudinaryRepository } from 'src/lib/repositories/mediaProcessor/cloudi
 import { GoogleCloudStorageRepository } from 'src/lib/repositories/mediaProcessor/gcloudStorage.repository';
 import { BullModule } from '@nestjs/bull';
 import { RemittanceQueueRepository } from 'src/lib/repositories/queue/queue.repository';
+import { PinoLogger } from 'nestjs-pino';
 
 @Module({
   imports: [
@@ -57,6 +58,8 @@ import { RemittanceQueueRepository } from 'src/lib/repositories/queue/queue.repo
     CloudinaryRepository,
     GoogleCloudStorageRepository,
     RemittanceQueueRepository,
+    ConfigService,
+    PinoLogger,
     {
       provide: APP_FILTER,
       useClass: HttpExceptionFilter,
@@ -79,6 +82,8 @@ import { RemittanceQueueRepository } from 'src/lib/repositories/queue/queue.repo
     CloudinaryRepository,
     GoogleCloudStorageRepository,
     RemittanceQueueRepository,
+    ConfigService,
+    PinoLogger,
   ],
 })
 export class SharedModule {}
