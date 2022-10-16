@@ -5,4 +5,5 @@ export type RedisConfig = {
 export type QueueRedisConfig = {
   host: string;
   port: number;
+  path: string;
 };

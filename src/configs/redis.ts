@@ -17,6 +17,7 @@ export const QueueRedisConfiguration = registerAs(
     return {
       host,
       port: parseInt(port),
+      path: process.env.REDIS_URL,
     };
   },
 );
