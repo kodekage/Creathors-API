@@ -10,11 +10,17 @@ import {
   TipLinkTransaction,
   VerifiyTipLinkResponse,
 } from 'src/lib/responses/tips.response';
-import { MockHelpers, MockPrismaService, mockUser } from 'src/utils/testMocks';
+import {
+  MockHelpers,
+  MockMixPanelRepository,
+  MockPrismaService,
+  mockUser,
+} from 'src/utils/testMocks';
 import { TipsService } from './tips.service';
 import { BadRequestException } from '@nestjs/common';
 import { Prisma, Status } from '@prisma/client';
 import { PaginationResponse } from 'src/lib/responses/pagination.response';
+import { MixpanelRepository } from 'src/lib/repositories/metrics/mixpanel.repository';
 
 describe('TipsService', () => {
   let tipService: TipsService;
@@ -27,6 +33,7 @@ describe('TipsService', () => {
         TipsService,
         { provide: PrismaRepository, useValue: MockPrismaService },
         { provide: Helpers, useValue: MockHelpers },
+        { provide: MixpanelRepository, useValue: MockMixPanelRepository },
       ],
     }).compile();
 
