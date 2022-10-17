@@ -206,3 +206,12 @@ export const MockHelpers = {
 export const MockRemittanceQueueRepository = {
   addTipToQueue: jest.fn().mockResolvedValue(true),
 };
+
+export const MockMixPanelRepository = {
+  trackUserSignup: jest.fn().mockResolvedValue(null),
+  trackUserLogin: jest.fn().mockResolvedValue(null),
+  trackSuccessfulUserTips: jest.fn().mockResolvedValue(null),
+  trackUnsuccessfulUserTips: jest.fn().mockResolvedValue(null),
+  trackSuccessfulUserWithdrawals: jest.fn().mockResolvedValue(null),
+  trackUnsuccessfulUserWithdrawals: jest.fn().mockResolvedValue(null),
+};

@@ -26,6 +26,7 @@ import { AnalyticsModule } from './analytics/analytics.module';
 import { StoresModule } from './stores/stores.module';
 import { BullModule } from '@nestjs/bull';
 import { QueueRedisConfig } from 'src/types/redis';
+import { MixPanelConfiguration } from 'src/configs/metrics';
 
 @Module({
   imports: [
@@ -44,6 +45,7 @@ import { QueueRedisConfig } from 'src/types/redis';
         GoogleCloudStorageConfiguration,
         QueueRedisConfiguration,
         UtilityRedisConfiguration,
+        MixPanelConfiguration,
       ],
     }),
     LoggerModule.forRoot(logConfiguration),

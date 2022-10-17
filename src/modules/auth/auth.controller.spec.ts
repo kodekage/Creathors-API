@@ -4,6 +4,7 @@ import { JwtService } from '@nestjs/jwt';
 import { Test, TestingModule } from '@nestjs/testing';
 import { PinoLogger } from 'nestjs-pino';
 import { AuthVerifySignupDetailsDto } from 'src/dtos/auth.dto';
+import { MixpanelRepository } from 'src/lib/repositories/metrics/mixpanel.repository';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
 import { Helpers } from 'src/lib/services/helpers';
 import { NotificationService } from 'src/lib/services/notification.service';
@@ -15,6 +16,7 @@ import {
   MockNotificationService,
   MockJwtService,
   MockCacheManager,
+  MockMixPanelRepository,
 } from 'src/utils/testMocks';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
@@ -36,6 +38,7 @@ describe('AuthController', () => {
         { provide: JwtService, useValue: MockJwtService },
         { provide: CACHE_MANAGER, useValue: MockCacheManager },
         { provide: 'CACHE_MODULE_OPTIONS', useValue: {} },
+        { provide: MixpanelRepository, useValue: MockMixPanelRepository },
       ],
     }).compile();
 

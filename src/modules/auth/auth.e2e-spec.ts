@@ -17,6 +17,7 @@ import {
   MockCacheManager,
   MockConfigService,
   MockJwtService,
+  MockMixPanelRepository,
   MockNotificationService,
   MockPinoLogger,
   MockPrismaService,
@@ -28,6 +29,7 @@ import { RefreshTokenAuthGuard } from './guards/refreshToken.guard';
 import * as bcrypt from 'bcrypt';
 import { NotificationService } from 'src/lib/services/notification.service';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
+import { MixpanelRepository } from 'src/lib/repositories/metrics/mixpanel.repository';
 
 describe('Auth', () => {
   let app: INestApplication;
@@ -52,6 +54,8 @@ describe('Auth', () => {
       .useValue(MockCacheManager)
       .overrideGuard(RefreshTokenAuthGuard)
       .useValue(MockRefreshTokenAuthGuard)
+      .overrideProvider(MixpanelRepository)
+      .useValue(MockMixPanelRepository)
       .compile();
 
     app = moduleRef.createNestApplication();
