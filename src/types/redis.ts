@@ -8,4 +8,5 @@ export type QueueRedisConfig = {
   path: string;
   username: string;
   password: string;
+  remittanceQueueDelay: number;
 };

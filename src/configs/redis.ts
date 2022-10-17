@@ -26,6 +26,7 @@ export const QueueRedisConfiguration = registerAs(
       path: process.env.REDISCLOUD_URL,
       username,
       password,
+      remittanceQueueDelay: parseInt(process.env.REMITTANCE_QUEUE_DELAY),
     };
   },
 );

@@ -1,8 +1,10 @@
 import { InjectQueue } from '@nestjs/bull';
 import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { Queue } from 'bull';
 import { PinoLogger } from 'nestjs-pino';
 import { IPendingTipMetaData } from 'src/interfaces/iRemittanceService';
+import { QueueRedisConfig } from 'src/types/redis';
 
 @Injectable()
 export class RemittanceQueueRepository {
@@ -11,6 +13,7 @@ export class RemittanceQueueRepository {
   constructor(
     @InjectQueue('remittance') private remittanceQueue: Queue,
     private logger: PinoLogger,
+    private configService: ConfigService,
   ) {
     this.logContext = (functionName: string): string => {
       return `remittance-queue-repository.${functionName}`;
@@ -26,7 +29,9 @@ export class RemittanceQueueRepository {
     );
 
     const response = await this.remittanceQueue.add('pendingTips', tip, {
-      delay: 86400000,
+      delay:
+        this.configService.get<QueueRedisConfig>('queueRedisConfig')
+          .remittanceQueueDelay,
     }); // Process pending tips after 24hrs - 86400000
 
     this.logger.debug(
