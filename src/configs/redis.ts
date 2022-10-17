@@ -1,5 +1,14 @@
 import { registerAs } from '@nestjs/config';
-import { QueueRedisConfig } from 'src/types/redis';
+import { QueueRedisConfig, UtilityRedisConfig } from 'src/types/redis';
+
+export const UtilityRedisConfiguration = registerAs(
+  'utilityRedisConfig',
+  (): UtilityRedisConfig => {
+    return {
+      redisUrl: process.env.REDIS_URL || process.env.REDISCLOUD_URL,
+    };
+  },
+);
 
 export const QueueRedisConfiguration = registerAs(
   'queueRedisConfig',
