@@ -20,8 +20,6 @@ export const QueueRedisConfiguration = registerAs(
 
     const [username, password] = creds.split(':');
 
-    console.log(hostPort);
-
     return {
       host,
       port: parseInt(port),
