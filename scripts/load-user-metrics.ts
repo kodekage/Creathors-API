@@ -1,6 +1,6 @@
 import { PrismaClient } from '@prisma/client';
 import * as Mixpanel from 'mixpanel';
-import { MixpanelEvents } from 'src/enums/metrics';
+import { MixpanelEvents } from '../src/enums/metrics';
 
 const token = process.argv[2];
 
