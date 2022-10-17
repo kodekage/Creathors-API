@@ -36,6 +36,7 @@ import { IJwtSecret } from 'src/interfaces/iJwtSecrets';
 import { NotificationService } from 'src/lib/services/notification.service';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
 import { IAuthService } from 'src/interfaces/iAuthService';
+import { MixpanelRepository } from 'src/lib/repositories/metrics/mixpanel.repository';
 @Injectable()
 export class AuthService implements IAuthService {
   private readonly logContext: (functionName: string) => string;
@@ -108,6 +109,7 @@ export class AuthService implements IAuthService {
     private logger: PinoLogger,
     private configService: ConfigService,
     private notificationService: NotificationService,
+    private platformMetrics: MixpanelRepository,
   ) {
     this.logContext = (functionName: string): string => {
       return `auth-service.${functionName}`;
@@ -118,7 +120,13 @@ export class AuthService implements IAuthService {
     const user = await this.prismaRepository.user
       .findFirstOrThrow({
         where: { email: body.email },
-        select: { password: true, id: true, firstName: true, lastName: true },
+        select: {
+          password: true,
+          id: true,
+          firstName: true,
+          lastName: true,
+          userName: true,
+        },
       })
       .catch((error) => {
         this.logger.error(
@@ -134,6 +142,8 @@ export class AuthService implements IAuthService {
 
     const tokens: AuthTokens =
       validPassword && (await this.generateTokens(user.id, body.email));
+
+    this.platformMetrics.trackUserLogin(user.id, user.userName);
 
     const result: AuthUserSigninResponse = {
       id: user.id,
@@ -169,6 +179,7 @@ export class AuthService implements IAuthService {
         select: {
           userName: true,
           email: true,
+          id: true,
         },
         data: {
           firstName: body.firstName.trim(),
@@ -213,6 +224,8 @@ export class AuthService implements IAuthService {
 
     const emailVerificationToken =
       await this.generateAndCacheEmailVerficationToken(body.email);
+
+    this.platformMetrics.trackUserSignup({ ...body, ...user });
 
     await this.notificationService.sendWelcomeNotification(
       body.email,

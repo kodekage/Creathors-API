@@ -20,7 +20,8 @@
     "test:e2e": "jest --config ./jest-e2e.json --verbose --coverage --coverageDirectory=coverage",
     "migrate-user": "ts-node scripts/migrate-users",
     "migrate-transactions": "ts-node scripts/migrate-transactions",
-    "clean-customer": "ts-node scripts/clean-customer-db"
+    "clean-customer": "ts-node scripts/clean-customer-db",
+    "add-user-metrics": "ts-node scripts/load-user-metrics"
   },
   "dependencies": {
     "@google-cloud/storage": "^6.5.2",
@@ -48,6 +49,7 @@
     "form-data": "^4.0.0",
     "helmet": "^6.0.0",
     "mailgun.js": "^8.0.0",
+    "mixpanel": "^0.17.0",
     "nestjs-pino": "^3.1.1",
     "passport": "^0.6.0",
     "passport-jwt": "^4.0.0",

@@ -5,7 +5,12 @@ import { AuthSignupDto } from 'src/dtos/auth.dto';
 export class AuthUserSignupResponse extends PickType(AuthSignupDto, [
   'email',
   'userName',
-] as const) {}
+] as const) {
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'User id' })
+  public readonly id: string;
+}
 
 export class AuthUserSigninResponse extends PickType(AuthSignupDto, [
   'email',

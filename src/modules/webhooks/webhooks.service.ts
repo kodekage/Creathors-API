@@ -10,6 +10,7 @@ import {
   IPaymentProviderVerifiedTransferPayload,
   IVerifiedTransactionPayload,
 } from 'src/interfaces/iWebhookHandler';
+import { MixpanelRepository } from 'src/lib/repositories/metrics/mixpanel.repository';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
 import { RemittanceQueueRepository } from 'src/lib/repositories/queue/queue.repository';
 import { Helpers } from 'src/lib/services/helpers';
@@ -32,6 +33,7 @@ export class WebhooksService {
     private notificationService: NotificationService,
     private logger: PinoLogger,
     private remittanceQueueRepository: RemittanceQueueRepository,
+    private platformMetrics: MixpanelRepository,
   ) {
     this.logContext = (functionName: string): string => {
       return `webhook-service.${functionName}`;
@@ -216,6 +218,11 @@ export class WebhooksService {
         customerUpdate &&
         updatedLinkIncome
       ) {
+        // track tip
+        this.platformMetrics.trackSuccessfulUserTips(
+          userWallet.user.id,
+          transaction,
+        );
         // Email users about tip
         await this.notificationService.sendUserSuccessfulTipNotification(
           userWallet.user.email,
@@ -306,6 +313,12 @@ export class WebhooksService {
           customerUpdate &&
           updatedLinkIncome
         ) {
+          // track tip
+          this.platformMetrics.trackSuccessfulUserTips(
+            userWallet.user.id,
+            transaction,
+          );
+
           // Email users about tip
           await this.notificationService.sendUserSuccessfulTipNotification(
             userWallet.user.email,
@@ -359,6 +372,12 @@ export class WebhooksService {
           userId: tipLink.userId,
         },
       });
+
+      // track tip
+      this.platformMetrics.trackUnsuccessfulUserTips(
+        userWallet.user.id,
+        transaction,
+      );
     }
   }
 
@@ -457,6 +476,13 @@ export class WebhooksService {
           },
           'Nofifying user about Succesful transfer',
         );
+
+        // track withdrawal
+        this.platformMetrics.trackSuccessfulUserWithdrawals(
+          userWallet.user.id,
+          verifiedTransfer,
+        );
+
         await this.notificationService.sendUserSuccessfulTransferNotification(
           userWallet.user.email,
           userWallet.user.firstName,
@@ -485,6 +511,12 @@ export class WebhooksService {
           status: WithdrawalStatus.FAILED,
         },
       });
+
+      // track withdrawal
+      this.platformMetrics.trackUnsuccessfulUserWithdrawals(
+        userWallet.user.id,
+        verifiedTransfer,
+      );
     }
   }
 }
