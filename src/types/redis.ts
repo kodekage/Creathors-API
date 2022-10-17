@@ -1,3 +1,7 @@
+export type UtilityRedisConfig = {
+  redisUrl: string | undefined;
+};
+
 export type QueueRedisConfig = {
   host: string;
   port: number;

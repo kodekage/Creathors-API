@@ -5,7 +5,10 @@ import { logConfiguration } from 'src/configs/logger';
 import { FlutterwaveConfiguration } from 'src/configs/paymentProviders';
 import { JwtSecretConfiguration } from '../configs/jwt';
 import { MailgunConfiguration } from '../configs/mailer';
-import { QueueRedisConfiguration } from '../configs/redis';
+import {
+  QueueRedisConfiguration,
+  UtilityRedisConfiguration,
+} from '../configs/redis';
 import { ServiceUrlsConfiguration } from '../configs/serviceUrls';
 import { WalletsModule } from './accounts/wallets/wallets.module';
 import { WithdrawalAccountsModule } from './accounts/withdrawals/withdrawals.module';
@@ -40,6 +43,7 @@ import { QueueRedisConfig } from 'src/types/redis';
         CloudinaryConfiguration,
         GoogleCloudStorageConfiguration,
         QueueRedisConfiguration,
+        UtilityRedisConfiguration,
       ],
     }),
     LoggerModule.forRoot(logConfiguration),
