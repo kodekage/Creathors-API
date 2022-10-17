@@ -18,12 +18,14 @@ import {
   VerifiyTipLinkResponse,
 } from 'src/lib/responses/tips.response';
 import { PaginationResponse } from 'src/lib/responses/pagination.response';
+import { MixpanelRepository } from 'src/lib/repositories/metrics/mixpanel.repository';
 
 @Injectable()
 export class TipsService implements ITipService {
   constructor(
     private readonly prismaRepository: PrismaRepository,
     private readonly helper: Helpers,
+    private platformMetrics: MixpanelRepository,
   ) {}
 
   public async createTipLink(
@@ -58,6 +60,9 @@ export class TipsService implements ITipService {
         currencyId: data.currencyId,
       },
     });
+
+    // tracks created tip link
+    this.platformMetrics.trackCreatedTipLink(tipLink.id);
 
     const response: CreateTipLinkResponse = {
       id: tipLink.id,

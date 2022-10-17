@@ -214,4 +214,5 @@ export const MockMixPanelRepository = {
   trackUnsuccessfulUserTips: jest.fn().mockResolvedValue(null),
   trackSuccessfulUserWithdrawals: jest.fn().mockResolvedValue(null),
   trackUnsuccessfulUserWithdrawals: jest.fn().mockResolvedValue(null),
+  trackCreatedTipLink: jest.fn().mockResolvedValue(null),
 };

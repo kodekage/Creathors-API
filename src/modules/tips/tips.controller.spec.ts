@@ -15,11 +15,17 @@ import {
   TipLinkTransaction,
   VerifiyTipLinkResponse,
 } from 'src/lib/responses/tips.response';
-import { MockHelpers, MockPrismaService, mockUser } from 'src/utils/testMocks';
+import {
+  MockHelpers,
+  MockMixPanelRepository,
+  MockPrismaService,
+  mockUser,
+} from 'src/utils/testMocks';
 import { TipsController } from './tips.controller';
 import { TipsService } from './tips.service';
 import { Status } from '@prisma/client';
 import { PaginationResponse } from 'src/lib/responses/pagination.response';
+import { MixpanelRepository } from 'src/lib/repositories/metrics/mixpanel.repository';
 
 describe('TipsController', () => {
   let tipsController: TipsController;
@@ -32,6 +38,7 @@ describe('TipsController', () => {
         TipsService,
         { provide: PrismaRepository, useValue: MockPrismaService },
         { provide: Helpers, useValue: MockHelpers },
+        { provide: MixpanelRepository, useValue: MockMixPanelRepository },
       ],
     }).compile();
 

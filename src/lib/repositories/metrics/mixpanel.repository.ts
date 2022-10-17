@@ -94,4 +94,10 @@ export class MixpanelRepository {
       amount: transfer.amount,
     });
   }
+
+  public trackCreatedTipLink(linkId: string) {
+    this.mixpanel.track(MixpanelEvents.CREATED_TIP_LINK, {
+      distinct_id: linkId,
+    });
+  }
 }
