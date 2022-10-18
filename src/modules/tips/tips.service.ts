@@ -255,6 +255,11 @@ export class TipsService implements ITipService {
 
     if (!result) throw new BadRequestException('Link not found');
 
+    await this.prismaRepository.tipLink.update({
+      where: { id: result.id },
+      data: { visits: result.visits + 1 },
+    });
+
     return {
       id: result.id,
       name: result.title,

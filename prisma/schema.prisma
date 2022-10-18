@@ -17,6 +17,7 @@ model TipLink {
   slug        String @db.VarChar(200)
   description String
   status      Status
+  visits      Int?   @default(0)
 
   totalTips Int      @default(0)
   income    Decimal? @default(0)
