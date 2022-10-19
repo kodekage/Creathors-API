@@ -11,6 +11,7 @@ import { Helpers } from 'src/lib/services/helpers';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
 import {
   CreateTipLinkResponse,
+  PublicTipLinkTransaction,
   TipLink,
   TipLinkDetailsResponse,
   TipLinkPreview,
@@ -201,7 +202,7 @@ export class TipsService implements ITipService {
 
     const [count, transactions] = await this.prismaRepository.$transaction([
       this.prismaRepository.tipTransaction.count({
-        where: { tipLinkId: linkId },
+        where: { tipLinkId: linkId, status: TipTransactionStatus.SUCCESSFUL },
       }),
       this.prismaRepository.tipTransaction.findMany({
         skip: this.helper.getPaginationOffset(pageNumber, pageSize),
@@ -266,6 +267,41 @@ export class TipsService implements ITipService {
       description: result.description,
       userName: result.user.userName,
       currencyId: result.currency?.id,
+      userFullName: `${result.user.firstName} ${result.user.lastName}`,
+      userProfileUrl: result.user.profilePictureUrl,
     };
+  }
+
+  public async getPublicTipLinkTransactions(
+    linkId: string,
+    filter?: TipLinkTransactionsFilterDto,
+  ): Promise<PaginationResponse<PublicTipLinkTransaction[]>> {
+    const pageNumber = this.helper.setPaginationPageNumber(filter?.pageNumber);
+    const pageSize = this.helper.setPaginationPageSize(filter?.pageSize);
+
+    const [count, transactions] = await this.prismaRepository.$transaction([
+      this.prismaRepository.tipTransaction.count({
+        where: { tipLinkId: linkId, status: TipTransactionStatus.SUCCESSFUL },
+      }),
+      this.prismaRepository.tipTransaction.findMany({
+        skip: this.helper.getPaginationOffset(pageNumber, pageSize),
+        take: pageSize,
+        where: { tipLinkId: linkId, status: TipTransactionStatus.SUCCESSFUL },
+        orderBy: { createdAt: 'desc' },
+        include: { customer: true, currency: true },
+      }),
+    ]);
+
+    const data = transactions.map((transaction) => ({
+      tipperName: transaction.customer.name,
+      payment: {
+        amount: transaction.amount.toNumber(),
+        currency: transaction.currency.code,
+      },
+      message: transaction.message,
+      createdAt: transaction.createdAt,
+    }));
+
+    return { data, count };
   }
 }

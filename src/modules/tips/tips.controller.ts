@@ -13,6 +13,7 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { ApiExtraModels, ApiTags } from '@nestjs/swagger';
+import { SkipThrottle } from '@nestjs/throttler';
 import {
   CreateTipLinkDto,
   EditTipLinkDto,
@@ -31,6 +32,7 @@ import { ApiResponseInterceptor } from 'src/lib/interceptors/response.intercepto
 import { PaginationResponse } from 'src/lib/responses/pagination.response';
 import {
   CreateTipLinkResponse,
+  PublicTipLinkTransaction,
   TipLink,
   TipLinkDetailsResponse,
   TipLinkPreview,
@@ -50,6 +52,7 @@ import { TipsService } from './tips.service';
   TipLinkTransaction,
   TipLinkPreview,
   VerifiyTipLinkResponse,
+  PublicTipLinkTransaction,
 )
 export class TipsController {
   constructor(private readonly tipsService: TipsService) {}
@@ -93,6 +96,7 @@ export class TipsController {
   }
 
   @Get(':id/transactions')
+  @SkipThrottle()
   @ResponseMessage(Constants.TipLinkTransactionsMessage)
   @UseGuards(AccessTokenAuthGuard)
   @HttpCode(HttpStatus.OK)
@@ -103,6 +107,19 @@ export class TipsController {
     @Query() filter: TipLinkTransactionsFilterDto,
   ): Promise<PaginationResponse<TipLinkTransaction[]>> {
     return this.tipsService.getTipLinkTransactions(params.id, filter);
+  }
+
+  @Get(':id/public-transactions')
+  @SkipThrottle()
+  @ResponseMessage(Constants.TipLinkTransactionsMessage)
+  @HttpCode(HttpStatus.OK)
+  @CustomPaginationOpenApiSuccessResponse(TipLinkTransaction)
+  @UseInterceptors(PaginationApiResponseInterceptor)
+  public getPublicTipLinkTransactions(
+    @Param() params: TipLinkIdDto,
+    @Query() filter: TipLinkTransactionsFilterDto,
+  ): Promise<PaginationResponse<PublicTipLinkTransaction[]>> {
+    return this.tipsService.getPublicTipLinkTransactions(params.id, filter);
   }
 
   @Get(':id/preview')

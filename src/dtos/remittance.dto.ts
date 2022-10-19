@@ -114,6 +114,12 @@ export class CreateTipRemittanceLinkDto extends PickType(InitiatePaymentDTO, [
   @IsString()
   @IsNotEmpty()
   public readonly interval: string;
+
+  @ApiProperty({ description: 'Tipper message' })
+  @IsString()
+  @IsOptional()
+  @IsNotEmpty()
+  public readonly message?: string;
 }
 
 export class InitiateWithdrawalDto {

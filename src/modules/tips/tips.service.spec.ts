@@ -604,6 +604,8 @@ describe('TipsService', () => {
         userName: 'kodekage',
         currencyId: '12345',
         id: '12345',
+        userFullName: 'Prosper Opara',
+        userProfileUrl: 'example.com',
       };
       MockPrismaService.tipLink.findFirst.mockResolvedValueOnce({
         currency: { code: 'NGN', id: '12345' },
@@ -611,7 +613,12 @@ describe('TipsService', () => {
         description: 'link for buying prosper beer',
         id: '12345',
 
-        user: { userName: 'kodekage' },
+        user: {
+          userName: 'kodekage',
+          firstName: 'Prosper',
+          lastName: 'Opara',
+          profilePictureUrl: 'example.com',
+        },
       });
 
       // Act
@@ -646,13 +653,20 @@ describe('TipsService', () => {
         description: 'link for buying prosper beer',
         userName: 'kodekage',
         currencyId: undefined,
+        userFullName: 'Prosper Opara',
+        userProfileUrl: 'example.com',
       };
       MockPrismaService.tipLink.findFirst.mockResolvedValueOnce({
         currency: undefined,
         title: 'Buy Me Beer',
         description: 'link for buying prosper beer',
         id: '12345',
-        user: { userName: 'kodekage' },
+        user: {
+          userName: 'kodekage',
+          firstName: 'Prosper',
+          lastName: 'Opara',
+          profilePictureUrl: 'example.com',
+        },
       });
 
       // Act

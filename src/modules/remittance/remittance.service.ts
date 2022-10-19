@@ -76,6 +76,7 @@ export class RemittanceService implements IRemittanceService {
       customerId: customer.id,
       reference: paymentLinkPayload.transactionReference,
       userId: tipLink.user.id,
+      message: payload?.message,
     };
 
     if (payload.interval === TipsInterval.ONE_TIME) {
