@@ -276,9 +276,11 @@ describe('TipsController', () => {
       const response: VerifiyTipLinkResponse = {
         id: '123456',
         name: 'Buy Me Beer',
-        description: 'link for buying prosper beer',
         userName: 'kodekage',
         currencyId: '12345',
+        description: 'link for buying prosper beer',
+        userFullName: 'Prosper Opara',
+        userProfileUrl: 'example.com',
       };
       jest.spyOn(tipsService, 'verifyTipLink').mockResolvedValueOnce(response);
 

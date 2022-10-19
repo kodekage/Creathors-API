@@ -109,6 +109,26 @@ export class TipLinkTransaction extends PickType(TipLink, [
   public transactionReference: string;
 }
 
+export class PublicTipLinkTransaction extends PickType(TipLink, [
+  'createdAt',
+] as const) {
+  @IsNotEmptyObject()
+  @ValidateNested()
+  @Type(() => Payment)
+  @ApiProperty({ description: 'Transaction payment details' })
+  public payment: Payment;
+
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'Transaction customer name' })
+  public tipperName: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'Transaction customer message' })
+  public message: string;
+}
+
 export class TipLinkPreview extends PickType(CreateTipLinkDto, [
   'description',
   'name',
@@ -140,4 +160,14 @@ export class VerifiyTipLinkResponse extends PickType(TipLinkPreview, [
   @IsNotEmpty()
   @ApiProperty({ description: 'Supported currency for tip lin' })
   public currencyId: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'User fullname' })
+  public userFullName: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'User profile url' })
+  public userProfileUrl: string;
 }
