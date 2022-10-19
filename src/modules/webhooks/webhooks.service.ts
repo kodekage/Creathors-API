@@ -120,14 +120,22 @@ export class WebhooksService {
       'Resolving Tips Transaction',
     );
 
-    // checks if transaction is already successful
-    const isTransactionSuccessful =
-      await this.prismaRepository.tipTransaction.findFirst({
+    const storedTransactions =
+      await this.prismaRepository.tipTransaction.findMany({
         where: {
-          status: TipTransactionStatus.SUCCESSFUL,
           reference: transaction.reference,
         },
       });
+
+    // checks if transaction is already successful
+    const isTransactionSuccessful = storedTransactions.find(
+      (transaction) => transaction.status === TipTransactionStatus.SUCCESSFUL,
+    );
+    // checks if transaction is already successful
+    const initiatedTransaction = storedTransactions.find(
+      (transaction) => transaction.status === TipTransactionStatus.INITIATED,
+    );
+
     const userWallet = await this.prismaRepository.userWallet.findFirst({
       where: {
         walletType: { name: 'TipWallet' },
@@ -188,6 +196,7 @@ export class WebhooksService {
             tipLinkId: transaction.meta.tip_link_id,
             reference: transaction.reference,
             userId: tipLink.user.id,
+            message: initiatedTransaction.message,
           },
         }),
         this.prismaRepository.userWallet.update({
@@ -283,6 +292,7 @@ export class WebhooksService {
               tipLinkId: transaction.meta.tip_link_id,
               reference: transaction.reference,
               userId: tipLink.user.id,
+              message: initiatedTransaction.message,
             },
           }),
           this.prismaRepository.userWallet.update({
