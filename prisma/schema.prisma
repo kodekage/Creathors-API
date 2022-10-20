@@ -44,6 +44,7 @@ model TipTransaction {
   paymentPlan   String?              @db.VarChar(20)
   status        TipTransactionStatus
   message       String?              @db.VarChar()
+  paymentLink   String?              @db.VarChar()
 
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId String

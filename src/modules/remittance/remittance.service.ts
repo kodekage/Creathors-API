@@ -86,7 +86,7 @@ export class RemittanceService implements IRemittanceService {
       );
 
       await this.prismaRepository.tipTransaction.create({
-        data: { ...transaction },
+        data: { ...transaction, paymentLink: result.link },
       });
     }
 
@@ -112,6 +112,7 @@ export class RemittanceService implements IRemittanceService {
       const reocurringTransaction = {
         ...transaction,
         paymentPlan: String(paymentPlan.planId),
+        paymentLink: result.link,
       };
 
       await this.prismaRepository.tipTransaction.create({
