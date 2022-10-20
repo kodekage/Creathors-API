@@ -207,7 +207,3 @@ export class StoreProductDetails extends PickType(CreateStoreProductResponse, [
   @ApiProperty({ description: 'product price' })
   public price: ProductPrice;
 }
-
-export class EditStoreProductDetails extends PickType(StoreProductDetails, [
-  'name',
-] as const) {}
