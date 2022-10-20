@@ -2,13 +2,16 @@ import { ApiProperty, PickType } from '@nestjs/swagger';
 import { Status } from '@prisma/client';
 import { Type } from 'class-transformer';
 import {
+  IsArray,
   IsBoolean,
   IsDateString,
   IsEnum,
   IsNotEmpty,
   IsNotEmptyObject,
   IsNumber,
+  IsOptional,
   IsString,
+  IsUrl,
   IsUUID,
   ValidateNested,
 } from 'class-validator';
@@ -155,3 +158,56 @@ export class StoreDetailResponse extends PickType(CreateStoreResponse, [
   @ApiProperty({ description: 'Store url' })
   public storeUrl: string;
 }
+
+class ProductAssets {
+  @IsUUID()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'Asset ID' })
+  public id: string;
+
+  @IsUrl()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'Asset url' })
+  public url: string;
+}
+
+export class StoreProductDetails extends PickType(CreateStoreProductResponse, [
+  'id',
+  'description',
+  'name',
+  'description',
+  'inStock',
+  'visibility',
+  'productType',
+  'quantity',
+  'uniqueId',
+] as const) {
+  @IsArray()
+  @Type(() => ProductAssets)
+  @IsNotEmpty()
+  @ApiProperty({ description: 'Store product image urls' })
+  public productImageUrls: ProductAssets[];
+
+  @IsArray()
+  @Type(() => ProductAssets)
+  @IsNotEmpty()
+  @IsOptional()
+  @ApiProperty({ description: 'Store product file urls' })
+  public productFileUrls?: ProductAssets[];
+
+  @IsString()
+  @IsNotEmpty()
+  @IsOptional()
+  @ApiProperty({ description: 'Product categories' })
+  public categories: string;
+
+  @IsNotEmptyObject()
+  @ValidateNested()
+  @Type(() => ProductPrice)
+  @ApiProperty({ description: 'product price' })
+  public price: ProductPrice;
+}
+
+export class EditStoreProductDetails extends PickType(StoreProductDetails, [
+  'name',
+] as const) {}

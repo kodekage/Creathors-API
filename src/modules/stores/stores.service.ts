@@ -1,9 +1,10 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Prisma, Status } from '@prisma/client';
 import {
   CreateStoreDto,
   CreateStoreProductDto,
+  // EditStoreProductDetails,
   StoreProductsFilterDto,
   StoresFilterDto,
 } from 'src/dtos/stores.dto';
@@ -18,6 +19,7 @@ import {
   GetStoresResponse,
   StoreDetailResponse,
   StoreProduct,
+  StoreProductDetails,
 } from 'src/lib/responses/stores.response';
 import { Helpers } from 'src/lib/services/helpers';
 
@@ -262,6 +264,64 @@ export class StoresService implements IStoresService {
     if (product.productFiles?.length > 0 || product.productImages?.length > 0) {
       await this.mediaProcessor.deleteProductFiles(product.uniqueId);
     }
+    return null;
+  }
+
+  public async getProductDetail(
+    productId: string,
+  ): Promise<StoreProductDetails> {
+    const product = await this.prismaRepository.storeProducts.findFirst({
+      where: { id: productId },
+      include: { productFiles: true, productImages: true, store: true },
+    });
+
+    if (!product) {
+      throw new BadRequestException('Product not found');
+    }
+
+    const currency = await this.prismaRepository.currency.findFirst({
+      where: { id: product.store.currencyId },
+    });
+
+    return {
+      id: product.id,
+      name: product.name,
+      description: product.description,
+      quantity: product.quantity,
+      inStock: product.inStock,
+      productImageUrls: product.productImages.map((item) => ({
+        id: item.id,
+        url: item.url,
+      })),
+      productFileUrls: product.productFiles.map((item) => ({
+        id: item.id,
+        url: item.url,
+      })),
+      visibility: product.visibiltiy,
+      price: { amount: product.price.toNumber(), currency: currency.code },
+      productType: product.type,
+      uniqueId: product.uniqueId,
+      categories: product.categories,
+    };
+  }
+
+  public async editStoreProductDetails(
+    productId: string,
+    data: CreateStoreProductDto,
+  ): Promise<null> {
+    await this.prismaRepository.storeProducts.update({
+      where: { id: productId },
+      data: {
+        name: data.name,
+        description: data.description,
+        type: data.productType,
+        categories: data.categories,
+        price: data.price,
+        inStock: Number(data.quantity) > 0,
+        quantity: Number(data.quantity),
+      },
+    });
+
     return null;
   }
 }

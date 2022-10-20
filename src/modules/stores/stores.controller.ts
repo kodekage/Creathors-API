@@ -8,6 +8,7 @@ import {
   Param,
   Patch,
   Post,
+  Put,
   Query,
   UploadedFiles,
   UseGuards,
@@ -38,6 +39,7 @@ import {
   GetStoresResponse,
   StoreDetailResponse,
   StoreProduct,
+  StoreProductDetails,
 } from 'src/lib/responses/stores.response';
 import { DecodedJwt } from 'src/types/auth';
 import { AccessTokenAuthGuard } from '../auth/guards/accessToken.guard';
@@ -51,6 +53,7 @@ import { StoresService } from './stores.service';
   CreateStoreProductResponse,
   StoreProduct,
   StoreDetailResponse,
+  StoreProductDetails,
 )
 @UseGuards(AccessTokenAuthGuard)
 @Controller('stores')
@@ -131,6 +134,29 @@ export class StoresController {
     @Query() filter: StoreProductsFilterDto,
   ): Promise<PaginationResponse<StoreProduct[]>> {
     return this.storesService.getStoreProducts(params.storeId, filter);
+  }
+
+  @Get(':storeId/products/:productId')
+  @ResponseMessage(Constants.GetStoreProductDetailMessage)
+  @HttpCode(HttpStatus.OK)
+  @CustomOpenApiSuccessResponse(StoreProductDetails)
+  @UseInterceptors(ApiResponseInterceptor)
+  public getUserStoreProductDetail(
+    @Param() params: StoreProductIdDto,
+  ): Promise<StoreProductDetails> {
+    return this.storesService.getProductDetail(params.productId);
+  }
+
+  @Put(':storeId/products/:productId')
+  @ResponseMessage(Constants.EditStoreProductMessage)
+  @HttpCode(HttpStatus.OK)
+  @CustomOpenApiSuccessResponse()
+  @UseInterceptors(ApiResponseInterceptor)
+  public editUserStoreProductDetail(
+    @Param() params: StoreProductIdDto,
+    @Body() body: CreateStoreProductDto,
+  ): Promise<StoreProductDetails> {
+    return this.storesService.editStoreProductDetails(params.productId, body);
   }
 
   @Patch(':storeId/products')
