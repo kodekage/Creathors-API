@@ -193,6 +193,7 @@ model Customer {
   updatedAt         DateTime @updatedAt
 
   tipTransactions TipTransaction[]
+  StoreOrder      StoreOrder[]
 
   @@map("customers")
 }
@@ -235,6 +236,7 @@ model Store {
   currencyId String
 
   StoreProducts StoreProducts[]
+  StoreOrder    StoreOrder[]
 
   @@map("stores")
 }
@@ -257,10 +259,11 @@ model StoreProducts {
   store   Store  @relation(fields: [storeId], references: [id], onDelete: Cascade)
   storeId String
 
-  productImages ProductImages[]
-  productFiles  ProductFiles[]
+  productImages  ProductImages[]
+  productFiles   ProductFiles[]
+  StoreOrderItem StoreOrderItem[]
 
-  @@map("store_produtcs")
+  @@map("store_products")
 }
 
 model ProductImages {
@@ -285,6 +288,83 @@ model ProductFiles {
   productId    String
 
   @@map("product_files")
+}
+
+model StoreOrder {
+  id               String      @id @default(uuid())
+  status           OrderStatus
+  totalOrderAmount Decimal
+  currency         String      @db.VarChar(4)
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+
+  store   Store  @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  storeId String
+
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  customerId String
+
+  shippingAddress   ShippingAddress? @relation(fields: [shippingAddressId], references: [id], onDelete: Cascade)
+  shippingAddressId String?
+
+  StoreOrderItem    StoreOrderItem[]
+  StoreTransactions StoreTransactions[]
+
+  @@map("store_orders")
+}
+
+model StoreOrderItem {
+  id        String   @id @default(uuid())
+  quantity  Int      @db.Integer
+  unitPrice Decimal
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  storeProduct         StoreProducts @relation(fields: [storeProductUniqueId], references: [uniqueId], onDelete: Cascade)
+  storeProductUniqueId String
+
+  storeOrder   StoreOrder @relation(fields: [storeOrderId], references: [id], onDelete: Cascade)
+  storeOrderId String
+
+  @@map("store_order_items")
+}
+
+model StoreTransactions {
+  id            String               @id @default(uuid())
+  amount        Decimal
+  reference     String               @unique @db.VarChar(50)
+  transactionId Int?                 @unique @db.Integer
+  status        TipTransactionStatus
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+
+  storeOrder   StoreOrder @relation(fields: [storeOrderId], references: [id], onDelete: Cascade)
+  storeOrderId String
+
+  @@map("store_transactions")
+}
+
+model ShippingAddress {
+  id         String   @id @default(uuid())
+  address    String   @db.VarChar()
+  city       String   @db.VarChar()
+  state      String   @db.VarChar()
+  country    String   @db.VarChar()
+  postalCode Int      @db.Integer
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  StoreOrder StoreOrder[]
+
+  @@map("shipping_address")
+}
+
+enum OrderStatus {
+  CREATED
+  PAID
+  PROCESSING
+  FULFILLED
+  DECLINED
 }
 
 enum ProductTypes {
