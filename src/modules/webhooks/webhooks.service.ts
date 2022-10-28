@@ -131,6 +131,12 @@ export class WebhooksService {
     const isTransactionSuccessful = storedTransactions.find(
       (transaction) => transaction.status === TipTransactionStatus.SUCCESSFUL,
     );
+
+    // checks if transaction is already cancelled
+    const isTransactionCancelled = storedTransactions.find(
+      (transaction) => transaction.status === TipTransactionStatus.CANCELLED,
+    );
+
     // checks if transaction is already successful
     const initiatedTransaction = storedTransactions.find(
       (transaction) => transaction.status === TipTransactionStatus.INITIATED,
@@ -370,24 +376,26 @@ export class WebhooksService {
     }
 
     if (transaction.status === 'failed' || transaction.status === 'cancelled') {
-      await this.prismaRepository.tipTransaction.create({
-        data: {
-          status: TipTransactionStatus.CANCELLED,
-          transactionId: transaction.transactionId,
-          amount: new Prisma.Decimal(transaction.amount),
-          currencyId: tipLink.currency.id,
-          customerId: customer.id,
-          tipLinkId: transaction.meta.tip_link_id,
-          reference: transaction.reference,
-          userId: tipLink.userId,
-        },
-      });
+      if (!isTransactionCancelled && !isTransactionSuccessful) {
+        await this.prismaRepository.tipTransaction.create({
+          data: {
+            status: TipTransactionStatus.CANCELLED,
+            transactionId: transaction.transactionId,
+            amount: new Prisma.Decimal(transaction.amount),
+            currencyId: tipLink.currency.id,
+            customerId: customer.id,
+            tipLinkId: transaction.meta.tip_link_id,
+            reference: transaction.reference,
+            userId: tipLink.userId,
+          },
+        });
 
-      // track tip
-      this.platformMetrics.trackUnsuccessfulUserTips(
-        userWallet.user.id,
-        transaction,
-      );
+        // track tip
+        this.platformMetrics.trackUnsuccessfulUserTips(
+          userWallet.user.id,
+          transaction,
+        );
+      }
     }
   }
 
