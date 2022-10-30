@@ -51,7 +51,7 @@ export class MixpanelRepository {
   ) {
     this.mixpanel.track(MixpanelEvents.SUCCESSFUL_TIPS, {
       distinct_id: userId,
-      transaction: tip,
+      ...tip,
     });
 
     this.mixpanel.people.increment(userId, {
@@ -66,7 +66,7 @@ export class MixpanelRepository {
   ) {
     this.mixpanel.track(MixpanelEvents.FAILED_TIPS, {
       distinct_id: userId,
-      transaction: tip,
+      ...tip,
     });
   }
 
@@ -76,7 +76,7 @@ export class MixpanelRepository {
   ) {
     this.mixpanel.track(MixpanelEvents.SUCCESSFUL_WITHDRAWAL, {
       distinct_id: userId,
-      withdrawal: transfer,
+      ...transfer,
     });
 
     this.mixpanel.people.increment(userId, {
