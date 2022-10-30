@@ -137,7 +137,7 @@ export class WebhooksService {
       (transaction) => transaction.status === TipTransactionStatus.CANCELLED,
     );
 
-    // checks if transaction is already successful
+    // checks if transaction is already initiated
     const initiatedTransaction = storedTransactions.find(
       (transaction) => transaction.status === TipTransactionStatus.INITIATED,
     );
