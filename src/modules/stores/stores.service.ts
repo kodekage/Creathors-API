@@ -17,6 +17,8 @@ import {
   CreateStoreProductResponse,
   CreateStoreResponse,
   GetStoresResponse,
+  PublicStoreDetailResponse,
+  PublicStoreProducts,
   StoreDetailResponse,
   StoreProduct,
   StoreProductDetails,
@@ -224,6 +226,62 @@ export class StoresService implements IStoresService {
     return { data, count };
   }
 
+  public async getPublicStoreProducts(
+    uniqueId: string,
+    filter?: StoreProductsFilterDto,
+  ): Promise<PaginationResponse<PublicStoreProducts[]>> {
+    const pageNumber = this.helper.setPaginationPageNumber(filter?.pageNumber);
+    const pageSize = this.helper.setPaginationPageSize(filter?.pageSize);
+
+    const store = await this.prismaRepository.store.findFirst({
+      where: { uniqueId },
+      include: { currency: true },
+    });
+
+    // Offset pagination
+    const [count, result] = await this.prismaRepository.$transaction([
+      this.prismaRepository.storeProducts.count({
+        where: {
+          storeId: store.id,
+          visibiltiy: true,
+          name: {
+            search: filter?.search ? filter.search : undefined,
+          },
+        },
+      }),
+      this.prismaRepository.storeProducts.findMany({
+        skip: this.helper.getPaginationOffset(pageNumber, pageSize),
+        take: pageSize,
+        where: {
+          storeId: store.id,
+          visibiltiy: true,
+          name: {
+            search: filter?.search ? filter.search : undefined,
+          },
+        },
+        orderBy: { createdAt: 'desc' },
+        include: { productImages: true },
+      }),
+    ]);
+
+    const data = result.map((item) => ({
+      id: item.id,
+      name: item.name,
+      productType: item.type,
+      inStock: item.quantity,
+      price: { amount: item.price.toNumber(), currency: store.currency.code },
+      productImageUrls: item.productImages.map((p) => ({
+        id: p.id,
+        url: p.url,
+      })),
+      uniqueId: item.uniqueId,
+      categories: item.categories,
+      description: item.description,
+    }));
+
+    return { data, count };
+  }
+
   public async getStoreDetail(
     storeId: string,
     userId: string,
@@ -240,6 +298,27 @@ export class StoresService implements IStoresService {
       uniqueId: store.uniqueId,
       name: store.name,
       storeUrl,
+    };
+  }
+
+  public async getPublicStoreDetail(
+    uniqueId: string,
+  ): Promise<PublicStoreDetailResponse> {
+    const store = await this.prismaRepository.store.findFirst({
+      where: { uniqueId },
+      include: { user: true, currency: true },
+    });
+
+    return {
+      currency: store.currency.code,
+      name: store.name,
+      description: store.description,
+      creator: {
+        firstName: store.user.firstName,
+        lastName: store.user.lastName,
+        phoneNumber: store.user.phoneNumber,
+        email: store.user.email,
+      },
     };
   }
 

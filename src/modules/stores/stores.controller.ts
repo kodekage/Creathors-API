@@ -23,6 +23,7 @@ import {
   StoreProductIdDto,
   StoreProductsFilterDto,
   StoresFilterDto,
+  StoreUniqueIdParamDto,
   ToggleStoreProductVisibilityDto,
 } from 'src/dtos/stores.dto';
 import { Constants } from 'src/lib/constants';
@@ -37,6 +38,8 @@ import {
   CreateStoreProductResponse,
   CreateStoreResponse,
   GetStoresResponse,
+  PublicStoreDetailResponse,
+  PublicStoreProducts,
   StoreDetailResponse,
   StoreProduct,
   StoreProductDetails,
@@ -54,8 +57,9 @@ import { StoresService } from './stores.service';
   StoreProduct,
   StoreDetailResponse,
   StoreProductDetails,
+  PublicStoreDetailResponse,
+  PublicStoreProducts,
 )
-@UseGuards(AccessTokenAuthGuard)
 @Controller('stores')
 export class StoresController {
   constructor(private storesService: StoresService) {}
@@ -65,6 +69,7 @@ export class StoresController {
   @HttpCode(HttpStatus.CREATED)
   @CustomOpenApiSuccessResponse(CreateStoreResponse, HttpStatus.CREATED)
   @UseInterceptors(ApiResponseInterceptor)
+  @UseGuards(AccessTokenAuthGuard)
   public createUserStore(
     @RequestUser() user: DecodedJwt,
     @Body() body: CreateStoreDto,
@@ -77,6 +82,7 @@ export class StoresController {
   @HttpCode(HttpStatus.OK)
   @CustomPaginationOpenApiSuccessResponse(GetStoresResponse)
   @UseInterceptors(PaginationApiResponseInterceptor)
+  @UseGuards(AccessTokenAuthGuard)
   public getUserStores(
     @RequestUser() user: DecodedJwt,
     @Query() filter: StoresFilterDto,
@@ -89,11 +95,35 @@ export class StoresController {
   @HttpCode(HttpStatus.OK)
   @CustomOpenApiSuccessResponse(StoreDetailResponse, HttpStatus.OK)
   @UseInterceptors(ApiResponseInterceptor)
+  @UseGuards(AccessTokenAuthGuard)
   public getUserStoreDetails(
     @RequestUser() user: DecodedJwt,
     @Param() param: CreateStoreProductParamDto,
   ): Promise<StoreDetailResponse> {
     return this.storesService.getStoreDetail(param.storeId, user.sub);
+  }
+
+  @Get('p/:uniqueId')
+  @ResponseMessage(Constants.GetUserStoresMessage)
+  @HttpCode(HttpStatus.OK)
+  @CustomOpenApiSuccessResponse(PublicStoreDetailResponse, HttpStatus.OK)
+  @UseInterceptors(ApiResponseInterceptor)
+  public getPublicStoreDetails(
+    @Param() param: StoreUniqueIdParamDto,
+  ): Promise<PublicStoreDetailResponse> {
+    return this.storesService.getPublicStoreDetail(param.uniqueId);
+  }
+
+  @Get('p/:uniqueId/products')
+  @ResponseMessage(Constants.GetStoreProductsMessage)
+  @HttpCode(HttpStatus.OK)
+  @CustomPaginationOpenApiSuccessResponse(PublicStoreProducts)
+  @UseInterceptors(PaginationApiResponseInterceptor)
+  public getPublicStoreProducts(
+    @Param() param: StoreUniqueIdParamDto,
+    @Query() filter?: StoreProductsFilterDto,
+  ): Promise<PaginationResponse<PublicStoreProducts[]>> {
+    return this.storesService.getPublicStoreProducts(param.uniqueId, filter);
   }
 
   @ApiConsumes('multipart/form-data')
@@ -108,6 +138,7 @@ export class StoresController {
   @HttpCode(HttpStatus.CREATED)
   @CustomOpenApiSuccessResponse(CreateStoreProductResponse, HttpStatus.CREATED)
   @UseInterceptors(ApiResponseInterceptor)
+  @UseGuards(AccessTokenAuthGuard)
   public createUserStoreProducts(
     @Param() param: CreateStoreProductParamDto,
     @Body()
@@ -129,6 +160,7 @@ export class StoresController {
   @HttpCode(HttpStatus.OK)
   @CustomPaginationOpenApiSuccessResponse(StoreProduct)
   @UseInterceptors(PaginationApiResponseInterceptor)
+  @UseGuards(AccessTokenAuthGuard)
   public getUserStoreProducts(
     @Param() params: CreateStoreProductParamDto,
     @Query() filter: StoreProductsFilterDto,
@@ -141,6 +173,7 @@ export class StoresController {
   @HttpCode(HttpStatus.OK)
   @CustomOpenApiSuccessResponse(StoreProductDetails)
   @UseInterceptors(ApiResponseInterceptor)
+  @UseGuards(AccessTokenAuthGuard)
   public getUserStoreProductDetail(
     @Param() params: StoreProductIdDto,
   ): Promise<StoreProductDetails> {
@@ -152,6 +185,7 @@ export class StoresController {
   @HttpCode(HttpStatus.OK)
   @CustomOpenApiSuccessResponse()
   @UseInterceptors(ApiResponseInterceptor)
+  @UseGuards(AccessTokenAuthGuard)
   public editUserStoreProductDetail(
     @Param() params: StoreProductIdDto,
     @Body() body: CreateStoreProductDto,
@@ -164,6 +198,7 @@ export class StoresController {
   @HttpCode(HttpStatus.OK)
   @CustomOpenApiSuccessResponse()
   @UseInterceptors(ApiResponseInterceptor)
+  @UseGuards(AccessTokenAuthGuard)
   public toogleUserStoreProductVisibility(
     @Body() body: ToggleStoreProductVisibilityDto,
     @Query() query: StoreProductIdDto,
@@ -179,6 +214,7 @@ export class StoresController {
   @HttpCode(HttpStatus.OK)
   @CustomOpenApiSuccessResponse()
   @UseInterceptors(ApiResponseInterceptor)
+  @UseGuards(AccessTokenAuthGuard)
   public deleteUserStoreProduct(
     @Query() query: StoreProductIdDto,
   ): Promise<null> {

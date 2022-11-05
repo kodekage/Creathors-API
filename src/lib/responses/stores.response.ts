@@ -9,6 +9,7 @@ import {
   IsNotEmpty,
   IsNotEmptyObject,
   IsNumber,
+  IsObject,
   IsOptional,
   IsString,
   IsUrl,
@@ -17,6 +18,7 @@ import {
 } from 'class-validator';
 import { CreateStoreDto, CreateStoreProductDto } from 'src/dtos/stores.dto';
 import { Income } from './tips.response';
+import { StoreCreator } from './users.response';
 
 export class ProductPrice {
   @IsNumber()
@@ -149,6 +151,36 @@ export class StoreProduct extends PickType(CreateStoreProductResponse, [
   public productImageUrl: string;
 }
 
+export class PublicStoreProducts extends PickType(StoreProduct, [
+  'id',
+  'name',
+  'price',
+  'inStock',
+  'productType',
+] as const) {
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'Product description' })
+  public description: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'Product uniqueId' })
+  public uniqueId: string;
+
+  @IsArray()
+  @Type(() => ProductAssets)
+  @IsNotEmpty()
+  @ApiProperty({ description: 'Store product image urls' })
+  public productImageUrls: ProductAssets[];
+
+  @IsString()
+  @IsNotEmpty()
+  @IsOptional()
+  @ApiProperty({ description: 'Product categories' })
+  public categories: string;
+}
+
 export class StoreDetailResponse extends PickType(CreateStoreResponse, [
   'uniqueId',
   'name',
@@ -157,6 +189,22 @@ export class StoreDetailResponse extends PickType(CreateStoreResponse, [
   @IsNotEmpty()
   @ApiProperty({ description: 'Store url' })
   public storeUrl: string;
+}
+
+export class PublicStoreDetailResponse extends PickType(CreateStoreResponse, [
+  'name',
+  'description',
+] as const) {
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'Store supported currency' })
+  public currency: string;
+
+  @ApiProperty({ description: 'Store creator' })
+  @IsObject()
+  @ValidateNested()
+  @Type(() => StoreCreator)
+  public readonly creator: StoreCreator;
 }
 
 class ProductAssets {

@@ -24,3 +24,10 @@ export class UserInformationResponse extends PickType(AuthSignupDto, [
   @ApiProperty({ description: 'User profile image url' })
   public readonly profilePictureUrl: string;
 }
+
+export class StoreCreator extends PickType(UserInformationResponse, [
+  'email',
+  'phoneNumber',
+  'firstName',
+  'lastName',
+] as const) {}

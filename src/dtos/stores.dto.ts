@@ -83,6 +83,13 @@ export class CreateStoreProductParamDto {
   public readonly storeId: string;
 }
 
+export class StoreUniqueIdParamDto {
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'Store unique ID' })
+  public readonly uniqueId: string;
+}
+
 export class ToggleStoreProductVisibilityDto {
   @IsBoolean()
   @IsNotEmpty()
@@ -98,7 +105,6 @@ export class StoreProductIdDto {
 
 export class StoreProductsFilterDto extends PaginationFilterDto {
   @IsString()
-  // @IsNotEmpty()
   @IsOptional()
   @ApiProperty({ description: 'Store product search name' })
   public readonly search?: string;
