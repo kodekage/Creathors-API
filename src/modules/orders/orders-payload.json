@@ -1,0 +1,6 @@
+{
+    "customer": {
+        "firstaName": "string",
+        "lastName": "string"
+    }
+}
