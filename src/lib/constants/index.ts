@@ -7,6 +7,7 @@ export class Constants {
   public static readonly ForgotPasswordMessage =
     'Password reset link generated';
   public static readonly PasswordResetMessage = 'Password reset succeeded';
+  public static readonly BlockUserMessage = 'User blocked';
 
   public static readonly WithdrawalAccountCreatedMessage =
     'Withdrawal account created';

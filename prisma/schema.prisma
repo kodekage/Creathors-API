@@ -75,6 +75,7 @@ model User {
   password          String   @db.VarChar()
   isEmailVerified   Boolean  @default(false)
   profilePictureUrl String?  @db.VarChar(250)
+  blocked           Boolean  @default(false)
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 

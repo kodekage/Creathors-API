@@ -24,6 +24,7 @@ import {
   AuthResetTokenDto,
   AuthSigninDto,
   AuthSignupDto,
+  AuthUserIdDto,
   AuthVerificationEmailDto,
   AuthVerifySignupDetailsDto,
 } from 'src/dtos/auth.dto';
@@ -135,5 +136,15 @@ export class AuthController {
     @Body() body: AuthVerifySignupDetailsDto,
   ): Promise<void> {
     return this.authService.verifySignupDetails(body);
+  }
+
+  @Post('block/:userId')
+  @ResponseMessage(Constants.BlockUserMessage)
+  @HttpCode(HttpStatus.OK)
+  @CustomOpenApiSuccessResponse()
+  public blockUserAccount(
+    @Param() params: AuthUserIdDto,
+  ): Promise<AuthUserSignupResponse & { blocked: boolean }> {
+    return this.authService.blockUser(params.userId);
   }
 }

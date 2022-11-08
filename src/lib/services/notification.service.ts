@@ -43,6 +43,20 @@ export class NotificationService {
     );
   }
 
+  public async sendUserAccountBlockedNotification(
+    receiverEmail: string,
+    receiverName: string,
+  ) {
+    const mailMessage = `Your account has been temporarily blocked. Please contact our support team (hello@creathor.africa) to unblock your account`;
+
+    await this.emailService.sendEmail(
+      receiverEmail,
+      'Account Blocked 🔓',
+      mailMessage,
+      receiverName,
+    );
+  }
+
   public async sendCustomersSuccessfulTipNotification(
     receiverEmail: string,
     receiverName: string,
