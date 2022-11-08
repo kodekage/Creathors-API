@@ -47,7 +47,6 @@ export class NotificationService {
     receiverEmail: string,
     receiverName: string,
   ) {
-    // const mailMessage = `You have been tipped a total of ${tip.currencyCode} ${tip.amount} by ${tip.customerName}`;
     const mailMessage = `Your account has been temporarily blocked. Please contact our support team (hello@creathor.africa) to unblock your account`;
 
     await this.emailService.sendEmail(
