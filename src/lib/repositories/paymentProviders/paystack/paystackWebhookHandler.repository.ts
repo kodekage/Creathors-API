@@ -114,9 +114,20 @@ export class PaystackWebhookHandlerRepository implements IWebhookHandler {
     };
   }
 
-  verifyTransfer(
+  public async verifyTransfer(
     reqBody: any,
   ): Promise<IPaymentProviderVerifiedTransferPayload> {
-    throw new Error('Method not implemented.');
+    const transferReference: number = reqBody?.data?.reference;
+
+    this.logger.debug(
+      { method: this.logContext('verifyTransfer'), reqBody, transferReference },
+      'Verifying Transfer',
+    );
+
+    const response = await this.paystackRepository.verifyTransfer(
+      transferReference,
+    );
+
+    return response;
   }
 }

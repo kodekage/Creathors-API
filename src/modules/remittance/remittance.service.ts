@@ -177,6 +177,7 @@ export class RemittanceService implements IRemittanceService {
       user: {
         username: userWallet.user.userName,
         walletId: userWallet.id,
+        fullname: `${userWallet.user.firstName} ${userWallet.user.lastName}`,
       },
     };
 
