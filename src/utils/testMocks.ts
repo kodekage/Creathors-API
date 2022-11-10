@@ -158,12 +158,18 @@ export const MockMediaProcessor = {
   uploadProfilePicture: jest.fn().mockResolvedValue({}),
 };
 
+export class MockPaymentHandlerFactory {
+  findOne() {
+    return MockPaymentProvider;
+  }
+}
+
 export const MockPaymentProvider = {
-  verifyBankAccount: jest.fn().mockResolvedValue({}),
-  getSupportedBanks: jest.fn().mockResolvedValue({}),
-  createTipPaymentLink: jest.fn().mockResolvedValue({}),
-  createPaymentPlan: jest.fn().mockResolvedValue({}),
-  createReocurringTipPaymentLink: jest.fn().mockResolvedValue({}),
+  verifyBankAccount: jest.fn(),
+  getSupportedBanks: jest.fn(),
+  createTipPaymentLink: jest.fn(),
+  createPaymentPlan: jest.fn(),
+  createReocurringTipPaymentLink: jest.fn(),
 };
 
 export const MockWebhookHandlerFactory = {
