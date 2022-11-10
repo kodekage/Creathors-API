@@ -2,7 +2,10 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { LoggerModule } from 'nestjs-pino';
 import { logConfiguration } from 'src/configs/logger';
-import { FlutterwaveConfiguration } from 'src/configs/paymentProviders';
+import {
+  FlutterwaveConfiguration,
+  PaystackConfiguration,
+} from 'src/configs/paymentProviders';
 import { JwtSecretConfiguration } from '../configs/jwt';
 import { MailgunConfiguration } from '../configs/mailer';
 import {
@@ -42,6 +45,7 @@ import { OrdersModule } from './orders/orders.module';
         JwtSecretConfiguration,
         ServiceUrlsConfiguration,
         FlutterwaveConfiguration,
+        PaystackConfiguration,
         CloudinaryConfiguration,
         GoogleCloudStorageConfiguration,
         QueueRedisConfiguration,

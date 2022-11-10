@@ -22,6 +22,7 @@ import { PinoLogger } from 'nestjs-pino';
 import { BullModule } from '@nestjs/bull';
 import { RemittanceQueueRepository } from 'src/lib/repositories/queue/queue.repository';
 import { MixpanelRepository } from 'src/lib/repositories/metrics/mixpanel.repository';
+import { PaystackRepository } from 'src/lib/repositories/paymentProviders/paystack/paystack.repository';
 
 @Module({
   imports: [
@@ -56,6 +57,7 @@ import { MixpanelRepository } from 'src/lib/repositories/metrics/mixpanel.reposi
     AccessTokenAuthGuard,
     Helpers,
     FlutterwaveRepository,
+    PaystackRepository,
     CloudinaryRepository,
     GoogleCloudStorageRepository,
     ConfigService,
@@ -81,6 +83,7 @@ import { MixpanelRepository } from 'src/lib/repositories/metrics/mixpanel.reposi
     NotificationService,
     CacheModule,
     FlutterwaveRepository,
+    PaystackRepository,
     CloudinaryRepository,
     GoogleCloudStorageRepository,
     ConfigService,

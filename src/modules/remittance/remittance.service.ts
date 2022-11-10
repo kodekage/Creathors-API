@@ -8,11 +8,15 @@ import {
   InitiateWithdrawalDto,
 } from 'src/dtos/remittance.dto';
 import { TipsInterval } from 'src/enums/app';
+import { PaymentProviders } from 'src/enums/paymentProviders';
+import { PaymentHandlerFactory } from 'src/factories/paymentHandler';
 import { IFlutterwavePaymentPlan } from 'src/interfaces/iFlutterwave';
-import { IInitiateTransfer } from 'src/interfaces/iPaymentProvider';
+import {
+  IInitiateTransfer,
+  IPaymentProvider,
+} from 'src/interfaces/iPaymentProvider';
 import { IRemittanceService } from 'src/interfaces/iRemittanceService';
 import { IServiceUrlsConfiguration } from 'src/interfaces/iServiceUrlsConfiguration';
-import { FlutterwaveRepository } from 'src/lib/repositories/paymentProviders/flutterwave/flutterwave.repository';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
 import {
   CreatePaymentLinkResponse,
@@ -22,12 +26,18 @@ import { Helpers } from 'src/lib/services/helpers';
 
 @Injectable()
 export class RemittanceService implements IRemittanceService {
+  private readonly paymentProvider: IPaymentProvider;
+
   constructor(
     private prismaRepository: PrismaRepository,
-    private paymentProvider: FlutterwaveRepository,
+    private paymentHandler: PaymentHandlerFactory,
     private configService: ConfigService,
     private helper: Helpers,
-  ) {}
+  ) {
+    this.paymentProvider = this.paymentHandler.findOne(
+      process.env.PAYMENT_HANDLER as PaymentProviders,
+    );
+  }
 
   public async generateTipPaymentLink(
     payload: CreateTipRemittanceLinkDto,
