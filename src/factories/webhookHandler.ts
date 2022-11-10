@@ -2,16 +2,21 @@ import { Injectable } from '@nestjs/common';
 import { PaymentProviders } from 'src/enums/paymentProviders';
 import { IWebhookHandler } from 'src/interfaces/iWebhookHandler';
 import { FlutterwaveWebhookHandlerRepository } from 'src/lib/repositories/paymentProviders/flutterwave/flutterwaveWebhookHandler.repository';
+import { PaystackWebhookHandlerRepository } from 'src/lib/repositories/paymentProviders/paystack/paystackWebhookHandler.repository';
 
 let handlers: Map<PaymentProviders, IWebhookHandler>;
 
 @Injectable()
 export class WebhookHandlerFactory {
-  constructor(flutterwaveWebhookHandler: FlutterwaveWebhookHandlerRepository) {
+  constructor(
+    flutterwaveWebhookHandler: FlutterwaveWebhookHandlerRepository,
+    paystackWebhookHandler: PaystackWebhookHandlerRepository,
+  ) {
     if (!handlers) {
       handlers = new Map<PaymentProviders, IWebhookHandler>();
 
       handlers.set(PaymentProviders.FLUTTERWAVE, flutterwaveWebhookHandler);
+      handlers.set(PaymentProviders.PAYSTACK, paystackWebhookHandler);
     }
   }
 

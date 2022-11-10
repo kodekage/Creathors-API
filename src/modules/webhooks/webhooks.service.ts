@@ -174,7 +174,8 @@ export class WebhooksService {
 
     // Checks if transaction is reocurring with a paymentPlan
     if (
-      transaction.status === 'successful' &&
+      (transaction.status === 'successful' ||
+        transaction.status === 'success') &&
       !isTransactionSuccessful &&
       !!transaction.paymentPlan
     ) {
@@ -270,7 +271,8 @@ export class WebhooksService {
     }
 
     if (
-      transaction.status === 'successful' &&
+      (transaction.status === 'successful' ||
+        transaction.status === 'success') &&
       !isTransactionSuccessful &&
       !transaction.paymentPlan
     ) {

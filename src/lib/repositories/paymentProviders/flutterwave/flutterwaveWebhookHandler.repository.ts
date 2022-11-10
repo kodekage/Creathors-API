@@ -1,10 +1,8 @@
 import { BadGatewayException, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PinoLogger } from 'nestjs-pino';
-import {
-  IFlutterwaveConfiguration,
-  IFlutterwaveWithdrawalWebhookPayload,
-} from 'src/interfaces/iFlutterwave';
+import { IFlutterwaveWithdrawalWebhookPayload } from 'src/interfaces/iFlutterwave';
+import { IPaymentProviderConfiguration } from 'src/interfaces/iPaymentProvider';
 import {
   IPaymentProviderVerifiedTransferPayload,
   IVerifiedTransactionPayload,
@@ -43,7 +41,7 @@ export class FlutterwaveWebhookHandlerRepository implements IWebhookHandler {
     );
 
     const secretHash =
-      this.configService.get<IFlutterwaveConfiguration>(
+      this.configService.get<IPaymentProviderConfiguration>(
         'flutterwaveConfig',
       ).webhookSecretHash;
     const requestHeaderHash = req.headers['verif-hash'];
