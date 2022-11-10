@@ -33,3 +33,24 @@ export interface IPaystackCheckoutPayload {
     customer: Customer;
   };
 }
+export interface IPaystackTransfers {
+  source: string;
+  recipient: string;
+  reason: string;
+  amount: number;
+  currency: string;
+  reference: string;
+}
+
+export interface ICreatePaystackTransferRecipient {
+  type: string;
+  name: string;
+  account_number: string;
+  bank_code: string;
+  currency: string;
+  metadata: PaymentMetaData;
+}
+
+export interface IPaystackTransferRecipientResponse {
+  recipient_code: string;
+}

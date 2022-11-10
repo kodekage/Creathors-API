@@ -91,6 +91,7 @@ export interface IInitiateTransfer {
   accountNumber: string;
   narration: string;
   user: {
+    [x: string]: string;
     username: string;
     walletId: string;
   };

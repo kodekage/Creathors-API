@@ -11,21 +11,23 @@ import { Cache } from 'cache-manager';
 import { PinoLogger } from 'nestjs-pino';
 import { InitiatePaymentDTO } from 'src/dtos/remittance.dto';
 import { TransactionTypes } from 'src/enums/app';
-import {
-  IFlutterwaveBank,
-  IFlutterwaveCheckoutPayload,
-  IFlutterwavePaymentPlan,
-} from 'src/interfaces/iFlutterwave';
+import { IFlutterwavePaymentPlan } from 'src/interfaces/iFlutterwave';
 import {
   IInitiateTransfer,
   IPaymentProvider,
 } from 'src/interfaces/iPaymentProvider';
 import {
+  ICreatePaystackTransferRecipient,
   IPaystackBank,
   IPaystackBankVerification,
   IPaystackCheckoutPayload,
+  IPaystackTransferRecipientResponse,
+  IPaystackTransfers,
 } from 'src/interfaces/IPaystack';
-import { IPaymentProviderVerifiedTransactionPayload } from 'src/interfaces/iWebhookHandler';
+import {
+  IPaymentProviderVerifiedTransactionPayload,
+  IPaymentProviderVerifiedTransferPayload,
+} from 'src/interfaces/iWebhookHandler';
 import {
   VerifyBankAccountResponse,
   SupportedBanksResponse,
@@ -279,9 +281,141 @@ export class PaystackRepository implements IPaymentProvider {
     }
   }
 
-  initiateTransfer(
+  public async initiateTransfer(
     data: IInitiateTransfer,
   ): Promise<InitiateWithdrawalResponse> {
-    throw new Error('Method not implemented.');
+    try {
+      const recipientPayload: ICreatePaystackTransferRecipient = {
+        type: 'nuban',
+        account_number: data.accountNumber,
+        bank_code: data.accountBankCode,
+        currency: data.currencyCode,
+        name: data.user.fullname,
+        metadata: {
+          transaction_type: TransactionTypes.WITHDRAWAL,
+          creathor_username: data.user.username,
+          user_wallet_id: data.user.walletId,
+        },
+      };
+
+      const recipient = await this.createTransferRecipient(recipientPayload);
+
+      const body: IPaystackTransfers = {
+        reference: data.reference.toLowerCase(),
+        reason: data.narration,
+        amount: data.amount * 100, // Amount in kobo
+        currency: data.currencyCode,
+        recipient: recipient.recipient_code,
+        source: 'balance',
+      };
+
+      this.logger.debug(
+        {
+          method: this.logContext('initiateTransfer'),
+          payload: body,
+          recipientPayload,
+        },
+        'Transfer payload',
+      );
+
+      const response = await this.httpService
+        .post('/transfer', body, this.requestConfig())
+        .toPromise();
+
+      this.logger.debug(
+        {
+          method: this.logContext('initiateTransfer'),
+          data: response.data.data,
+        },
+        'Transfer request initiated',
+      );
+
+      return {
+        status: response.data.data.status,
+        reference: response.data.data.reference,
+        id: response.data.data.id,
+        amount: response.data.data.ammount / 100, // revert from kobo
+      };
+    } catch (error) {
+      this.logger.error(
+        {
+          method: this.logContext('initiateTransfer'),
+          error,
+        },
+        'Could not initiate transfer',
+      );
+      throw new BadRequestException(error);
+    }
+  }
+
+  public async verifyTransfer(
+    transferId: number,
+  ): Promise<IPaymentProviderVerifiedTransferPayload> {
+    try {
+      const response = await this.httpService
+        .get(`/transfer/verify/${transferId}`, this.requestConfig())
+        .toPromise();
+
+      this.logger.debug(
+        {
+          method: this.logContext('verifyTransfer'),
+          response: response.data.data,
+        },
+        'Transfer verified',
+      );
+
+      return {
+        transactionId: response.data.data.id,
+        reference: response.data.data.reference,
+        amount: response.data.data.amount / 100,
+        status: response.data.data.status,
+        currencyCode: response.data.data.currency,
+        meta: {
+          creathor_username:
+            response.data.data.recipient.metadata.creathor_username,
+          transaction_type:
+            response.data.data.recipient.metadata.transaction_type,
+          user_wallet_id: response.data.data.recipient.metadata?.user_wallet_id,
+        },
+      };
+    } catch (error) {
+      this.logger.error(
+        {
+          method: this.logContext('verifyTransfer'),
+          error,
+        },
+        'Could not verify transfer',
+      );
+      throw new BadRequestException(error);
+    }
+  }
+
+  private async createTransferRecipient(
+    data: ICreatePaystackTransferRecipient,
+  ): Promise<IPaystackTransferRecipientResponse> {
+    try {
+      const response = await this.httpService
+        .post(`/transferrecipient`, data, this.requestConfig())
+        .toPromise();
+
+      this.logger.debug(
+        {
+          method: this.logContext('createTransferRecipient'),
+          response: response.data,
+        },
+        'Transfer recipient created',
+      );
+
+      return { recipient_code: response.data.data.recipient_code };
+    } catch (error) {
+      this.logger.error(
+        {
+          method: this.logContext('createTransferRecipient'),
+          error,
+        },
+        'Could not create transfer recipient',
+      );
+      throw new BadRequestException(error);
+    }
   }
 }
