@@ -1,9 +1,13 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { FlutterwaveRepository } from 'src/lib/repositories/paymentProviders/flutterwave/flutterwave.repository';
+import { PaymentHandlerFactory } from 'src/factories/paymentHandler';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
 import { SupportedBanksResponse } from 'src/lib/responses/paymentProviders.response';
 import { CurrencyResponse } from 'src/lib/responses/resources.response';
-import { MockPaymentProvider, MockPrismaService } from 'src/utils/testMocks';
+import {
+  MockPaymentHandlerFactory,
+  MockPaymentProvider,
+  MockPrismaService,
+} from 'src/utils/testMocks';
 import { ResourcesService } from './resources.service';
 
 describe('ResourcesService', () => {
@@ -16,7 +20,10 @@ describe('ResourcesService', () => {
       providers: [
         ResourcesService,
         { provide: PrismaRepository, useValue: MockPrismaService },
-        { provide: FlutterwaveRepository, useValue: MockPaymentProvider },
+        {
+          provide: PaymentHandlerFactory,
+          useClass: MockPaymentHandlerFactory,
+        },
       ],
     }).compile();
 
@@ -52,7 +59,8 @@ describe('ResourcesService', () => {
         { id: 'xxx-xxx-xxxx-xxx', code: '441', name: 'Access Bank' },
         { id: '111-xxx-xxxx-111', code: '219', name: 'Unkonwn Bank' },
       ];
-      MockPaymentProvider.getSupportedBanks.mockResolvedValueOnce(data);
+
+      MockPaymentProvider.getSupportedBanks.mockResolvedValue(data);
 
       // Act
       const result = await resourcesService.getSupportedBanks('NG');

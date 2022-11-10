@@ -6,9 +6,8 @@ import {
   WithdrawalAccountDto,
 } from 'src/dtos/account.dto';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
-import { FlutterwaveRepository } from 'src/lib/repositories/paymentProviders/flutterwave/flutterwave.repository';
 import {
-  MockPaymentProvider,
+  MockPaymentHandlerFactory,
   MockPinoLogger,
   MockPrismaService,
   mockUser,
@@ -16,6 +15,7 @@ import {
 } from 'src/utils/testMocks';
 import { WithdrawalAccountsController } from './withdrawal.controller';
 import { WithdrawalAccountsService } from './withdrawals.service';
+import { PaymentHandlerFactory } from 'src/factories/paymentHandler';
 
 describe('WithdrawalAccountsController', () => {
   let withdrawalAccountsController: WithdrawalAccountsController;
@@ -30,7 +30,7 @@ describe('WithdrawalAccountsController', () => {
         WithdrawalAccountsService,
         { provide: PrismaRepository, useValue: MockPrismaService },
         { provide: PinoLogger, useValue: MockPinoLogger },
-        { provide: FlutterwaveRepository, useValue: MockPaymentProvider },
+        { provide: PaymentHandlerFactory, useClass: MockPaymentHandlerFactory },
       ],
     }).compile();
 

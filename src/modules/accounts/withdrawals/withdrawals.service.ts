@@ -18,7 +18,6 @@ export class WithdrawalAccountsService implements IWithdrawalAccountsService {
   constructor(
     private prismaRepository: PrismaRepository,
     private logger: PinoLogger,
-    // private paymentProvider: FlutterwaveRepository,
     private paymentHandler: PaymentHandlerFactory,
   ) {
     this.logContext = (functionName: string): string => {
