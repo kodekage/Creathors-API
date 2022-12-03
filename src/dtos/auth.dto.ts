@@ -115,3 +115,10 @@ export class AuthVerifySignupDetailsDto extends PickType(AuthSignupDto, [
   'email',
   'phoneNumber',
 ] as const) {}
+
+export class AuthUserIdDto {
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'User id' })
+  public readonly userId: string;
+}

@@ -38,7 +38,7 @@ export class Helpers {
 
   public generateTransferReference(): string {
     const ref = randomString.generate({
-      length: 15,
+      length: 16,
       capitalization: 'uppercase',
       charset: 'alphanumeric',
     });

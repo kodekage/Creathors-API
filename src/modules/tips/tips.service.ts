@@ -247,7 +247,7 @@ export class TipsService implements ITipService {
   ): Promise<VerifiyTipLinkResponse> {
     const result = await this.prismaRepository.tipLink.findFirst({
       where: {
-        user: { userName },
+        user: { userName, blocked: false },
         slug: linkSlug,
         status: Status.ENABLED,
       },

@@ -119,7 +119,7 @@ export class AuthService implements IAuthService {
   public async signIn(body: AuthSigninDto): Promise<AuthUserSigninResponse> {
     const user = await this.prismaRepository.user
       .findFirstOrThrow({
-        where: { email: body.email },
+        where: { email: body.email, blocked: false },
         select: {
           password: true,
           id: true,
@@ -400,5 +400,27 @@ export class AuthService implements IAuthService {
         'email or username or phone number already exists',
       );
     }
+  }
+
+  public async blockUser(
+    userId: string,
+  ): Promise<AuthUserSignupResponse & { blocked: boolean }> {
+    const user = await this.prismaRepository.user.update({
+      where: { id: userId },
+      data: { blocked: true },
+    });
+
+    // notify user
+    await this.notificationService.sendUserAccountBlockedNotification(
+      user.email,
+      user.firstName,
+    );
+
+    return {
+      id: user.id,
+      blocked: user.blocked,
+      email: user.email,
+      userName: user.userName,
+    };
   }
 }

@@ -59,7 +59,10 @@ export class WebhooksService {
         }
 
         // Handle transfer webhook payloads
-        if (res.body['event.type'] === EventTypes.TRANSFER) {
+        if (
+          res.body['event.type'] === EventTypes.TRANSFER ||
+          (res.body['event'] as string).includes('transfer')
+        ) {
           this.logger.debug(
             {
               method: this.logContext('routeRequest'),
@@ -174,7 +177,8 @@ export class WebhooksService {
 
     // Checks if transaction is reocurring with a paymentPlan
     if (
-      transaction.status === 'successful' &&
+      (transaction.status === 'successful' ||
+        transaction.status === 'success') &&
       !isTransactionSuccessful &&
       !!transaction.paymentPlan
     ) {
@@ -270,7 +274,8 @@ export class WebhooksService {
     }
 
     if (
-      transaction.status === 'successful' &&
+      (transaction.status === 'successful' ||
+        transaction.status === 'success') &&
       !isTransactionSuccessful &&
       !transaction.paymentPlan
     ) {
@@ -463,7 +468,10 @@ export class WebhooksService {
       serviceCharge,
     );
 
-    if (verifiedTransfer.status === 'SUCCESSFUL' && !isTransactionSuccessful) {
+    if (
+      verifiedTransfer.status === 'SUCCESSFUL' ||
+      (verifiedTransfer.status === 'success' && !isTransactionSuccessful)
+    ) {
       this.logger.debug(
         {
           method: this.logContext('transferResolver'),
@@ -511,6 +519,8 @@ export class WebhooksService {
           },
         );
       }
+
+      return;
     }
 
     if (verifiedTransfer.status !== 'SUCCESSFUL') {

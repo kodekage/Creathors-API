@@ -91,7 +91,28 @@ export interface IInitiateTransfer {
   accountNumber: string;
   narration: string;
   user: {
+    [x: string]: string;
     username: string;
     walletId: string;
   };
+}
+
+export interface IPaymentProviderConfiguration {
+  url: string;
+  secretKey: string;
+  webhookSecretHash: string;
+}
+
+// TODO: add more optional fields with time
+export interface PaymentMetaData {
+  [x: string]: string;
+  transaction_type: string;
+  creathor_username: string;
+}
+
+export interface Customer {
+  name: string;
+  email: string;
+  phonenumber?: string;
+  payment_description?: string;
 }

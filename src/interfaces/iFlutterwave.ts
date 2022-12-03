@@ -1,27 +1,9 @@
-export interface IFlutterwaveConfiguration {
-  url: string;
-  secretKey: string;
-  webhookSecretHash: string;
-}
+import { Customer, PaymentMetaData } from './iPaymentProvider';
 
 export interface IFlutterwaveBank {
   id: number;
   code: string;
   name: string;
-}
-
-interface Customer {
-  name: string;
-  email: string;
-  phonenumber?: string;
-  payment_description?: string;
-}
-
-// TODO: add more optional fields with time
-interface PaymentMetaData {
-  [x: string]: string;
-  transaction_type: string;
-  creathor_username: string;
 }
 
 interface Customization {

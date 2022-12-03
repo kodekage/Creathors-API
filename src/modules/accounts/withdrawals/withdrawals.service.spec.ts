@@ -3,8 +3,8 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { PinoLogger } from 'nestjs-pino';
 import { WithdrawalAccountDto } from 'src/dtos/account.dto';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
-import { FlutterwaveRepository } from 'src/lib/repositories/paymentProviders/flutterwave/flutterwave.repository';
 import {
+  MockPaymentHandlerFactory,
   MockPaymentProvider,
   MockPinoLogger,
   MockPrismaService,
@@ -12,6 +12,7 @@ import {
   mockWithdrawalAccountResponse,
 } from 'src/utils/testMocks';
 import { WithdrawalAccountsService } from './withdrawals.service';
+import { PaymentHandlerFactory } from 'src/factories/paymentHandler';
 
 describe('WithdrawalAccountsService', () => {
   let withdrawalAccountsService: WithdrawalAccountsService;
@@ -24,7 +25,7 @@ describe('WithdrawalAccountsService', () => {
         WithdrawalAccountsService,
         { provide: PrismaRepository, useValue: MockPrismaService },
         { provide: PinoLogger, useValue: MockPinoLogger },
-        { provide: FlutterwaveRepository, useValue: MockPaymentProvider },
+        { provide: PaymentHandlerFactory, useClass: MockPaymentHandlerFactory },
       ],
     }).compile();
 
