@@ -10,43 +10,6 @@ import {
   ValidateNested,
 } from 'class-validator';
 
-export class StoreOrderDto {
-  @IsString()
-  @IsNotEmpty()
-  @IsOptional()
-  @ApiProperty({ description: 'Order currenct' })
-  public currency?: string;
-
-  @IsNumber()
-  @IsNotEmpty()
-  @ApiProperty({ description: 'Order amount' })
-  public totalOrderAmount: number;
-
-  @IsString()
-  @IsNotEmpty()
-  @ApiProperty({ description: 'Store unique ID' })
-  public readonly storeUniqueId: string;
-
-  @ApiProperty({ description: 'Customer information' })
-  @IsObject()
-  @ValidateNested()
-  @Type(() => CustomerDTO)
-  public readonly customer: CustomerDTO;
-
-  @ApiProperty({ description: 'Order items' })
-  @IsObject()
-  @ValidateNested()
-  @Type(() => OrderItemDTO)
-  public readonly orderItems: OrderItemDTO;
-
-  @ApiProperty({ description: 'Customer information' })
-  @IsObject()
-  @IsOptional()
-  @ValidateNested()
-  @Type(() => CustomerDTO)
-  public readonly shippingAddress?: ShippingAddressDTO;
-}
-
 class OrderItemDTO {
   @ApiProperty({ description: 'Order product id' })
   @IsString()
@@ -112,4 +75,41 @@ class ShippingAddressDTO {
   @IsString()
   @IsNotEmpty()
   public readonly postalCode: string;
+}
+
+export class StoreOrderDto {
+  @IsString()
+  @IsNotEmpty()
+  @IsOptional()
+  @ApiProperty({ description: 'Order currenct' })
+  public currency?: string;
+
+  @IsNumber()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'Order amount' })
+  public totalOrderAmount: number;
+
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'Store unique ID' })
+  public readonly storeUniqueId: string;
+
+  @ApiProperty({ description: 'Customer information' })
+  @IsObject()
+  @ValidateNested()
+  @Type(() => CustomerDTO)
+  public readonly customer: CustomerDTO;
+
+  @ApiProperty({ description: 'Order items' })
+  @IsObject()
+  @ValidateNested()
+  @Type(() => OrderItemDTO)
+  public readonly orderItems: OrderItemDTO;
+
+  @ApiProperty({ description: 'Customer information' })
+  @IsObject()
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => CustomerDTO)
+  public readonly shippingAddress?: ShippingAddressDTO;
 }
