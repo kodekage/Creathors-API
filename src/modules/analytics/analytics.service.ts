@@ -25,7 +25,7 @@ export class AnalyticsService implements IAnalyticsService {
     userId: string,
   ): Promise<UserAnalyticsResponse | null> {
     const currentMonth = new Date().getMonth();
-    const lastMonth = this.helper.getLastWeeksDate().getMonth();
+    const lastMonth = this.helper.getLastMonthDate().getMonth();
     const defaultCurrency = await this.prismaRepository.currency.findFirst({
       where: { code: 'NGN' },
       select: { id: true, code: true },

@@ -55,13 +55,6 @@ export interface IFlutterwaveWithdrawalWebhookPayload {
   transfer: IFlutterwaveWithdrawalTransfer;
 }
 
-export interface IFlutterwavePaymentPlan {
-  amount: number;
-  name: string;
-  interval: string;
-  currency: string;
-}
-
 export interface IFlutterwaveTransfers {
   account_bank: string;
   account_number: string;

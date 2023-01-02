@@ -11,9 +11,9 @@ import { Cache } from 'cache-manager';
 import { PinoLogger } from 'nestjs-pino';
 import { InitiatePaymentDTO } from 'src/dtos/remittance.dto';
 import { TransactionTypes } from 'src/enums/app';
-import { IFlutterwavePaymentPlan } from 'src/interfaces/iFlutterwave';
 import {
   IInitiateTransfer,
+  IPaymentPlan,
   IPaymentProvider,
 } from 'src/interfaces/iPaymentProvider';
 import {
@@ -225,9 +225,7 @@ export class PaystackRepository implements IPaymentProvider {
     throw new Error('Method not implemented.');
   }
 
-  createPaymentPlan(
-    payload: IFlutterwavePaymentPlan,
-  ): Promise<CreatePaymentPlanResponse> {
+  createPaymentPlan(payload: IPaymentPlan): Promise<CreatePaymentPlanResponse> {
     throw new Error('Method not implemented.');
   }
 

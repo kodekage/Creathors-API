@@ -10,9 +10,9 @@ import {
 import { TipsInterval } from 'src/enums/app';
 import { PaymentProviders } from 'src/enums/paymentProviders';
 import { PaymentHandlerFactory } from 'src/factories/paymentHandler';
-import { IFlutterwavePaymentPlan } from 'src/interfaces/iFlutterwave';
 import {
   IInitiateTransfer,
+  IPaymentPlan,
   IPaymentProvider,
 } from 'src/interfaces/iPaymentProvider';
 import { IRemittanceService } from 'src/interfaces/iRemittanceService';
@@ -101,7 +101,7 @@ export class RemittanceService implements IRemittanceService {
     }
 
     if (payload.interval !== TipsInterval.ONE_TIME) {
-      const planDetails: IFlutterwavePaymentPlan = {
+      const planDetails: IPaymentPlan = {
         name: `Tipping Plan - Tip ${payload.creathor.username}`,
         amount: payload.amount,
         interval: payload.interval,
