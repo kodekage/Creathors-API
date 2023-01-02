@@ -76,21 +76,20 @@ export class PaystackWebhookHandlerRepository implements IWebhookHandler {
   cancelSubscription(
     data: IRouteHandlerParams,
   ): IRouteHandlerParams & { planId?: string } {
-    // const { body } = data;
+    const { body } = data;
 
-    // if (body.event !== 'subscription.cancelled') {
-    //   return data;
-    // }
+    if (body.event !== 'subscription.not_renew') {
+      return data;
+    }
 
-    // this.logger.debug(
-    //   {
-    //     method: this.logContext('cancelSubscription'),
-    //   },
-    //   'Cancelling payment plan',
-    // );
+    this.logger.debug(
+      {
+        method: this.logContext('cancelSubscription'),
+      },
+      'Cancelling payment plan',
+    );
 
-    // planId will always only have a value if an cancel susbscription event is sent
-    return { ...data };
+    return { ...data, planId: String(body.data.plan.id) };
   }
 
   public async verifyTransaction(
@@ -99,7 +98,7 @@ export class PaystackWebhookHandlerRepository implements IWebhookHandler {
     const transactionReference: string = reqBody.data.reference;
 
     this.logger.debug(
-      { method: this.logContext('verifyTransaction') },
+      { method: this.logContext('verifyTransaction'), reqBody },
       'Verfiying webhook transaction',
     );
 
@@ -110,7 +109,7 @@ export class PaystackWebhookHandlerRepository implements IWebhookHandler {
     return {
       ...response,
       eventType: reqBody.event,
-      paymentPlan: reqBody.paymentPlan,
+      paymentPlan: reqBody.data.plan.id && String(reqBody.data.plan.id),
     };
   }
 

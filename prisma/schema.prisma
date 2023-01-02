@@ -40,7 +40,7 @@ model TipTransaction {
   id            String               @id @default(uuid())
   amount        Decimal
   reference     String               @db.VarChar(20)
-  transactionId Int?                 @db.Integer
+  transactionId BigInt?              @db.BigInt
   paymentPlan   String?              @db.VarChar(20)
   status        TipTransactionStatus
   message       String?              @db.VarChar()
@@ -49,7 +49,7 @@ model TipTransaction {
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId String
 
-  customer   Customer @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  customer   Customer @relation(fields: [customerId], references: [id])
   customerId String
 
   tipLink   TipLink @relation(fields: [tipLinkId], references: [id], onDelete: Cascade)
@@ -165,7 +165,7 @@ model WithdrawalTransaction {
   id            String           @id @default(uuid())
   amount        Decimal
   reference     String           @unique @db.VarChar(50)
-  transactionId Int?             @unique @db.Integer
+  transactionId BigInt?          @unique @db.BigInt
   status        WithdrawalStatus
 
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -302,7 +302,7 @@ model StoreOrder {
   store   Store  @relation(fields: [storeId], references: [id], onDelete: Cascade)
   storeId String
 
-  customer   Customer @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  customer   Customer @relation(fields: [customerId], references: [id])
   customerId String
 
   shippingAddress   ShippingAddress? @relation(fields: [shippingAddressId], references: [id], onDelete: Cascade)
@@ -334,7 +334,7 @@ model StoreTransactions {
   id            String               @id @default(uuid())
   amount        Decimal
   reference     String               @unique @db.VarChar(50)
-  transactionId Int?                 @unique @db.Integer
+  transactionId BigInt?              @unique @db.BigInt
   status        TipTransactionStatus
   createdAt     DateTime             @default(now())
   updatedAt     DateTime             @updatedAt

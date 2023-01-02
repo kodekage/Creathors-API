@@ -79,6 +79,12 @@ export class InitiatePaymentDTO {
   @IsOptional()
   @IsNotEmpty()
   public planId?: number;
+
+  @ApiProperty({ description: 'Optional payment plan token code' })
+  @IsString()
+  @IsOptional()
+  @IsNotEmpty()
+  public planToken?: string;
 }
 
 class TipLinkDetails {

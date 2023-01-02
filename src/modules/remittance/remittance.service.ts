@@ -113,6 +113,7 @@ export class RemittanceService implements IRemittanceService {
       );
 
       paymentLinkPayload.planId = paymentPlan.planId;
+      paymentLinkPayload.planToken = paymentPlan.planToken;
 
       result = await this.paymentProvider.createReocurringTipPaymentLink(
         paymentLinkPayload,

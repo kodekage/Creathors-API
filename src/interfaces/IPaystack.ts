@@ -32,6 +32,7 @@ export interface IPaystackCheckoutPayload {
     trnx: PaymentMetaData;
     customer: Customer;
   };
+  plan?: string;
 }
 export interface IPaystackTransfers {
   source: string;

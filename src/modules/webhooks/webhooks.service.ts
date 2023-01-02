@@ -44,6 +44,20 @@ export class WebhooksService {
     Promise.resolve()
       .then(() => handler.verifyWebhookSignature(params))
       .then(async (res) => {
+        const isEventBlackListed = this.checkEventBlackList(res.body.event);
+
+        if (isEventBlackListed) {
+          this.logger.debug(
+            {
+              method: this.logContext('routeRequest'),
+              event: 'res.body.event',
+            },
+            'Event cannot be process because it is blacklisted',
+          );
+
+          return null;
+        }
+
         const result = handler.cancelSubscription(res);
 
         // planId will always only have a value if an cancel susbscription event is sent
@@ -395,6 +409,20 @@ export class WebhooksService {
         );
       }
     }
+  }
+
+  /**
+   * Some providers (e.g paystack) tend to send events we don't need to handle.
+   * This method black lists all these events and prevent our system from
+   * processing such pevents
+   *
+   * @param event
+   * @returns
+   */
+  private checkEventBlackList(event: string): boolean {
+    const blackList = ['subscription.disable', 'subscription.create'];
+
+    return blackList.includes(event);
   }
 
   private async cancelReocurringTipPlan(planId: string) {
