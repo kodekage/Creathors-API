@@ -1,4 +1,5 @@
-import { IRouteHandlerParams } from 'src/modules/webhooks/webhooks.service';
+import { Request, Response } from 'express';
+import { WebhookQueryDto } from 'src/dtos/webhook.dto';
 
 export interface IVerifiedTransactionPayload {
   eventType: string;
@@ -51,6 +52,13 @@ export interface IPaymentProviderVerifiedTransferPayload {
     transaction_type: string;
     user_wallet_id: string;
   };
+}
+
+export interface IRouteHandlerParams {
+  queries: WebhookQueryDto;
+  body: any;
+  req: Request;
+  res: Response;
 }
 
 export interface IWebhookHandler {

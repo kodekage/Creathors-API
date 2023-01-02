@@ -104,6 +104,12 @@ export class Helpers {
     return new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7);
   }
 
+  public getLastMonthDate(): Date {
+    const now = new Date();
+
+    return new Date(now.getFullYear(), now.getMonth(), now.getDate() - 30);
+  }
+
   public formatDate(date: Date): string {
     return format(date, 'yyyy-MM-dd');
   }

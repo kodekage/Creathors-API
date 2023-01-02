@@ -11,7 +11,8 @@ import {
 import { ApiTags } from '@nestjs/swagger';
 import { Request, Response } from 'express';
 import { WebhookQueryDto } from 'src/dtos/webhook.dto';
-import { IRouteHandlerParams, WebhooksService } from './webhooks.service';
+import { IRouteHandlerParams } from 'src/interfaces/iWebhookHandler';
+import { WebhooksService } from './webhooks.service';
 
 @Controller('webhooks')
 @ApiTags('Webhooks')

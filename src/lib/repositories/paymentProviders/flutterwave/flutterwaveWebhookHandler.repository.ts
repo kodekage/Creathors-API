@@ -5,10 +5,10 @@ import { IFlutterwaveWithdrawalWebhookPayload } from 'src/interfaces/iFlutterwav
 import { IPaymentProviderConfiguration } from 'src/interfaces/iPaymentProvider';
 import {
   IPaymentProviderVerifiedTransferPayload,
+  IRouteHandlerParams,
   IVerifiedTransactionPayload,
   IWebhookHandler,
 } from 'src/interfaces/iWebhookHandler';
-import { IRouteHandlerParams } from 'src/modules/webhooks/webhooks.service';
 import { PrismaRepository } from '../../prisma/prisma.repository';
 import { FlutterwaveRepository } from './flutterwave.repository';
 

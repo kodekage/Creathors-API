@@ -15,11 +15,11 @@ import {
   IFlutterwaveBank,
   IFlutterwaveBankVerification,
   IFlutterwaveCheckoutPayload,
-  IFlutterwavePaymentPlan,
   IFlutterwaveTransfers,
 } from 'src/interfaces/iFlutterwave';
 import {
   IInitiateTransfer,
+  IPaymentPlan,
   IPaymentProvider,
 } from 'src/interfaces/iPaymentProvider';
 import {
@@ -259,7 +259,7 @@ export class FlutterwaveRepository implements IPaymentProvider {
   }
 
   public async createPaymentPlan(
-    payload: IFlutterwavePaymentPlan,
+    payload: IPaymentPlan,
   ): Promise<CreatePaymentPlanResponse> {
     try {
       const response = await this.httpService
