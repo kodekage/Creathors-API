@@ -41,7 +41,7 @@ export class PaystackRepository implements IPaymentProvider {
   private readonly logContext: (functionName: string) => string;
 
   /**
-   * Setups request configuration to Flutterwave API
+   * Setups request configuration to Paystack API
    *
    * @returns AxiosRequestConfig
    */
@@ -218,15 +218,89 @@ export class PaystackRepository implements IPaymentProvider {
     }
   }
 
-  createReocurringTipPaymentLink(
-    payload: InitiatePaymentDTO,
+  public async createReocurringTipPaymentLink(
+    data: InitiatePaymentDTO,
     tipLinkId: string,
   ): Promise<CreatePaymentLinkResponse> {
-    throw new Error('Method not implemented.');
+    try {
+      const payload: IPaystackCheckoutPayload = {
+        reference: data.transactionReference,
+        amount: String(data.amount * 100),
+        email: data.customer.email,
+        currency: data.currency,
+        callback_url: data.redirectUrl,
+        metadata: {
+          trnx: {
+            transaction_type: TransactionTypes.TIPS,
+            creathor_username: data.creathor.username,
+            tip_link_id: tipLinkId,
+          },
+          customer: data.customer,
+        },
+        plan: data.planToken,
+      };
+
+      const response = await this.httpService
+        .post('/transaction/initialize', payload, this.requestConfig())
+        .toPromise();
+
+      this.logger.debug(
+        {
+          method: this.logContext('createTipPaymentLink'),
+          payment: response.data,
+        },
+        'Payment link generated',
+      );
+
+      return { link: response.data.data.authorization_url };
+    } catch (error) {
+      this.logger.error(
+        {
+          method: this.logContext('createReocurringTipPaymentLink'),
+          error,
+        },
+        'Could not generate reoccuring payment link',
+      );
+      throw new BadRequestException(error);
+    }
   }
 
-  createPaymentPlan(payload: IPaymentPlan): Promise<CreatePaymentPlanResponse> {
-    throw new Error('Method not implemented.');
+  public async createPaymentPlan(
+    payload: IPaymentPlan,
+  ): Promise<CreatePaymentPlanResponse> {
+    try {
+      const requestPayload = {
+        amount: payload.amount * 100,
+        name: payload.name,
+        interval: payload.interval,
+      };
+
+      const response = await this.httpService
+        .post('/plan', requestPayload, this.requestConfig())
+        .toPromise();
+
+      this.logger.debug(
+        {
+          method: this.logContext('createPaymentPlan'),
+          payment: response.data.data,
+        },
+        'Payment plan generated',
+      );
+
+      return {
+        planId: response.data.data.id,
+        planToken: response.data.data.plan_code,
+      };
+    } catch (error) {
+      this.logger.error(
+        {
+          method: this.logContext('createPaymentPlan'),
+          error,
+        },
+        'Could not generate payment plan',
+      );
+      throw new BadRequestException(error);
+    }
   }
 
   public async verifyTransaction(
