@@ -4,10 +4,10 @@ import { PinoLogger } from 'nestjs-pino';
 import { IPaymentProviderConfiguration } from 'src/interfaces/iPaymentProvider';
 import {
   IPaymentProviderVerifiedTransferPayload,
+  IRouteHandlerParams,
   IVerifiedTransactionPayload,
   IWebhookHandler,
 } from 'src/interfaces/iWebhookHandler';
-import { IRouteHandlerParams } from 'src/modules/webhooks/webhooks.service';
 import { PrismaRepository } from '../../prisma/prisma.repository';
 import { PaystackRepository } from './paystack.repository';
 import * as crypto from 'crypto';

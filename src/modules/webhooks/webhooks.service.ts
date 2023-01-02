@@ -1,13 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma, TipTransactionStatus, WithdrawalStatus } from '@prisma/client';
-import { Request, Response } from 'express';
 import { PinoLogger } from 'nestjs-pino';
-import { WebhookQueryDto } from 'src/dtos/webhook.dto';
 import { TransactionTypes } from 'src/enums/app';
 import { EventTypes, PaymentProviders } from 'src/enums/paymentProviders';
 import { WebhookHandlerFactory } from 'src/factories/webhookHandler';
 import {
   IPaymentProviderVerifiedTransferPayload,
+  IRouteHandlerParams,
   IVerifiedTransactionPayload,
 } from 'src/interfaces/iWebhookHandler';
 import { MixpanelRepository } from 'src/lib/repositories/metrics/mixpanel.repository';
@@ -16,12 +15,6 @@ import { RemittanceQueueRepository } from 'src/lib/repositories/queue/queue.repo
 import { Helpers } from 'src/lib/services/helpers';
 import { NotificationService } from 'src/lib/services/notification.service';
 
-export interface IRouteHandlerParams {
-  queries: WebhookQueryDto;
-  body: any;
-  req: Request;
-  res: Response;
-}
 @Injectable()
 export class WebhooksService {
   private readonly logContext: (functionName: string) => string;
