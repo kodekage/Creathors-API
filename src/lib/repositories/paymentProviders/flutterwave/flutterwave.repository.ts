@@ -4,6 +4,7 @@ import {
   CACHE_MANAGER,
   Inject,
   Injectable,
+  NotImplementedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { AxiosRequestConfig, AxiosResponse } from 'axios';
@@ -424,5 +425,14 @@ export class FlutterwaveRepository implements IPaymentProvider {
       );
       throw new BadRequestException(error);
     }
+  }
+
+  public async createStoreOrderPaymentLink(
+    payload: InitiatePaymentDTO,
+    storeId: string,
+  ): Promise<CreatePaymentLinkResponse> {
+    throw new NotImplementedException(
+      `Method not implemented ${payload} ${storeId}`,
+    );
   }
 }

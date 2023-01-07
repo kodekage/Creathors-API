@@ -8,13 +8,14 @@ import {
   IsEmail,
   IsObject,
   ValidateNested,
+  IsArray,
 } from 'class-validator';
 
-class OrderItemDTO {
-  @ApiProperty({ description: 'Order product id' })
+export class OrderItemDTO {
+  @ApiProperty({ description: 'Product unique id' })
   @IsString()
   @IsNotEmpty()
-  public readonly productId: string;
+  public readonly productUniqueId: string;
 
   @IsNumber()
   @IsNotEmpty()
@@ -27,7 +28,7 @@ class OrderItemDTO {
   public price: number;
 }
 
-class CustomerDTO {
+class OrderCustomerDTO {
   @ApiProperty({ description: 'First name of customer' })
   @IsString()
   @IsNotEmpty()
@@ -81,7 +82,7 @@ export class StoreOrderDto {
   @IsString()
   @IsNotEmpty()
   @IsOptional()
-  @ApiProperty({ description: 'Order currenct' })
+  @ApiProperty({ description: 'Order currency' })
   public currency?: string;
 
   @IsNumber()
@@ -96,20 +97,25 @@ export class StoreOrderDto {
 
   @ApiProperty({ description: 'Customer information' })
   @IsObject()
+  @IsNotEmpty()
   @ValidateNested()
-  @Type(() => CustomerDTO)
-  public readonly customer: CustomerDTO;
+  @Type(() => OrderCustomerDTO)
+  public readonly customer: OrderCustomerDTO;
 
-  @ApiProperty({ description: 'Order items' })
-  @IsObject()
-  @ValidateNested()
+  @ApiProperty({
+    description: 'Order items',
+    type: OrderItemDTO,
+    isArray: true,
+  })
+  @IsArray()
+  @IsNotEmpty()
   @Type(() => OrderItemDTO)
-  public readonly orderItems: OrderItemDTO;
+  public readonly orderItems: OrderItemDTO[];
 
-  @ApiProperty({ description: 'Customer information' })
+  @ApiProperty({ description: 'Customer delivery address' })
   @IsObject()
   @IsOptional()
   @ValidateNested()
-  @Type(() => CustomerDTO)
+  @Type(() => ShippingAddressDTO)
   public readonly shippingAddress?: ShippingAddressDTO;
 }

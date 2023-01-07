@@ -40,6 +40,17 @@ export interface IPaymentProvider {
   getSupportedBanks(country?: string): Promise<SupportedBanksResponse[]>;
 
   /**
+   * Generate payment link for store orders
+   *
+   * @param payload
+   * @param storeId
+   */
+  createStoreOrderPaymentLink(
+    payload: InitiatePaymentDTO,
+    storeId: string,
+  ): Promise<CreatePaymentLinkResponse>;
+
+  /**
    *  Method for getting a payment link to enable payment through a
    * providers gateway
    *

@@ -41,6 +41,8 @@ export class Constants {
   public static readonly VerifyTipLinkMessage = 'Tip link verified';
 
   public static readonly GetTipPaymentLinkMessage = 'Tip payment link';
+  public static readonly GetStoreOrderPaymentLinkMessage = 'Order payment link';
+  public static readonly SuccessfulWithdrawalMessages = 'Withrawal successful';
 
   public static readonly SendEmailVerificationTokenLink =
     'Email verification token generated';

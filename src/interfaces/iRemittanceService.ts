@@ -1,3 +1,4 @@
+import { StoreOrderDto } from 'src/dtos/orders.dto';
 import {
   CreateTipRemittanceLinkDto,
   InitiateWithdrawalDto,
@@ -21,11 +22,21 @@ export interface IRemittanceService {
    *  Inititate withdrawal request for users
    *
    * @param data
+   * @param userId
    */
   initiateUserWithdrawal(
     data: InitiateWithdrawalDto,
     userId: string,
   ): Promise<InitiateWithdrawalResponse>;
+
+  /**
+   * Generate payment link for store order
+   *
+   * @param data
+   */
+  generateStoreOrderPaymentLink(
+    data: StoreOrderDto,
+  ): Promise<CreatePaymentLinkResponse>;
 }
 
 export interface IPendingTipMetaData {
