@@ -49,7 +49,9 @@ import { DecodedJwt } from 'src/types/auth';
 import { AccessTokenAuthGuard } from '../auth/guards/accessToken.guard';
 import { StoresService } from './stores.service';
 import { GetStoreOrdersResponse } from 'src/dtos/responses/orders.response';
+import { SkipThrottle } from '@nestjs/throttler';
 
+@SkipThrottle()
 @Controller('stores')
 @ApiTags('Stores')
 @ApiExtraModels(

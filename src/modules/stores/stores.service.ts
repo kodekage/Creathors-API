@@ -306,10 +306,14 @@ export class StoresService implements IStoresService {
   public async getPublicStoreDetail(
     uniqueId: string,
   ): Promise<PublicStoreDetailResponse> {
-    const store = await this.prismaRepository.store.findFirst({
-      where: { uniqueId },
-      include: { user: true, currency: true },
-    });
+    const store = await this.prismaRepository.store
+      .findFirstOrThrow({
+        where: { uniqueId },
+        include: { user: true, currency: true },
+      })
+      .catch((error) => {
+        throw new BadRequestException(error);
+      });
 
     return {
       currency: store.currency.code,
