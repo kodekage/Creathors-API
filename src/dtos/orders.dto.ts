@@ -10,6 +10,7 @@ import {
   ValidateNested,
   IsArray,
 } from 'class-validator';
+import { ValidateTotalOrderAmount } from 'src/lib/validators/orderTotal.validator';
 
 export class OrderItemDTO {
   @ApiProperty({ description: 'Product unique id' })
@@ -88,6 +89,7 @@ export class StoreOrderDto {
   @IsNumber()
   @IsNotEmpty()
   @ApiProperty({ description: 'Order amount' })
+  @ValidateTotalOrderAmount()
   public totalOrderAmount: number;
 
   @IsString()
@@ -98,7 +100,7 @@ export class StoreOrderDto {
   @ApiProperty({ description: 'Customer information' })
   @IsObject()
   @IsNotEmpty()
-  @ValidateNested()
+  @ValidateNested({ each: true })
   @Type(() => OrderCustomerDTO)
   public readonly customer: OrderCustomerDTO;
 
@@ -115,7 +117,7 @@ export class StoreOrderDto {
   @ApiProperty({ description: 'Customer delivery address' })
   @IsObject()
   @IsOptional()
-  @ValidateNested()
+  @ValidateNested({ each: true })
   @Type(() => ShippingAddressDTO)
   public readonly shippingAddress?: ShippingAddressDTO;
 }
