@@ -1,8 +1,8 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { PaymentHandlerFactory } from 'src/factories/paymentHandler';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
-import { SupportedBanksResponse } from 'src/lib/responses/paymentProviders.response';
-import { CurrencyResponse } from 'src/lib/responses/resources.response';
+import { SupportedBanksResponse } from 'src/dtos/responses/paymentProviders.response';
+import { CurrencyResponse } from 'src/dtos/responses/resources.response';
 import {
   MockPaymentHandlerFactory,
   MockPaymentProvider,

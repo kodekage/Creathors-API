@@ -4,7 +4,7 @@ import { IAnalyticsService } from 'src/interfaces/iAnalyticsService';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
 import { TipTransactionStatus } from '@prisma/client';
 import { Helpers } from 'src/lib/services/helpers';
-import { UserAnalyticsResponse } from 'src/lib/responses/analytics.response';
+import { UserAnalyticsResponse } from 'src/dtos/responses/analytics.response';
 
 @Injectable()
 export class AnalyticsService implements IAnalyticsService {

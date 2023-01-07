@@ -21,8 +21,8 @@ import { CustomOpenApiSuccessResponse } from 'src/lib/decorators/customOpenApiSu
 import { RequestUser } from 'src/lib/decorators/requestUser.docorator';
 import { ResponseMessage } from 'src/lib/decorators/responseMessage.decorator';
 import { ApiResponseInterceptor } from 'src/lib/interceptors/response.interceptor';
-import { VerifyBankAccountResponse } from 'src/lib/responses/paymentProviders.response';
-import { WithdrawalAccountResponse } from 'src/lib/responses/withdrawalAccount.response';
+import { VerifyBankAccountResponse } from 'src/dtos/responses/paymentProviders.response';
+import { WithdrawalAccountResponse } from 'src/dtos/responses/withdrawalAccount.response';
 import { AccessTokenAuthGuard } from 'src/modules/auth/guards/accessToken.guard';
 import { DecodedJwt } from 'src/types/auth';
 import { WithdrawalAccountsService } from './withdrawals.service';

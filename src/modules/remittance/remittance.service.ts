@@ -22,7 +22,7 @@ import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository'
 import {
   CreatePaymentLinkResponse,
   InitiateWithdrawalResponse,
-} from 'src/lib/responses/paymentProviders.response';
+} from 'src/dtos/responses/paymentProviders.response';
 import { Helpers } from 'src/lib/services/helpers';
 import { OrdersService } from '../orders/orders.service';
 

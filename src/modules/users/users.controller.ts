@@ -24,7 +24,7 @@ import { CustomOpenApiSuccessResponse } from 'src/lib/decorators/customOpenApiSu
 import { RequestUser } from 'src/lib/decorators/requestUser.docorator';
 import { ResponseMessage } from 'src/lib/decorators/responseMessage.decorator';
 import { ApiResponseInterceptor } from 'src/lib/interceptors/response.interceptor';
-import { UserInformationResponse } from 'src/lib/responses/users.response';
+import { UserInformationResponse } from 'src/dtos/responses/users.response';
 import { DecodedJwt } from 'src/types/auth';
 import { AccessTokenAuthGuard } from '../auth/guards/accessToken.guard';
 import { UsersService } from './users.service';

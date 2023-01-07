@@ -21,7 +21,7 @@ import { ApiResponseInterceptor } from 'src/lib/interceptors/response.intercepto
 import {
   CreatePaymentLinkResponse,
   InitiateWithdrawalResponse,
-} from 'src/lib/responses/paymentProviders.response';
+} from 'src/dtos/responses/paymentProviders.response';
 import { DecodedJwt } from 'src/types/auth';
 import { AccessTokenAuthGuard } from '../auth/guards/accessToken.guard';
 import { RemittanceService } from './remittance.service';

@@ -7,7 +7,7 @@ import {
   IPaymentProviderVerifiedTransferPayload,
   IVerifiedTransactionPayload,
 } from 'src/interfaces/iWebhookHandler';
-import { AuthUserSignupResponse } from 'src/lib/responses/auth.response';
+import { AuthUserSignupResponse } from 'src/dtos/responses/auth.response';
 import { MixPanelConfig } from 'src/types/metrics';
 
 @Injectable()

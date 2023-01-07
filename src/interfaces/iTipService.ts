@@ -3,7 +3,7 @@ import {
   EditTipLinkDto,
   TipLinksFilterDto,
 } from 'src/dtos/tips.dto';
-import { PaginationResponse } from 'src/lib/responses/pagination.response';
+import { PaginationResponse } from 'src/dtos/responses/pagination.response';
 import {
   CreateTipLinkResponse,
   TipLink,
@@ -11,7 +11,7 @@ import {
   TipLinkPreview,
   TipLinkTransaction,
   VerifiyTipLinkResponse,
-} from 'src/lib/responses/tips.response';
+} from 'src/dtos/responses/tips.response';
 
 export interface ITipService {
   /**

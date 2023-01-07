@@ -3,7 +3,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { CreateStoreDto } from 'src/dtos/stores.dto';
 import { GoogleCloudStorageRepository } from 'src/lib/repositories/mediaProcessor/gcloudStorage.repository';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
-import { CreateStoreResponse } from 'src/lib/responses/stores.response';
+import { CreateStoreResponse } from 'src/dtos/responses/stores.response';
 import { Helpers } from 'src/lib/services/helpers';
 import {
   MockConfigService,

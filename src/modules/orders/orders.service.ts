@@ -4,7 +4,7 @@ import { PinoLogger } from 'nestjs-pino';
 import { OrderItemDTO, StoreOrderDto } from 'src/dtos/orders.dto';
 import { IOrdersService } from 'src/interfaces/iOrdersService';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
-import { SaveOrderDetailsResponse } from 'src/lib/responses/orders.response';
+import { SaveOrderDetailsResponse } from 'src/dtos/responses/orders.response';
 
 @Injectable()
 export class OrdersService implements IOrdersService {

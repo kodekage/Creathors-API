@@ -30,7 +30,7 @@ import {
   AuthTokens,
   AuthUserSigninResponse,
   AuthUserSignupResponse,
-} from 'src/lib/responses/auth.response';
+} from 'src/dtos/responses/auth.response';
 import { DecodedJwt, JwtPayload } from 'src/types/auth';
 import { IJwtSecret } from 'src/interfaces/iJwtSecrets';
 import { NotificationService } from 'src/lib/services/notification.service';

@@ -29,7 +29,7 @@ import { RequestUser } from 'src/lib/decorators/requestUser.docorator';
 import { ResponseMessage } from 'src/lib/decorators/responseMessage.decorator';
 import { PaginationApiResponseInterceptor } from 'src/lib/interceptors/paginationResponse.interceptor';
 import { ApiResponseInterceptor } from 'src/lib/interceptors/response.interceptor';
-import { PaginationResponse } from 'src/lib/responses/pagination.response';
+import { PaginationResponse } from 'src/dtos/responses/pagination.response';
 import {
   CreateTipLinkResponse,
   PublicTipLinkTransaction,
@@ -38,7 +38,7 @@ import {
   TipLinkPreview,
   TipLinkTransaction,
   VerifiyTipLinkResponse,
-} from 'src/lib/responses/tips.response';
+} from 'src/dtos/responses/tips.response';
 import { DecodedJwt } from 'src/types/auth';
 import { AccessTokenAuthGuard } from '../auth/guards/accessToken.guard';
 import { TipsService } from './tips.service';

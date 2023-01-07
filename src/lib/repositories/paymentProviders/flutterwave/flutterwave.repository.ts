@@ -33,7 +33,7 @@ import {
   InitiateWithdrawalResponse,
   SupportedBanksResponse,
   VerifyBankAccountResponse,
-} from 'src/lib/responses/paymentProviders.response';
+} from 'src/dtos/responses/paymentProviders.response';
 
 @Injectable()
 export class FlutterwaveRepository implements IPaymentProvider {

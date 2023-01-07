@@ -4,14 +4,14 @@ import {
   StoreProductsFilterDto,
   StoresFilterDto,
 } from 'src/dtos/stores.dto';
-import { PaginationResponse } from 'src/lib/responses/pagination.response';
+import { PaginationResponse } from 'src/dtos/responses/pagination.response';
 import {
   CreateStoreProductResponse,
   CreateStoreResponse,
   GetStoresResponse,
   StoreDetailResponse,
   StoreProduct,
-} from 'src/lib/responses/stores.response';
+} from 'src/dtos/responses/stores.response';
 
 export interface IStoresService {
   /**

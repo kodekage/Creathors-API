@@ -7,7 +7,7 @@ import {
 } from 'src/dtos/users.dto';
 import { GoogleCloudStorageRepository } from 'src/lib/repositories/mediaProcessor/gcloudStorage.repository';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
-import { UserInformationResponse } from 'src/lib/responses/users.response';
+import { UserInformationResponse } from 'src/dtos/responses/users.response';
 import { DecodedJwt } from 'src/types/auth';
 import {
   MockMediaProcessor,

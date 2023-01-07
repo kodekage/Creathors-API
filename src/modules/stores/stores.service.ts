@@ -12,7 +12,7 @@ import { IServiceUrlsConfiguration } from 'src/interfaces/iServiceUrlsConfigurat
 import { IStoresService } from 'src/interfaces/iStoresService';
 import { GoogleCloudStorageRepository } from 'src/lib/repositories/mediaProcessor/gcloudStorage.repository';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
-import { PaginationResponse } from 'src/lib/responses/pagination.response';
+import { PaginationResponse } from 'src/dtos/responses/pagination.response';
 import {
   CreateStoreProductResponse,
   CreateStoreResponse,
@@ -22,7 +22,7 @@ import {
   StoreDetailResponse,
   StoreProduct,
   StoreProductDetails,
-} from 'src/lib/responses/stores.response';
+} from 'src/dtos/responses/stores.response';
 import { Helpers } from 'src/lib/services/helpers';
 
 @Injectable()
