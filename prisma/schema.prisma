@@ -294,6 +294,7 @@ model ProductFiles {
 model StoreOrder {
   id               String      @id @default(uuid())
   status           OrderStatus
+  reference        String      @unique @db.VarChar(50)
   totalOrderAmount Decimal
   currency         String      @db.VarChar(4)
   createdAt        DateTime    @default(now())

@@ -5,6 +5,7 @@ import { OrderItemDTO, StoreOrderDto } from 'src/dtos/orders.dto';
 import { IOrdersService } from 'src/interfaces/iOrdersService';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
 import { SaveOrderDetailsResponse } from 'src/dtos/responses/orders.response';
+import { Helpers } from 'src/lib/services/helpers';
 
 @Injectable()
 export class OrdersService implements IOrdersService {
@@ -13,6 +14,7 @@ export class OrdersService implements IOrdersService {
   constructor(
     private prismaRepository: PrismaRepository,
     private logger: PinoLogger,
+    private helper: Helpers,
   ) {
     this.logContext = (functionName: string): string => {
       return `orders-service.${functionName}`;
@@ -50,6 +52,7 @@ export class OrdersService implements IOrdersService {
     const storeOrder = await this.prismaRepository.storeOrder.create({
       data: {
         status: OrderStatus.CREATED,
+        reference: this.helper.generateTransactionReference(),
         totalOrderAmount: orderTotal,
         currency: store.currency.code,
         storeId: store.id,

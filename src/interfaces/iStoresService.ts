@@ -1,6 +1,7 @@
 import {
   CreateStoreDto,
   CreateStoreProductDto,
+  StoreOrdersFilterDto,
   StoreProductsFilterDto,
   StoresFilterDto,
 } from 'src/dtos/stores.dto';
@@ -12,6 +13,7 @@ import {
   StoreDetailResponse,
   StoreProduct,
 } from 'src/dtos/responses/stores.response';
+import { GetStoreOrdersResponse } from 'src/dtos/responses/orders.response';
 
 export interface IStoresService {
   /**
@@ -74,4 +76,9 @@ export interface IStoresService {
    * @param productId
    */
   deleteStoreProduct(productId: string): Promise<null>;
+
+  getStoreOrders(
+    storeId: string,
+    filter: StoreOrdersFilterDto,
+  ): Promise<PaginationResponse<GetStoreOrdersResponse[]>>;
 }

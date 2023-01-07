@@ -20,6 +20,7 @@ import {
   CreateStoreDto,
   CreateStoreProductDto,
   CreateStoreProductParamDto,
+  StoreOrdersFilterDto,
   StoreProductIdDto,
   StoreProductsFilterDto,
   StoresFilterDto,
@@ -47,6 +48,7 @@ import {
 import { DecodedJwt } from 'src/types/auth';
 import { AccessTokenAuthGuard } from '../auth/guards/accessToken.guard';
 import { StoresService } from './stores.service';
+import { GetStoreOrdersResponse } from 'src/dtos/responses/orders.response';
 
 @Controller('stores')
 @ApiTags('Stores')
@@ -59,6 +61,7 @@ import { StoresService } from './stores.service';
   StoreProductDetails,
   PublicStoreDetailResponse,
   PublicStoreProducts,
+  GetStoreOrdersResponse,
 )
 @Controller('stores')
 export class StoresController {
@@ -219,5 +222,18 @@ export class StoresController {
     @Query() query: StoreProductIdDto,
   ): Promise<null> {
     return this.storesService.deleteStoreProduct(query.productId);
+  }
+
+  @Get(':storeId/orders')
+  @ResponseMessage(Constants.StoreOrdersMessage)
+  @UseGuards(AccessTokenAuthGuard)
+  @HttpCode(HttpStatus.OK)
+  @CustomPaginationOpenApiSuccessResponse(GetStoreOrdersResponse)
+  @UseInterceptors(PaginationApiResponseInterceptor)
+  public getUserTipLinks(
+    @Param() param: { storeId: string },
+    @Query() filter: StoreOrdersFilterDto,
+  ): Promise<PaginationResponse<GetStoreOrdersResponse[]>> {
+    return this.storesService.getStoreOrders(param.storeId, filter);
   }
 }

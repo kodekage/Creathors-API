@@ -4,6 +4,7 @@ import { Prisma, Status } from '@prisma/client';
 import {
   CreateStoreDto,
   CreateStoreProductDto,
+  StoreOrdersFilterDto,
   // EditStoreProductDetails,
   StoreProductsFilterDto,
   StoresFilterDto,
@@ -24,6 +25,7 @@ import {
   StoreProductDetails,
 } from 'src/dtos/responses/stores.response';
 import { Helpers } from 'src/lib/services/helpers';
+import { GetStoreOrdersResponse } from 'src/dtos/responses/orders.response';
 
 @Injectable()
 export class StoresService implements IStoresService {
@@ -402,5 +404,44 @@ export class StoresService implements IStoresService {
     });
 
     return null;
+  }
+
+  public async getStoreOrders(
+    storeId: string,
+    filter: StoreOrdersFilterDto,
+  ): Promise<PaginationResponse<GetStoreOrdersResponse[]>> {
+    const pageNumber = this.helper.setPaginationPageNumber(filter?.pageNumber);
+    const pageSize = this.helper.setPaginationPageSize(filter?.pageSize);
+
+    const [count, result] = await this.prismaRepository.$transaction([
+      this.prismaRepository.storeOrder.count({
+        where: {
+          storeId,
+        },
+      }),
+      this.prismaRepository.storeOrder.findMany({
+        skip: this.helper.getPaginationOffset(pageNumber, pageSize),
+        take: pageSize,
+        where: {
+          storeId,
+        },
+        orderBy: { createdAt: 'desc' },
+        include: { customer: true },
+      }),
+    ]);
+
+    const data = result.map((order) => ({
+      id: order.id,
+      orderReference: order.reference,
+      customerName: order.customer.name,
+      orderDate: order.createdAt,
+      totalOrderAmount: order.totalOrderAmount.toNumber(),
+      orderStatus: order.status,
+      productName: '',
+    }));
+
+    console.log('\n\n', { data, count }, '\n\n');
+
+    return { data, count };
   }
 }
