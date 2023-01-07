@@ -4,7 +4,7 @@ import {
   UserNotificationPreferenceDto,
   EditUserNotificationPreferenceDto,
 } from 'src/dtos/users.dto';
-import { UserInformationResponse } from 'src/lib/responses/users.response';
+import { UserInformationResponse } from 'src/dtos/responses/users.response';
 
 /**
  * Driver port for the UsersController adapter

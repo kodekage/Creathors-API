@@ -1,6 +1,6 @@
 import { WithdrawalAccountDto } from 'src/dtos/account.dto';
-import { VerifyBankAccountResponse } from 'src/lib/responses/paymentProviders.response';
-import { WithdrawalAccountResponse } from 'src/lib/responses/withdrawalAccount.response';
+import { VerifyBankAccountResponse } from 'src/dtos/responses/paymentProviders.response';
+import { WithdrawalAccountResponse } from 'src/dtos/responses/withdrawalAccount.response';
 
 export interface IWithdrawalAccountsService {
   /**

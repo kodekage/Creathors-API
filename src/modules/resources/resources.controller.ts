@@ -12,8 +12,8 @@ import { Constants } from 'src/lib/constants';
 import { CustomOpenApiSuccessResponse } from 'src/lib/decorators/customOpenApiSuccessResponse.decorator';
 import { ResponseMessage } from 'src/lib/decorators/responseMessage.decorator';
 import { ApiResponseInterceptor } from 'src/lib/interceptors/response.interceptor';
-import { SupportedBanksResponse } from 'src/lib/responses/paymentProviders.response';
-import { CurrencyResponse } from 'src/lib/responses/resources.response';
+import { SupportedBanksResponse } from 'src/dtos/responses/paymentProviders.response';
+import { CurrencyResponse } from 'src/dtos/responses/resources.response';
 import { ResourcesService } from './resources.service';
 
 @Controller('resources')

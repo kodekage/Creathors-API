@@ -109,3 +109,5 @@ export class StoreProductsFilterDto extends PaginationFilterDto {
   @ApiProperty({ description: 'Store product search name' })
   public readonly search?: string;
 }
+
+export class StoreOrdersFilterDto extends PaginationFilterDto {}

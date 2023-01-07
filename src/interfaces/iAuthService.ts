@@ -12,7 +12,7 @@ import {
   AuthTokens,
   AuthUserSigninResponse,
   AuthUserSignupResponse,
-} from 'src/lib/responses/auth.response';
+} from 'src/dtos/responses/auth.response';
 import { DecodedJwt } from 'src/types/auth';
 
 /**

@@ -5,7 +5,7 @@ import {
   InitiateWithdrawalResponse,
   SupportedBanksResponse,
   VerifyBankAccountResponse,
-} from 'src/lib/responses/paymentProviders.response';
+} from 'src/dtos/responses/paymentProviders.response';
 import { IPaymentProviderVerifiedTransactionPayload } from './iWebhookHandler';
 
 export interface IPaymentPlan {

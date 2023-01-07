@@ -20,6 +20,7 @@ import {
   CreateStoreDto,
   CreateStoreProductDto,
   CreateStoreProductParamDto,
+  StoreOrdersFilterDto,
   StoreProductIdDto,
   StoreProductsFilterDto,
   StoresFilterDto,
@@ -33,7 +34,7 @@ import { RequestUser } from 'src/lib/decorators/requestUser.docorator';
 import { ResponseMessage } from 'src/lib/decorators/responseMessage.decorator';
 import { PaginationApiResponseInterceptor } from 'src/lib/interceptors/paginationResponse.interceptor';
 import { ApiResponseInterceptor } from 'src/lib/interceptors/response.interceptor';
-import { PaginationResponse } from 'src/lib/responses/pagination.response';
+import { PaginationResponse } from 'src/dtos/responses/pagination.response';
 import {
   CreateStoreProductResponse,
   CreateStoreResponse,
@@ -43,11 +44,14 @@ import {
   StoreDetailResponse,
   StoreProduct,
   StoreProductDetails,
-} from 'src/lib/responses/stores.response';
+} from 'src/dtos/responses/stores.response';
 import { DecodedJwt } from 'src/types/auth';
 import { AccessTokenAuthGuard } from '../auth/guards/accessToken.guard';
 import { StoresService } from './stores.service';
+import { GetStoreOrdersResponse } from 'src/dtos/responses/orders.response';
+import { SkipThrottle } from '@nestjs/throttler';
 
+@SkipThrottle()
 @Controller('stores')
 @ApiTags('Stores')
 @ApiExtraModels(
@@ -59,6 +63,7 @@ import { StoresService } from './stores.service';
   StoreProductDetails,
   PublicStoreDetailResponse,
   PublicStoreProducts,
+  GetStoreOrdersResponse,
 )
 @Controller('stores')
 export class StoresController {
@@ -219,5 +224,18 @@ export class StoresController {
     @Query() query: StoreProductIdDto,
   ): Promise<null> {
     return this.storesService.deleteStoreProduct(query.productId);
+  }
+
+  @Get(':storeId/orders')
+  @ResponseMessage(Constants.StoreOrdersMessage)
+  @UseGuards(AccessTokenAuthGuard)
+  @HttpCode(HttpStatus.OK)
+  @CustomPaginationOpenApiSuccessResponse(GetStoreOrdersResponse)
+  @UseInterceptors(PaginationApiResponseInterceptor)
+  public getUserTipLinks(
+    @Param() param: { storeId: string },
+    @Query() filter: StoreOrdersFilterDto,
+  ): Promise<PaginationResponse<GetStoreOrdersResponse[]>> {
+    return this.storesService.getStoreOrders(param.storeId, filter);
   }
 }

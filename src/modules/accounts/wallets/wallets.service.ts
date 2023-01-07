@@ -3,11 +3,11 @@ import { PinoLogger } from 'nestjs-pino';
 import { WalletTransactionsFilterDto } from 'src/dtos/wallets.dto';
 import { IWalletService } from 'src/interfaces/iWalletService';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
-import { PaginationResponse } from 'src/lib/responses/pagination.response';
+import { PaginationResponse } from 'src/dtos/responses/pagination.response';
 import {
   GetWalletResponse,
   WalletTransaction,
-} from 'src/lib/responses/wallet.response';
+} from 'src/dtos/responses/wallet.response';
 import { Helpers } from 'src/lib/services/helpers';
 
 @Injectable()

@@ -14,7 +14,7 @@ import {
   TipLinkPreview,
   TipLinkTransaction,
   VerifiyTipLinkResponse,
-} from 'src/lib/responses/tips.response';
+} from 'src/dtos/responses/tips.response';
 import {
   MockHelpers,
   MockMixPanelRepository,
@@ -24,7 +24,7 @@ import {
 import { TipsController } from './tips.controller';
 import { TipsService } from './tips.service';
 import { Status } from '@prisma/client';
-import { PaginationResponse } from 'src/lib/responses/pagination.response';
+import { PaginationResponse } from 'src/dtos/responses/pagination.response';
 import { MixpanelRepository } from 'src/lib/repositories/metrics/mixpanel.repository';
 
 describe('TipsController', () => {

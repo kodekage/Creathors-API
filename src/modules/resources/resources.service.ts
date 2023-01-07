@@ -5,8 +5,8 @@ import { PaymentHandlerFactory } from 'src/factories/paymentHandler';
 import { IPaymentProvider } from 'src/interfaces/iPaymentProvider';
 import { iResourcesServices } from 'src/interfaces/iResourcesService';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
-import { SupportedBanksResponse } from 'src/lib/responses/paymentProviders.response';
-import { CurrencyResponse } from 'src/lib/responses/resources.response';
+import { SupportedBanksResponse } from 'src/dtos/responses/paymentProviders.response';
+import { CurrencyResponse } from 'src/dtos/responses/resources.response';
 
 @Injectable()
 export class ResourcesService implements iResourcesServices {

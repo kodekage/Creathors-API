@@ -5,7 +5,7 @@ import { CreateTipRemittanceLinkDto } from 'src/dtos/remittance.dto';
 import { PaymentHandlerFactory } from 'src/factories/paymentHandler';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
 import { RemittanceQueueRepository } from 'src/lib/repositories/queue/queue.repository';
-import { CreatePaymentLinkResponse } from 'src/lib/responses/paymentProviders.response';
+import { CreatePaymentLinkResponse } from 'src/dtos/responses/paymentProviders.response';
 import { Helpers } from 'src/lib/services/helpers';
 import {
   MockConfigService,

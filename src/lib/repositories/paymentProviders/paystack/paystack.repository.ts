@@ -34,7 +34,7 @@ import {
   CreatePaymentLinkResponse,
   CreatePaymentPlanResponse,
   InitiateWithdrawalResponse,
-} from 'src/lib/responses/paymentProviders.response';
+} from 'src/dtos/responses/paymentProviders.response';
 
 @Injectable()
 export class PaystackRepository implements IPaymentProvider {

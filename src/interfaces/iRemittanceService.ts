@@ -6,7 +6,7 @@ import {
 import {
   CreatePaymentLinkResponse,
   InitiateWithdrawalResponse,
-} from 'src/lib/responses/paymentProviders.response';
+} from 'src/dtos/responses/paymentProviders.response';
 
 export interface IRemittanceService {
   /**

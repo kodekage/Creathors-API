@@ -4,6 +4,7 @@ import { Prisma, Status } from '@prisma/client';
 import {
   CreateStoreDto,
   CreateStoreProductDto,
+  StoreOrdersFilterDto,
   // EditStoreProductDetails,
   StoreProductsFilterDto,
   StoresFilterDto,
@@ -12,7 +13,7 @@ import { IServiceUrlsConfiguration } from 'src/interfaces/iServiceUrlsConfigurat
 import { IStoresService } from 'src/interfaces/iStoresService';
 import { GoogleCloudStorageRepository } from 'src/lib/repositories/mediaProcessor/gcloudStorage.repository';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
-import { PaginationResponse } from 'src/lib/responses/pagination.response';
+import { PaginationResponse } from 'src/dtos/responses/pagination.response';
 import {
   CreateStoreProductResponse,
   CreateStoreResponse,
@@ -22,8 +23,9 @@ import {
   StoreDetailResponse,
   StoreProduct,
   StoreProductDetails,
-} from 'src/lib/responses/stores.response';
+} from 'src/dtos/responses/stores.response';
 import { Helpers } from 'src/lib/services/helpers';
+import { GetStoreOrdersResponse } from 'src/dtos/responses/orders.response';
 
 @Injectable()
 export class StoresService implements IStoresService {
@@ -304,10 +306,14 @@ export class StoresService implements IStoresService {
   public async getPublicStoreDetail(
     uniqueId: string,
   ): Promise<PublicStoreDetailResponse> {
-    const store = await this.prismaRepository.store.findFirst({
-      where: { uniqueId },
-      include: { user: true, currency: true },
-    });
+    const store = await this.prismaRepository.store
+      .findFirstOrThrow({
+        where: { uniqueId },
+        include: { user: true, currency: true },
+      })
+      .catch((error) => {
+        throw new BadRequestException(error);
+      });
 
     return {
       currency: store.currency.code,
@@ -402,5 +408,44 @@ export class StoresService implements IStoresService {
     });
 
     return null;
+  }
+
+  public async getStoreOrders(
+    storeId: string,
+    filter: StoreOrdersFilterDto,
+  ): Promise<PaginationResponse<GetStoreOrdersResponse[]>> {
+    const pageNumber = this.helper.setPaginationPageNumber(filter?.pageNumber);
+    const pageSize = this.helper.setPaginationPageSize(filter?.pageSize);
+
+    const [count, result] = await this.prismaRepository.$transaction([
+      this.prismaRepository.storeOrder.count({
+        where: {
+          storeId,
+        },
+      }),
+      this.prismaRepository.storeOrder.findMany({
+        skip: this.helper.getPaginationOffset(pageNumber, pageSize),
+        take: pageSize,
+        where: {
+          storeId,
+        },
+        orderBy: { createdAt: 'desc' },
+        include: { customer: true },
+      }),
+    ]);
+
+    const data = result.map((order) => ({
+      id: order.id,
+      orderReference: order.reference,
+      customerName: order.customer.name,
+      orderDate: order.createdAt,
+      totalOrderAmount: order.totalOrderAmount.toNumber(),
+      orderStatus: order.status,
+      productName: '',
+    }));
+
+    console.log('\n\n', { data, count }, '\n\n');
+
+    return { data, count };
   }
 }

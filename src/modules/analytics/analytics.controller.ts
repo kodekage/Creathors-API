@@ -12,7 +12,7 @@ import { CustomOpenApiSuccessResponse } from 'src/lib/decorators/customOpenApiSu
 import { RequestUser } from 'src/lib/decorators/requestUser.docorator';
 import { ResponseMessage } from 'src/lib/decorators/responseMessage.decorator';
 import { ApiResponseInterceptor } from 'src/lib/interceptors/response.interceptor';
-import { UserAnalyticsResponse } from 'src/lib/responses/analytics.response';
+import { UserAnalyticsResponse } from 'src/dtos/responses/analytics.response';
 import { DecodedJwt } from 'src/types/auth';
 import { AccessTokenAuthGuard } from '../auth/guards/accessToken.guard';
 import { AnalyticsService } from './analytics.service';

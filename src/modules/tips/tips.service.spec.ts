@@ -9,7 +9,7 @@ import {
   TipLinkPreview,
   TipLinkTransaction,
   VerifiyTipLinkResponse,
-} from 'src/lib/responses/tips.response';
+} from 'src/dtos/responses/tips.response';
 import {
   MockHelpers,
   MockMixPanelRepository,
@@ -19,7 +19,7 @@ import {
 import { TipsService } from './tips.service';
 import { BadRequestException } from '@nestjs/common';
 import { Prisma, Status } from '@prisma/client';
-import { PaginationResponse } from 'src/lib/responses/pagination.response';
+import { PaginationResponse } from 'src/dtos/responses/pagination.response';
 import { MixpanelRepository } from 'src/lib/repositories/metrics/mixpanel.repository';
 
 describe('TipsService', () => {

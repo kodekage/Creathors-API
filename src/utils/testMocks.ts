@@ -2,7 +2,7 @@ import { createMock } from '@golevelup/ts-jest';
 import { PinoLogger } from 'nestjs-pino';
 import { ExecutionContext } from '@nestjs/common';
 import { DecodedJwt } from 'src/types/auth';
-import { WithdrawalAccountResponse } from 'src/lib/responses/withdrawalAccount.response';
+import { WithdrawalAccountResponse } from 'src/dtos/responses/withdrawalAccount.response';
 
 export const MockPrismaService = {
   $transaction: jest.fn().mockResolvedValue([]),
