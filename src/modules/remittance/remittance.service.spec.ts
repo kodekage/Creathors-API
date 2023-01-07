@@ -10,12 +10,14 @@ import { Helpers } from 'src/lib/services/helpers';
 import {
   MockConfigService,
   MockHelpers,
+  MockOrderService,
   MockPaymentHandlerFactory,
   MockPaymentProvider,
   MockPinoLogger,
   MockPrismaService,
   MockRemittanceQueueRepository,
 } from 'src/utils/testMocks';
+import { OrdersService } from '../orders/orders.service';
 import { RemittanceService } from './remittance.service';
 
 describe('RemittanceService', () => {
@@ -33,6 +35,10 @@ describe('RemittanceService', () => {
         {
           provide: RemittanceQueueRepository,
           useValue: MockRemittanceQueueRepository,
+        },
+        {
+          provide: OrdersService,
+          useValue: MockOrderService,
         },
       ],
     }).compile();

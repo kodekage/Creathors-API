@@ -14,7 +14,9 @@ import {
   MockHelpers,
   MockRemittanceQueueRepository,
   MockPaymentHandlerFactory,
+  MockOrderService,
 } from 'src/utils/testMocks';
+import { OrdersService } from '../orders/orders.service';
 import { RemittanceController } from './remittance.controller';
 import { RemittanceService } from './remittance.service';
 
@@ -35,6 +37,10 @@ describe('RemittanceController', () => {
         {
           provide: RemittanceQueueRepository,
           useValue: MockRemittanceQueueRepository,
+        },
+        {
+          provide: OrdersService,
+          useValue: MockOrderService,
         },
       ],
     }).compile();

@@ -222,3 +222,7 @@ export const MockMixPanelRepository = {
   trackUnsuccessfulUserWithdrawals: jest.fn().mockResolvedValue(null),
   trackCreatedTipLink: jest.fn().mockResolvedValue(null),
 };
+
+export const MockOrderService = {
+  saveOrderDetails: jest.fn().mockResolvedValue(null),
+};
