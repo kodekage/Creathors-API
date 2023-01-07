@@ -2,6 +2,7 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Prisma, TipTransactionStatus, WithdrawalStatus } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
+import { StoreOrderDto } from 'src/dtos/orders.dto';
 import {
   CreateTipRemittanceLinkDto,
   InitiatePaymentDTO,
@@ -23,6 +24,7 @@ import {
   InitiateWithdrawalResponse,
 } from 'src/lib/responses/paymentProviders.response';
 import { Helpers } from 'src/lib/services/helpers';
+import { OrdersService } from '../orders/orders.service';
 
 @Injectable()
 export class RemittanceService implements IRemittanceService {
@@ -32,6 +34,7 @@ export class RemittanceService implements IRemittanceService {
     private prismaRepository: PrismaRepository,
     private paymentHandler: PaymentHandlerFactory,
     private configService: ConfigService,
+    private ordersService: OrdersService,
     private helper: Helpers,
   ) {
     this.paymentProvider = this.paymentHandler.findOne(
@@ -132,6 +135,48 @@ export class RemittanceService implements IRemittanceService {
     }
 
     return result;
+  }
+
+  public async generateStoreOrderPaymentLink(
+    data: StoreOrderDto,
+  ): Promise<CreatePaymentLinkResponse> {
+    const order = await this.ordersService.saveOrderDetails(data);
+
+    const storeServiceUrl =
+      this.configService.get<IServiceUrlsConfiguration>(
+        'serviceUrlConfig',
+      ).storeServiceUrl;
+    const storeUrl = `${storeServiceUrl}/${data.storeUniqueId}`;
+
+    const paymentLinkPayload: InitiatePaymentDTO = {
+      transactionReference: this.helper.generateTransactionReference(),
+      amount: order.orderTotalAmout,
+      creathor: { username: order.creathorUserName },
+      customer: {
+        name: `${data.customer.firstName} ${data.customer.lastName}`,
+        email: data.customer.email,
+      },
+      currency: order.currency,
+      redirectUrl: storeUrl,
+    };
+
+    const transaction = {
+      amount: new Prisma.Decimal(order.orderTotalAmout),
+      status: TipTransactionStatus.INITIATED, // TODO: rename tip transaction to something more generic
+      storeOrderId: order.storeOrderId,
+      reference: paymentLinkPayload.transactionReference,
+    };
+
+    const result = await this.paymentProvider.createStoreOrderPaymentLink(
+      paymentLinkPayload,
+      order.storeId,
+    );
+
+    await this.prismaRepository.storeTransactions.create({
+      data: { ...transaction },
+    });
+
+    return { link: result.link };
   }
 
   public async initiateUserWithdrawal(

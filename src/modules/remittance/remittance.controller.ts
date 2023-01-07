@@ -8,6 +8,7 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { ApiExtraModels, ApiTags } from '@nestjs/swagger';
+import { StoreOrderDto } from 'src/dtos/orders.dto';
 import {
   CreateTipRemittanceLinkDto,
   InitiateWithdrawalDto,
@@ -42,8 +43,18 @@ export class RemittanceController {
     return this.remittanceService.generateTipPaymentLink(body);
   }
 
+  @Post('payment-links/store-orders')
+  @ResponseMessage(Constants.GetStoreOrderPaymentLinkMessage)
+  @HttpCode(HttpStatus.CREATED)
+  @CustomOpenApiSuccessResponse(CreatePaymentLinkResponse, HttpStatus.CREATED)
+  public getStoreOrderPaymentLink(
+    @Body() body: StoreOrderDto,
+  ): Promise<CreatePaymentLinkResponse> {
+    return this.remittanceService.generateStoreOrderPaymentLink(body);
+  }
+
   @Post('withdrawals')
-  @ResponseMessage(Constants.GetTipPaymentLinkMessage)
+  @ResponseMessage(Constants.SuccessfulWithdrawalMessages)
   @HttpCode(HttpStatus.OK)
   @CustomOpenApiSuccessResponse(InitiateWithdrawalResponse, HttpStatus.OK)
   @UseGuards(AccessTokenAuthGuard)

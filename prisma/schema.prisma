@@ -3,7 +3,7 @@
 
 generator client {
   provider        = "prisma-client-js"
-  previewFeatures = ["referentialIntegrity", "fullTextSearch", "interactiveTransactions"]
+  previewFeatures = ["fullTextSearch"]
 }
 
 datasource db {

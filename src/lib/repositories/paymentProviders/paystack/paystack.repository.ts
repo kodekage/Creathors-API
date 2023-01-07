@@ -172,6 +172,52 @@ export class PaystackRepository implements IPaymentProvider {
     }
   }
 
+  public async createStoreOrderPaymentLink(
+    data: InitiatePaymentDTO,
+    storeId: string,
+  ): Promise<CreatePaymentLinkResponse> {
+    try {
+      const payload: IPaystackCheckoutPayload = {
+        reference: data.transactionReference,
+        amount: String(data.amount * 100),
+        email: data.customer.email,
+        currency: data.currency,
+        callback_url: data.redirectUrl,
+        metadata: {
+          trnx: {
+            transaction_type: TransactionTypes.STORE,
+            creathor_username: data.creathor.username,
+            store_link_id: storeId,
+          },
+          customer: data.customer,
+        },
+      };
+
+      const response = await this.httpService
+        .post('/transaction/initialize', payload, this.requestConfig())
+        .toPromise();
+
+      this.logger.debug(
+        {
+          method: this.logContext('createStoreOrderPaymentLink'),
+          payment: response.data,
+        },
+        'Payment link generated',
+      );
+
+      return { link: response.data.data.authorization_url };
+    } catch (error) {
+      this.logger.error(
+        {
+          method: this.logContext('createStoreOrderPaymentLink'),
+          error,
+        },
+        'Could not generate payment link',
+      );
+      throw new BadRequestException(error);
+    }
+  }
+
   public async createTipPaymentLink(
     data: InitiatePaymentDTO,
     tipLinkId: string,

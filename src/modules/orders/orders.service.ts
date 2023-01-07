@@ -1,4 +1,87 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
+import { OrderStatus } from '@prisma/client';
+import { PinoLogger } from 'nestjs-pino';
+import { OrderItemDTO, StoreOrderDto } from 'src/dtos/orders.dto';
+import { IOrdersService } from 'src/interfaces/iOrdersService';
+import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
+import { SaveOrderDetailsResponse } from 'src/lib/responses/orders.response';
 
 @Injectable()
-export class OrdersService {}
+export class OrdersService implements IOrdersService {
+  private readonly logContext: (functionName: string) => string;
+
+  constructor(
+    private prismaRepository: PrismaRepository,
+    private logger: PinoLogger,
+  ) {
+    this.logContext = (functionName: string): string => {
+      return `orders-service.${functionName}`;
+    };
+  }
+
+  public async saveOrderDetails(
+    order: StoreOrderDto,
+  ): Promise<SaveOrderDetailsResponse> {
+    const store = await this.prismaRepository.store
+      .findFirstOrThrow({
+        where: { uniqueId: order.storeUniqueId },
+        include: { user: true, currency: true },
+      })
+      .catch((error) => {
+        this.logger.error(
+          { method: this.logContext('saveOrderDetails') },
+          'Store not found',
+        );
+        throw new BadRequestException(error);
+      });
+    const orderTotal = this.getOrderTotal(order.orderItems);
+
+    const customer = await this.prismaRepository.customer.upsert({
+      where: { email: order.customer.email },
+      update: {},
+      create: {
+        email: order.customer.email,
+        name: `${order.customer.firstName} ${order.customer.lastName}`,
+        phoneNumber: order.customer.phone,
+      },
+      select: { id: true },
+    });
+
+    const storeOrder = await this.prismaRepository.storeOrder.create({
+      data: {
+        status: OrderStatus.CREATED,
+        totalOrderAmount: orderTotal,
+        currency: store.currency.code,
+        storeId: store.id,
+        customerId: customer.id,
+        StoreOrderItem: {
+          createMany: {
+            data: order.orderItems.map((item) => ({
+              quantity: item.quantity,
+              unitPrice: item.price,
+              storeProductUniqueId: item.productUniqueId,
+            })),
+          },
+        },
+      },
+    });
+
+    return {
+      orderTotalAmout: orderTotal,
+      storeId: store.id,
+      currency: store.currency.code,
+      creathorUserName: store.user.userName,
+      storeOrderId: storeOrder.id,
+    };
+  }
+
+  private getOrderTotal(orderItems: OrderItemDTO[]): number {
+    // TODO: handle properly to avoid floating point problem
+    const orderTotal = orderItems.reduce(
+      (prev, cur) => prev + cur.quantity * cur.price,
+      0,
+    );
+
+    return orderTotal;
+  }
+}

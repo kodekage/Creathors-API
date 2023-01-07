@@ -1,5 +1,6 @@
 import { StoreOrderDto } from 'src/dtos/orders.dto';
+import { SaveOrderDetailsResponse } from 'src/lib/responses/orders.response';
 
 export interface IOrdersService {
-  processStoreOrder(order: StoreOrderDto): Promise<any>;
+  saveOrderDetails(order: StoreOrderDto): Promise<SaveOrderDetailsResponse>;
 }
