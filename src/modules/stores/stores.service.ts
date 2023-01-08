@@ -444,8 +444,6 @@ export class StoresService implements IStoresService {
       productName: '',
     }));
 
-    console.log('\n\n', { data, count }, '\n\n');
-
     return { data, count };
   }
 }
