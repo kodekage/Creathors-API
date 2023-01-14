@@ -182,7 +182,7 @@ export class PaystackRepository implements IPaymentProvider {
         amount: String(data.amount * 100),
         email: data.customer.email,
         currency: data.currency,
-        callback_url: data.redirectUrl,
+        callback_url: `${data.redirectUrl}?status=successful`,
         metadata: {
           trnx: {
             transaction_type: TransactionTypes.STORE,
@@ -228,7 +228,7 @@ export class PaystackRepository implements IPaymentProvider {
         amount: String(data.amount * 100),
         email: data.customer.email,
         currency: data.currency,
-        callback_url: data.redirectUrl,
+        callback_url: `${data.redirectUrl}?status=successful`,
         metadata: {
           trnx: {
             transaction_type: TransactionTypes.TIPS,
