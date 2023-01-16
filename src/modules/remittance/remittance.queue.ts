@@ -36,6 +36,33 @@ export class RemittanceConsumer {
     // service charge is 5% of the tip ammount
     const serviceCharge = job.data.amount * 0.05;
 
+    return await this.resolvePayment(wallet, job, serviceCharge);
+  }
+
+  @Process('pendingOrderPayment')
+  public async processPendingOrderPayments(job: Job<IPendingTipMetaData>) {
+    this.logger.debug(
+      {
+        method: this.logContext('processPendingOrderPayments'),
+        job,
+      },
+      'Settling outstanding user order payment',
+    );
+    const wallet = await this.prismaRepository.userWallet.findFirst({
+      where: { id: job.data.walletId, userId: job.data.userId },
+    });
+
+    // service charge is 4% of the tip amount + NGN 50
+    const serviceCharge = job.data.amount * 0.04 + 50;
+
+    return await this.resolvePayment(wallet, job, serviceCharge);
+  }
+
+  private async resolvePayment(
+    wallet: any,
+    job: Job<IPendingTipMetaData>,
+    serviceCharge: number,
+  ) {
     const pendingBalance = wallet.pendingBalance.toNumber();
     const debitPendingBalance = this.helpers.debitUser(
       pendingBalance,

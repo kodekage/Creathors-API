@@ -8,6 +8,7 @@ import {
   IMailerService,
   IMailGunConfig,
 } from '../../../interfaces/iMailerService';
+import { IMailgunInvoiceTemplateVariables } from '../../../interfaces/iNotificationService';
 
 @Injectable()
 export class MailgunRepository implements IMailerService {
@@ -112,6 +113,39 @@ export class MailgunRepository implements IMailerService {
     this.logger.debug(
       {
         method: this.logContext('sendEmail'),
+        response,
+      },
+      'Mailgun Response',
+    );
+  }
+
+  public async sendTransactionEmail(
+    receiverEmail: string,
+    subject: string,
+    message: IMailgunInvoiceTemplateVariables,
+  ) {
+    const response = await this.transporter.messages
+      .create(this.domain, {
+        from: `Creathor <${this.adminEmail}>`,
+        to: receiverEmail,
+        subject: subject,
+        template: 'invoice_template',
+        'h:X-Mailgun-Variables': JSON.stringify(message),
+      })
+      .catch((error) => {
+        this.logger.error(
+          {
+            method: this.logContext('sendTransactionEmail'),
+            error,
+          },
+          'Mailgun Error',
+        );
+        throw new BadRequestException(error);
+      });
+
+    this.logger.debug(
+      {
+        method: this.logContext('sendTransactionEmail'),
         response,
       },
       'Mailgun Response',

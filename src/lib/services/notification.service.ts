@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { MailgunRepository } from '../repositories/mailer/mailgun.repository';
+import { IMailgunInvoiceTemplateVariables } from '../../interfaces/iNotificationService';
 
 @Injectable()
 export class NotificationService {
@@ -40,6 +41,83 @@ export class NotificationService {
       'Tip received 🎉',
       mailMessage,
       receiverName,
+    );
+  }
+
+  public async sendUserSuccessfulStoreOrderPaymentNotification(
+    receiverEmail: string,
+    receiverName: string,
+    payload: {
+      amount: number;
+      transactionReference: string;
+      storeName: string;
+      customerPhone: string;
+      paymentDate: Date;
+    },
+  ) {
+    const openingMessages: string[] = [
+      'You’ve made a new sale on your Creathor Shop - [storename]. Here are the details of this sale;',
+    ];
+    const closingMessages: string[] = ['Thank you for choosing Creathor.'];
+
+    const mailMessage: IMailgunInvoiceTemplateVariables = {
+      receiverName,
+      openingMessages,
+      closingMessages,
+      transactionDetails: {
+        Store: payload.storeName,
+        Amount: payload.amount.toLocaleString(),
+        'Transaction Reference': payload.transactionReference,
+        'Payment Date': payload.paymentDate.toDateString(),
+        'Customer Phone': payload.customerPhone,
+      },
+    };
+
+    await this.emailService.sendTransactionEmail(
+      receiverEmail,
+      'You Just Made a Sale on Creathor 🎉',
+      mailMessage,
+    );
+  }
+
+  public async sendCustomerSuccessfulStoreOrderPaymentNotification(
+    receiverEmail: string,
+    receiverName: string,
+    payload: {
+      amount: number;
+      transactionReference: string;
+      storeName: string;
+      paymentDate: Date;
+    },
+    productLink: string,
+  ) {
+    const openingMessages: string[] = [
+      'Thank you for your order. We hope you enjoyed shopping with us.',
+      `Download your item here 👉🏽 ${productLink}`,
+      'Here are your order details;',
+    ];
+    const closingMessages: string[] = [
+      `You can also sell your ebooks, recipes, online courses and more as 
+       a digital creator today. Start by creating your Creathor Shop  👉 
+       https://dashboard.creathor.africa/auth/signup`,
+    ];
+
+    const mailMessage: IMailgunInvoiceTemplateVariables = {
+      receiverName,
+      openingMessages,
+      closingMessages,
+      transactionDetails: {
+        Store: payload.storeName,
+        Amount: payload.amount.toLocaleString(),
+        'Transaction Reference': payload.transactionReference,
+        'Payment Date': payload.paymentDate.toDateString(),
+      },
+    };
+
+    await this.emailService.sendTransactionEmail(
+      receiverEmail,
+      'Here’s Your Purchase Receipt',
+      mailMessage,
     );
   }
 

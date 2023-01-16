@@ -100,4 +100,24 @@ export class MixpanelRepository {
       distinct_id: linkId,
     });
   }
+
+  public trackSuccessfulStoreOrderPayment(
+    userId: string,
+    payload: IVerifiedTransactionPayload,
+  ) {
+    this.mixpanel.track(MixpanelEvents.SUCCESSFUL_STORE_ORDER, {
+      distinct_id: userId,
+      ...payload,
+    });
+  }
+
+  public trackUnsuccessfulStoreOrderPayment(
+    userId: string,
+    payload: IVerifiedTransactionPayload,
+  ) {
+    this.mixpanel.track(MixpanelEvents.FAILED_STORE_ORDER, {
+      distinct_id: userId,
+      ...payload,
+    });
+  }
 }

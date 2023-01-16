@@ -1,5 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import { Prisma, TipTransactionStatus, WithdrawalStatus } from '@prisma/client';
+import {
+  OrderStatus,
+  Prisma,
+  TipTransactionStatus,
+  WithdrawalStatus,
+} from '@prisma/client';
 import { PinoLogger } from 'nestjs-pino';
 import { TransactionTypes } from 'src/enums/app';
 import { EventTypes, PaymentProviders } from 'src/enums/paymentProviders';
@@ -114,6 +119,8 @@ export class WebhooksService {
     switch (transactionType) {
       case TransactionTypes.TIPS:
         return this.tipsTransactionResolver(verifiedTransaction);
+      case TransactionTypes.STORE:
+        return this.storesTransactionResolver(verifiedTransaction);
       default:
         return;
     }
@@ -379,7 +386,7 @@ export class WebhooksService {
       } catch (error) {
         this.logger.error(
           {
-            method: this.logContext('transferResolver'),
+            method: this.logContext('tipsTransactionResolver'),
             error,
           },
           'TRANSACTION ERROR',
@@ -566,6 +573,184 @@ export class WebhooksService {
         userWallet.user.id,
         verifiedTransfer,
       );
+    }
+  }
+
+  private async storesTransactionResolver(
+    transaction: IVerifiedTransactionPayload,
+  ) {
+    const storedTransactions =
+      await this.prismaRepository.storeTransactions.findMany({
+        where: {
+          reference: transaction.reference,
+        },
+      });
+
+    // checks if transaction is already initiated
+    const initiatedTransaction = storedTransactions.find(
+      (transaction) => transaction.status === TipTransactionStatus.INITIATED,
+    );
+
+    // checks if transaction is already successful
+    const isTransactionSuccessful = storedTransactions.find(
+      (transaction) => transaction.status === TipTransactionStatus.SUCCESSFUL,
+    );
+
+    // checks if transaction is already cancelled
+    const isTransactionCancelled = storedTransactions.find(
+      (transaction) => transaction.status === TipTransactionStatus.CANCELLED,
+    );
+
+    const userWallet = await this.prismaRepository.userWallet.findFirst({
+      where: {
+        walletType: { name: 'StoreWallet' },
+        currency: { code: transaction.currencyCode },
+        user: { userName: transaction.meta.creathor_username },
+      },
+    });
+
+    const store = await this.prismaRepository.store.findFirst({
+      where: { id: transaction.meta.store_link_id },
+      include: { user: true, currency: true },
+    });
+
+    const customer = await this.prismaRepository.customer.findFirst({
+      where: { email: transaction.customer.email },
+    });
+
+    // Adds to user balance
+    const creditUser = this.helpers.creditUser(
+      userWallet.pendingBalance.toNumber(),
+      transaction.amount,
+      0,
+    );
+    // Store income
+    const storeIncome =
+      (this.helpers.toCent(store.income.toNumber()) +
+        this.helpers.toCent(transaction.amount)) /
+      100;
+
+    if (
+      (transaction.status === 'successful' ||
+        transaction.status === 'success') &&
+      !isTransactionSuccessful
+    ) {
+      this.logger.debug(
+        {
+          method: this.logContext('storesTransactionResolver'),
+        },
+        'Resolving successful store transaction',
+      );
+
+      try {
+        const [updatedStoreTransaction] =
+          await this.prismaRepository.$transaction([
+            this.prismaRepository.storeTransactions.update({
+              where: { reference: transaction.reference },
+              data: {
+                status: TipTransactionStatus.SUCCESSFUL, // TODO: rename tip transaction to something more generic
+                transactionId: transaction.transactionId,
+              },
+            }),
+            this.prismaRepository.storeOrder.update({
+              where: { id: initiatedTransaction.storeOrderId },
+              data: { status: OrderStatus.PAID },
+            }),
+            this.prismaRepository.userWallet.update({
+              where: { id: userWallet.id },
+              data: { pendingBalance: new Prisma.Decimal(creditUser) },
+            }),
+            this.prismaRepository.store.update({
+              where: { id: transaction.meta.store_link_id },
+              data: {
+                income: new Prisma.Decimal(storeIncome),
+                totalOrders: store.totalOrders + 1,
+              },
+            }),
+            this.prismaRepository.customer.update({
+              where: { email: transaction.customer.email },
+              data: {
+                totalTransactions: customer.totalTransactions + 1,
+                totalVolume: new Prisma.Decimal(
+                  customer.totalVolume.toNumber() + transaction.amount,
+                ),
+              },
+            }),
+          ]);
+
+        if (updatedStoreTransaction) {
+          // track order payment
+          this.platformMetrics.trackSuccessfulStoreOrderPayment(
+            store.user.id,
+            transaction,
+          );
+
+          // Email users about tip
+          await this.notificationService.sendUserSuccessfulStoreOrderPaymentNotification(
+            store.user.email,
+            store.user.firstName,
+            {
+              storeName: store.name,
+              amount: transaction.amount,
+              transactionReference: transaction.reference,
+              customerPhone: customer.phoneNumber,
+              paymentDate: updatedStoreTransaction.createdAt,
+            },
+          );
+
+          // Email customer about tip
+          await this.notificationService.sendCustomerSuccessfulStoreOrderPaymentNotification(
+            transaction.customer.email,
+            transaction.customer.name,
+            {
+              storeName: store.name,
+              amount: transaction.amount,
+              transactionReference: transaction.reference,
+              paymentDate: updatedStoreTransaction.createdAt,
+            },
+            '', //TODO: Add Logic for getting store products
+          );
+
+          // Push to Remittance Queue
+          await this.remittanceQueueRepository.addOrderPaymentToQueue({
+            userId: userWallet.userId,
+            walletId: userWallet.id,
+            amount: transaction.amount,
+          });
+        }
+      } catch (error) {
+        this.logger.error(
+          {
+            method: this.logContext('storesTransactionResolver'),
+            error,
+          },
+          'TRANSACTION ERROR',
+        );
+      }
+    }
+
+    if (transaction.status === 'failed' || transaction.status === 'cancelled') {
+      if (!isTransactionCancelled && !isTransactionSuccessful) {
+        await this.prismaRepository.$transaction([
+          this.prismaRepository.storeTransactions.update({
+            where: { reference: transaction.reference },
+            data: {
+              status: TipTransactionStatus.CANCELLED,
+            },
+          }),
+
+          this.prismaRepository.storeOrder.update({
+            where: { id: initiatedTransaction.storeOrderId },
+            data: { status: OrderStatus.PAID },
+          }),
+        ]);
+
+        // track store payment
+        this.platformMetrics.trackUnsuccessfulStoreOrderPayment(
+          store.user.id,
+          transaction,
+        );
+      }
     }
   }
 }

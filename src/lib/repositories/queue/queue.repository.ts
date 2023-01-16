@@ -44,4 +44,33 @@ export class RemittanceQueueRepository {
 
     return {};
   }
+
+  public async addOrderPaymentToQueue(order: IPendingTipMetaData) {
+    this.logger.debug(
+      {
+        method: this.logContext('addOrderPaymentToQueue'),
+      },
+      'Adding paid order amount to remittance queue to be settled in the next 24hrs',
+    );
+
+    const response = await this.remittanceQueue.add(
+      'pendingOrderPayment',
+      order,
+      {
+        delay:
+          this.configService.get<QueueRedisConfig>('queueRedisConfig')
+            .remittanceQueueDelay,
+      },
+    ); // Process pending tips after 24hrs - 86400000
+
+    this.logger.debug(
+      {
+        method: this.logContext('addOrderPaymentToQueue'),
+        response: response,
+      },
+      'Added to Queue',
+    );
+
+    return {};
+  }
 }
