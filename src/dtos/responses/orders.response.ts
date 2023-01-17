@@ -1,9 +1,5 @@
 import { OrderStatus } from '@prisma/client';
-import {
-  OrderCustomerDTO,
-  OrderItemDTO,
-  ShippingAddressDTO,
-} from '../orders.dto';
+import { OrderCustomerDTO, ShippingAddressDTO } from '../orders.dto';
 import { ApiProperty } from '@nestjs/swagger';
 import {
   IsArray,
@@ -35,11 +31,48 @@ export class GetStoreOrdersResponse {
   public readonly totalOrderAmount: number;
 }
 
+class OrderItemDTO {
+  @ApiProperty({ description: 'Product name' })
+  @IsString()
+  @IsNotEmpty()
+  public readonly name: string;
+
+  @ApiProperty({ description: 'Product unique id' })
+  @IsString()
+  @IsNotEmpty()
+  public readonly productUniqueId: string;
+
+  @IsNumber()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'Product quantity' })
+  public quantity: number;
+
+  @IsNumber()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'Product price' })
+  public price: number;
+
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'Product image url' })
+  public productImageUrl: string;
+}
+
 export class GetStoreOrderDetailResponse {
   @ApiProperty({ description: 'Order id' })
   @IsString()
   @IsNotEmpty()
   public readonly orderId: string;
+
+  @ApiProperty({ description: 'Order reference' })
+  @IsString()
+  @IsNotEmpty()
+  public readonly orderReference: string;
+
+  @ApiProperty({ description: 'Order status' })
+  @IsString()
+  @IsNotEmpty()
+  public readonly status: string;
 
   @IsString()
   @IsNotEmpty()

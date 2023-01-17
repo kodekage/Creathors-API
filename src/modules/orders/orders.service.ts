@@ -33,13 +33,15 @@ export class OrdersService implements IOrdersService {
     });
 
     const storeOrderItems = await this.prismaRepository.storeOrderItem.findMany(
-      { where: { storeOrderId: orderId } },
+      { where: { storeOrderId: orderId }, include: { storeProduct: true } },
     );
 
     const customer = storeOrder.customer.name.split(' ');
 
     return {
       orderId: storeOrder.id,
+      orderReference: storeOrder.reference,
+      status: storeOrder.status,
       shippingAddress: {
         address: storeOrder.shippingAddress?.address,
         city: storeOrder.shippingAddress?.city,
@@ -56,11 +58,25 @@ export class OrdersService implements IOrdersService {
       },
       totalOrderAmount: storeOrder.totalOrderAmount.toNumber(),
       currency: storeOrder.currency,
-      orderItems: storeOrderItems.map((item) => ({
-        price: item.unitPrice.toNumber(),
-        quantity: item.quantity,
-        productUniqueId: item.storeProductUniqueId,
-      })),
+      orderItems: await Promise.all(
+        storeOrderItems.map(async (item) => {
+          const image = await this.prismaRepository.productImages
+            .findFirstOrThrow({
+              where: { productId: item.storeProduct.id },
+            })
+            .catch((e) => {
+              throw new BadRequestException(e);
+            });
+
+          return {
+            price: item.unitPrice.toNumber(),
+            quantity: item.quantity,
+            productUniqueId: item.storeProductUniqueId,
+            name: item.storeProduct.name,
+            productImageUrl: image.url,
+          };
+        }),
+      ),
     };
   }
 
