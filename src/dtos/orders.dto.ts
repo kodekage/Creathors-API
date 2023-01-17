@@ -12,6 +12,13 @@ import {
 } from 'class-validator';
 import { ValidateTotalOrderAmount } from 'src/lib/validators/orderTotal.validator';
 
+export class StoreOrderIdDTO {
+  @ApiProperty({ description: 'Store Order ID' })
+  @IsString()
+  @IsNotEmpty()
+  public readonly storeOrderId: string;
+}
+
 export class OrderItemDTO {
   @ApiProperty({ description: 'Product unique id' })
   @IsString()
@@ -29,7 +36,7 @@ export class OrderItemDTO {
   public price: number;
 }
 
-class OrderCustomerDTO {
+export class OrderCustomerDTO {
   @ApiProperty({ description: 'First name of customer' })
   @IsString()
   @IsNotEmpty()
@@ -52,7 +59,7 @@ class OrderCustomerDTO {
   public readonly phone?: string;
 }
 
-class ShippingAddressDTO {
+export class ShippingAddressDTO {
   @ApiProperty({ description: 'Order shipping address' })
   @IsString()
   @IsNotEmpty()

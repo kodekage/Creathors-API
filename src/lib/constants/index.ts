@@ -44,6 +44,7 @@ export class Constants {
   public static readonly GetStoreOrderPaymentLinkMessage = 'Order payment link';
   public static readonly SuccessfulWithdrawalMessages = 'Withrawal successful';
   public static readonly StoreOrdersMessage = 'Store orders';
+  public static readonly StoreOrderDetails = 'Store order detail';
 
   public static readonly SendEmailVerificationTokenLink =
     'Email verification token generated';
