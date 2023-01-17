@@ -4,7 +4,10 @@ import { PinoLogger } from 'nestjs-pino';
 import { OrderItemDTO, StoreOrderDto } from 'src/dtos/orders.dto';
 import { IOrdersService } from 'src/interfaces/iOrdersService';
 import { PrismaRepository } from 'src/lib/repositories/prisma/prisma.repository';
-import { SaveOrderDetailsResponse } from 'src/dtos/responses/orders.response';
+import {
+  GetStoreOrderDetailResponse,
+  SaveOrderDetailsResponse,
+} from 'src/dtos/responses/orders.response';
 import { Helpers } from 'src/lib/services/helpers';
 
 @Injectable()
@@ -18,6 +21,62 @@ export class OrdersService implements IOrdersService {
   ) {
     this.logContext = (functionName: string): string => {
       return `orders-service.${functionName}`;
+    };
+  }
+
+  public async getOrderDetails(
+    orderId: string,
+  ): Promise<GetStoreOrderDetailResponse> {
+    const storeOrder = await this.prismaRepository.storeOrder.findFirst({
+      where: { id: orderId },
+      include: { customer: true, shippingAddress: true, store: true },
+    });
+
+    const storeOrderItems = await this.prismaRepository.storeOrderItem.findMany(
+      { where: { storeOrderId: orderId }, include: { storeProduct: true } },
+    );
+
+    const customer = storeOrder.customer.name.split(' ');
+
+    return {
+      orderId: storeOrder.id,
+      orderReference: storeOrder.reference,
+      status: storeOrder.status,
+      shippingAddress: {
+        address: storeOrder.shippingAddress?.address,
+        city: storeOrder.shippingAddress?.city,
+        state: storeOrder.shippingAddress?.state,
+        country: storeOrder.shippingAddress?.country,
+        postalCode: storeOrder.shippingAddress?.postalCode.toString(),
+      },
+      storeUniqueId: storeOrder.store.uniqueId,
+      customer: {
+        firstName: customer[0],
+        lastName: customer[1],
+        email: storeOrder.customer.email,
+        phone: storeOrder.customer.phoneNumber,
+      },
+      totalOrderAmount: storeOrder.totalOrderAmount.toNumber(),
+      currency: storeOrder.currency,
+      orderItems: await Promise.all(
+        storeOrderItems.map(async (item) => {
+          const image = await this.prismaRepository.productImages
+            .findFirstOrThrow({
+              where: { productId: item.storeProduct.id },
+            })
+            .catch((e) => {
+              throw new BadRequestException(e);
+            });
+
+          return {
+            price: item.unitPrice.toNumber(),
+            quantity: item.quantity,
+            productUniqueId: item.storeProductUniqueId,
+            name: item.storeProduct.name,
+            productImageUrl: image.url,
+          };
+        }),
+      ),
     };
   }
 
