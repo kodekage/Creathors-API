@@ -591,6 +591,21 @@ export class WebhooksService {
       (transaction) => transaction.status === TipTransactionStatus.INITIATED,
     );
 
+    const orderProducts = await this.prismaRepository.storeOrderItem.findMany({
+      where: { storeOrderId: initiatedTransaction.storeOrderId },
+      include: { storeProduct: true },
+    });
+
+    const productsUrls = await Promise.all(
+      orderProducts.map(async (item) => {
+        const productFiles = await this.prismaRepository.productFiles.findMany({
+          where: { productId: item.storeProduct.id },
+        });
+
+        return productFiles.map((item) => item?.url);
+      }),
+    );
+
     // checks if transaction is already successful
     const isTransactionSuccessful = storedTransactions.find(
       (transaction) => transaction.status === TipTransactionStatus.SUCCESSFUL,
@@ -708,7 +723,7 @@ export class WebhooksService {
               transactionReference: transaction.reference,
               paymentDate: updatedStoreTransaction.createdAt,
             },
-            '', //TODO: Add Logic for getting store products
+            productsUrls.join(', '), //TODO: Add Logic for getting store products
           );
 
           // Push to Remittance Queue
