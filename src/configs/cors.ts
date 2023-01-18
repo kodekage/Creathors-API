@@ -5,6 +5,7 @@ export const corsConfig: CorsOptions = {
     /^(http|https):\/\/dashboard\.creathor\.africa$/,
     /^(http|https):\/\/pay\.creathor\.africa$/,
     /^(http|https):\/\/(.{1,}\.)*flutterwave\.com$/,
+    /^(http|https):\/\/shop\.creathor\.africa$/,
   ],
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   maxAge: 3600,
