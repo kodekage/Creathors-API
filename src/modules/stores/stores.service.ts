@@ -149,7 +149,7 @@ export class StoresService implements IStoresService {
         inStock: Number(data.quantity) > 0,
         uniqueId,
         type: data.productType,
-        quantity: Number(data.quantity),
+        quantity: Number(data.quantity || 1), // Digital products don't need multiple quantities
         visibiltiy: true,
         categories: data.categories ? data.categories : undefined,
         productFiles: {

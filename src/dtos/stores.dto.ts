@@ -68,7 +68,8 @@ export class CreateStoreProductDto {
   @ApiProperty({ description: 'Available product quantity' })
   @IsString()
   @IsNotEmpty()
-  public readonly quantity: string;
+  @IsOptional()
+  public readonly quantity?: string;
 
   @IsString()
   @IsNotEmpty()
