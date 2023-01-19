@@ -156,7 +156,7 @@ export class RemittanceService implements IRemittanceService {
         name: `${data.customer.firstName} ${data.customer.lastName}`,
         email: data.customer.email,
       },
-      currency: order.currency,
+      currency: order.currencyCode,
       redirectUrl: storeUrl,
     };
 
@@ -173,7 +173,12 @@ export class RemittanceService implements IRemittanceService {
     );
 
     await this.prismaRepository.storeTransactions.create({
-      data: { ...transaction },
+      data: {
+        ...transaction,
+        paymentLink: result.link,
+        userId: order.creathorId,
+        currencyId: order.currencyId,
+      },
     });
 
     return { link: result.link };

@@ -36,6 +36,12 @@ export class UserAnalyticsResponse {
   @IsNotEmptyObject()
   @ValidateNested()
   @Type(() => Analytics)
+  @ApiProperty({ description: 'User Stores analytics' })
+  public stores: Analytics;
+
+  @IsNotEmptyObject()
+  @ValidateNested()
+  @Type(() => Analytics)
   @ApiProperty({ description: 'User Tips analytics' })
   public balance: Analytics;
 

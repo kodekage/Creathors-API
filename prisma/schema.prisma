@@ -85,6 +85,7 @@ model User {
   userNotificationConfigurations UserNotificationConfiguration?
   tipLinks                       TipLink[]
   tipTransactions                TipTransaction[]
+  storeTransactions              StoreTransactions[]
   Store                          Store[]
 
   @@map("users")
@@ -215,6 +216,7 @@ model Currency {
   TipTransaction     TipTransaction[]
   TipLink            TipLink[]
   Store              Store[]
+  storeTransactions              StoreTransactions[]
 
   @@map("currencies")
 }
@@ -340,8 +342,16 @@ model StoreTransactions {
   createdAt     DateTime             @default(now())
   updatedAt     DateTime             @updatedAt
 
+  paymentLink   String?              @db.VarChar()
+
+  user   User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String?
+
   storeOrder   StoreOrder @relation(fields: [storeOrderId], references: [id], onDelete: Cascade)
   storeOrderId String
+
+  currency   Currency? @relation(fields: [currencyId], references: [id], onDelete: Cascade)
+  currencyId String?
 
   @@map("store_transactions")
 }
