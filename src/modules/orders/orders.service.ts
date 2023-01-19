@@ -131,9 +131,11 @@ export class OrdersService implements IOrdersService {
     return {
       orderTotalAmout: orderTotal,
       storeId: store.id,
-      currency: store.currency.code,
+      currencyCode: store.currency.code,
+      currencyId: store.currency.id,
       creathorUserName: store.user.userName,
       storeOrderId: storeOrder.id,
+      creathorId: store.user.id,
     };
   }
 

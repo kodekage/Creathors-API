@@ -24,31 +24,70 @@ export class AnalyticsService implements IAnalyticsService {
   public async userAnalytics(
     userId: string,
   ): Promise<UserAnalyticsResponse | null> {
-    const currentMonth = new Date().getMonth();
-    const lastMonth = this.helper.getLastMonthDate().getMonth();
     const defaultCurrency = await this.prismaRepository.currency.findFirst({
       where: { code: 'NGN' },
       select: { id: true, code: true },
     });
 
-    const successfulTransactions =
-      await this.prismaRepository.tipTransaction.findMany({
-        where: {
-          userId,
-          status: TipTransactionStatus.SUCCESSFUL,
-          currencyId: defaultCurrency.id,
-        },
-      });
+    const [tipPercentageChange, totalTipAmount] = await this.tipsAnalytics(
+      userId,
+      defaultCurrency.id,
+    );
+
+    const [storeOrderPercentageChange, totalStoreOrderAmount] =
+      await this.shopsAnalytics(userId, defaultCurrency.id);
 
     const userWalletsSum = await this.prismaRepository.userWallet.aggregate({
       _sum: { balance: true },
       where: { userId, currencyId: defaultCurrency.id },
     });
 
-    const totalTipAmount =
-      successfulTransactions.reduce((prev, current) => {
-        return prev + current.amount.toNumber();
-      }, 0) || 0;
+    const balancePercentageChange =
+      userWalletsSum._sum.balance !== null
+        ? this.helper.percentageChange(
+            userWalletsSum._sum.balance.toNumber(),
+            totalTipAmount,
+          )
+        : userWalletsSum._sum.balance;
+
+    // Compose analytics
+    const analytics: UserAnalyticsResponse = {
+      tips: {
+        totalAmount: totalTipAmount,
+        currency: defaultCurrency.code,
+        percentageChange: tipPercentageChange,
+      },
+      stores: {
+        totalAmount: totalStoreOrderAmount,
+        currency: defaultCurrency.code,
+        percentageChange: storeOrderPercentageChange,
+      },
+      balance: {
+        totalAmount: Number(userWalletsSum._sum.balance.toFixed(2)),
+        currency: defaultCurrency.code,
+        percentageChange: Number(balancePercentageChange.toFixed(2)),
+      },
+      totalAmount: totalTipAmount + totalStoreOrderAmount,
+    };
+
+    return userWalletsSum._sum.balance.toNumber() === 0 ? null : analytics;
+  }
+
+  private async tipsAnalytics(
+    userId: string,
+    currencyId: string,
+  ): Promise<number[]> {
+    const currentMonth = new Date().getMonth();
+    const lastMonth = this.helper.getLastMonthDate().getMonth();
+
+    const successfulTransactions =
+      await this.prismaRepository.tipTransaction.findMany({
+        where: {
+          userId,
+          status: TipTransactionStatus.SUCCESSFUL,
+          currencyId: currencyId,
+        },
+      });
 
     const lastMonthTipSum =
       successfulTransactions.reduce((prev, current) => {
@@ -67,29 +106,52 @@ export class AnalyticsService implements IAnalyticsService {
       currentMonthTipSum,
     );
 
-    const balancePercentageChange =
-      userWalletsSum._sum.balance !== null
-        ? this.helper.percentageChange(
-            userWalletsSum._sum.balance.toNumber(),
-            totalTipAmount,
-          )
-        : userWalletsSum._sum.balance;
+    const totalTipAmount =
+      successfulTransactions.reduce((prev, current) => {
+        return prev + current.amount.toNumber();
+      }, 0) || 0;
 
-    // Compose analytics
-    const analytics: UserAnalyticsResponse = {
-      tips: {
-        totalAmount: totalTipAmount,
-        currency: defaultCurrency.code,
-        percentageChange: tipPercentageChange,
-      },
-      balance: {
-        totalAmount: Number(userWalletsSum._sum.balance.toFixed(2)),
-        currency: defaultCurrency.code,
-        percentageChange: Number(balancePercentageChange.toFixed(2)),
-      },
-      totalAmount: totalTipAmount,
-    };
+    return [tipPercentageChange, totalTipAmount];
+  }
 
-    return userWalletsSum._sum.balance.toNumber() === 0 ? null : analytics;
+  private async shopsAnalytics(
+    userId: string,
+    currencyId: string,
+  ): Promise<any> {
+    const currentMonth = new Date().getMonth();
+    const lastMonth = this.helper.getLastMonthDate().getMonth();
+
+    const successfulTransactions =
+      await this.prismaRepository.storeTransactions.findMany({
+        where: {
+          userId,
+          status: TipTransactionStatus.SUCCESSFUL,
+          currencyId,
+        },
+      });
+
+    const lastMonthTipSum =
+      successfulTransactions.reduce((prev, current) => {
+        if (current.createdAt.getMonth() == lastMonth)
+          return prev + current.amount.toNumber();
+      }, 0) || 0;
+
+    const currentMonthTipSum =
+      successfulTransactions.reduce((prev, current) => {
+        if (current.createdAt.getMonth() == currentMonth)
+          return prev + current.amount.toNumber();
+      }, 0) || 0;
+
+    const storeOrderPercentageChange = this.helper.percentageChange(
+      lastMonthTipSum,
+      currentMonthTipSum,
+    );
+
+    const totalStoreOrderAmount =
+      successfulTransactions.reduce((prev, current) => {
+        return prev + current.amount.toNumber();
+      }, 0) || 0;
+
+    return [storeOrderPercentageChange, totalStoreOrderAmount];
   }
 }

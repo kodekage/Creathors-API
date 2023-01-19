@@ -16,7 +16,9 @@ import { ValidateTotalOrderAmount } from '../../lib/validators/orderTotal.valida
 export class SaveOrderDetailsResponse {
   public readonly storeId: string;
   public readonly creathorUserName: string;
-  public readonly currency: string;
+  public readonly creathorId: string;
+  public readonly currencyCode: string;
+  public readonly currencyId: string;
   public readonly orderTotalAmout: number;
   public readonly storeOrderId: string;
 }
