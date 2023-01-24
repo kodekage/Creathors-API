@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { Prisma, Status } from '@prisma/client';
+import { OrderStatus, Prisma, Status } from '@prisma/client';
 import {
   CreateStoreDto,
   CreateStoreProductDto,
@@ -353,8 +353,13 @@ export class StoresService implements IStoresService {
   }
 
   public async getProductDetail(
+    storeId: string,
     productId: string,
   ): Promise<StoreProductDetails> {
+    const storesOrders = await this.prismaRepository.storeOrder.findMany({
+      where: { storeId, status: OrderStatus.PAID },
+    });
+
     const product = await this.prismaRepository.storeProducts.findFirst({
       where: { id: productId },
       include: { productFiles: true, productImages: true, store: true },
@@ -367,6 +372,25 @@ export class StoresService implements IStoresService {
     const currency = await this.prismaRepository.currency.findFirst({
       where: { id: product.store.currencyId },
     });
+
+    const productOrderQuanity: number[] = await Promise.all(
+      storesOrders.map(async (item) => {
+        const products = await this.prismaRepository.storeOrderItem.findMany({
+          where: {
+            storeOrderId: item.id,
+            storeProductUniqueId: product.uniqueId,
+          },
+        });
+
+        return products.length;
+      }),
+    );
+
+    const numberOfPurchases = productOrderQuanity.reduce(
+      (prev, cur) => prev + cur,
+      0,
+    );
+    const totalVolume = numberOfPurchases * product.price.toNumber();
 
     return {
       id: product.id,
@@ -387,6 +411,8 @@ export class StoresService implements IStoresService {
       productType: product.type,
       uniqueId: product.uniqueId,
       categories: product.categories,
+      numberOfPurchases,
+      totalVolume,
     };
   }
 

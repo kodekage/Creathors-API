@@ -21,6 +21,7 @@ import {
   CreateStoreProductDto,
   CreateStoreProductParamDto,
   StoreOrdersFilterDto,
+  StoreProductDetailsDto,
   StoreProductIdDto,
   StoreProductsFilterDto,
   StoresFilterDto,
@@ -180,9 +181,12 @@ export class StoresController {
   @UseInterceptors(ApiResponseInterceptor)
   @UseGuards(AccessTokenAuthGuard)
   public getUserStoreProductDetail(
-    @Param() params: StoreProductIdDto,
+    @Param() params: StoreProductDetailsDto,
   ): Promise<StoreProductDetails> {
-    return this.storesService.getProductDetail(params.productId);
+    return this.storesService.getProductDetail(
+      params.storeId,
+      params.productId,
+    );
   }
 
   @Put(':storeId/products/:productId')

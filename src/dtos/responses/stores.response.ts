@@ -254,4 +254,14 @@ export class StoreProductDetails extends PickType(CreateStoreProductResponse, [
   @Type(() => ProductPrice)
   @ApiProperty({ description: 'product price' })
   public price: ProductPrice;
+
+  @IsNumber()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'Number of product purchase' })
+  public numberOfPurchases: number;
+
+  @IsNumber()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'Total product purchase volume' })
+  public totalVolume: number;
 }
