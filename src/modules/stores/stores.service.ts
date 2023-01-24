@@ -373,7 +373,7 @@ export class StoresService implements IStoresService {
       where: { id: product.store.currencyId },
     });
 
-    const productOrderQuanity: number[] = await Promise.all(
+    const productOrderQuantity: number[] = await Promise.all(
       storesOrders.map(async (item) => {
         const products = await this.prismaRepository.storeOrderItem.findMany({
           where: {
@@ -386,7 +386,7 @@ export class StoresService implements IStoresService {
       }),
     );
 
-    const numberOfPurchases = productOrderQuanity.reduce(
+    const numberOfPurchases = productOrderQuantity.reduce(
       (prev, cur) => prev + cur,
       0,
     );
