@@ -104,6 +104,18 @@ export class StoreProductIdDto {
   public readonly productId: string;
 }
 
+export class StoreProductDetailsDto {
+  @IsUUID()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'Store product ID' })
+  public readonly productId: string;
+
+  @IsUUID()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'Store ID' })
+  public readonly storeId: string;
+}
+
 export class StoreProductsFilterDto extends PaginationFilterDto {
   @IsString()
   @IsOptional()
