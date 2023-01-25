@@ -1,6 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { MailgunRepository } from '../repositories/mailer/mailgun.repository';
-import { IMailgunInvoiceTemplateVariables } from '../../interfaces/iNotificationService';
+import {
+  IInvoiceProducts,
+  IMailgunInvoiceTemplateVariables,
+} from '../../interfaces/iNotificationService';
 
 @Injectable()
 export class NotificationService {
@@ -56,7 +59,7 @@ export class NotificationService {
     },
   ) {
     const openingMessages: string[] = [
-      'You’ve made a new sale on your Creathor Shop - [storename]. Here are the details of this sale;',
+      'You’ve made a new sale on your Creathor Shop. Here are the details of this sale;',
     ];
     const closingMessages: string[] = ['Thank you for choosing Creathor.'];
 
@@ -71,6 +74,7 @@ export class NotificationService {
         'Payment Date': payload.paymentDate.toDateString(),
         'Customer Phone': payload.customerPhone,
       },
+      products: null,
     };
 
     await this.emailService.sendTransactionEmail(
@@ -89,12 +93,10 @@ export class NotificationService {
       storeName: string;
       paymentDate: Date;
     },
-    productLink: string,
+    products: IInvoiceProducts[],
   ) {
     const openingMessages: string[] = [
       'Thank you for your order. We hope you enjoyed shopping with us.',
-      `Download your item here 👉🏽 ${productLink}`,
-      'Here are your order details;',
     ];
     const closingMessages: string[] = [
       `You can also sell your ebooks, recipes, online courses and more as 
@@ -112,6 +114,7 @@ export class NotificationService {
         'Transaction Reference': payload.transactionReference,
         'Payment Date': payload.paymentDate.toDateString(),
       },
+      products,
     };
 
     await this.emailService.sendTransactionEmail(

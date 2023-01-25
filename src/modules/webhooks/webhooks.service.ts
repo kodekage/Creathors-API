@@ -600,9 +600,13 @@ export class WebhooksService {
       orderProducts.map(async (item) => {
         const productFiles = await this.prismaRepository.productFiles.findMany({
           where: { productId: item.storeProduct.id },
+          include: { storeProduct: true },
         });
 
-        return productFiles.map((item) => item?.url);
+        return productFiles.map((file) => ({
+          name: item.storeProduct.name,
+          url: file?.url,
+        }));
       }),
     );
 
@@ -723,7 +727,7 @@ export class WebhooksService {
               transactionReference: transaction.reference,
               paymentDate: updatedStoreTransaction.createdAt,
             },
-            productsUrls.join(', '), //TODO: Add Logic for getting store products
+            productsUrls.flat(),
           );
 
           // Push to Remittance Queue
