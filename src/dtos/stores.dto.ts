@@ -105,12 +105,12 @@ export class StoreProductIdDto {
 }
 
 export class StoreProductDetailsDto {
-  @IsUUID()
+  @IsString()
   @IsNotEmpty()
   @ApiProperty({ description: 'Store product ID' })
   public readonly productId: string;
 
-  @IsUUID()
+  @IsString()
   @IsNotEmpty()
   @ApiProperty({ description: 'Store ID' })
   public readonly storeId: string;

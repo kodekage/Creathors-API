@@ -19,6 +19,7 @@ import {
   CreateStoreResponse,
   GetStoresResponse,
   PublicStoreDetailResponse,
+  PublicStoreProductDetails,
   PublicStoreProducts,
   StoreDetailResponse,
   StoreProduct,
@@ -350,6 +351,40 @@ export class StoresService implements IStoresService {
       await this.mediaProcessor.deleteProductFiles(product.uniqueId);
     }
     return null;
+  }
+
+  public async getPublicProductDetail(
+    productId: string,
+  ): Promise<PublicStoreProductDetails> {
+    const product = await this.prismaRepository.storeProducts.findFirst({
+      where: { uniqueId: productId },
+      include: { productFiles: true, productImages: true, store: true },
+    });
+
+    if (!product) {
+      throw new BadRequestException('Product not found');
+    }
+
+    const currency = await this.prismaRepository.currency.findFirst({
+      where: { id: product.store.currencyId },
+    });
+
+    return {
+      id: product.id,
+      name: product.name,
+      description: product.description,
+      quantity: product.quantity,
+      inStock: product.inStock,
+      productImageUrls: product.productImages.map((item) => ({
+        id: item.id,
+        url: item.url,
+      })),
+      price: { amount: product.price.toNumber(), currency: currency.code },
+      productType: product.type,
+      uniqueId: product.uniqueId,
+      categories: product.categories,
+      store: product.store.name,
+    };
   }
 
   public async getProductDetail(
