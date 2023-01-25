@@ -41,6 +41,7 @@ import {
   CreateStoreResponse,
   GetStoresResponse,
   PublicStoreDetailResponse,
+  PublicStoreProductDetails,
   PublicStoreProducts,
   StoreDetailResponse,
   StoreProduct,
@@ -65,6 +66,7 @@ import { SkipThrottle } from '@nestjs/throttler';
   PublicStoreDetailResponse,
   PublicStoreProducts,
   GetStoreOrdersResponse,
+  PublicStoreProductDetails,
 )
 @Controller('stores')
 export class StoresController {
@@ -130,6 +132,17 @@ export class StoresController {
     @Query() filter?: StoreProductsFilterDto,
   ): Promise<PaginationResponse<PublicStoreProducts[]>> {
     return this.storesService.getPublicStoreProducts(param.uniqueId, filter);
+  }
+
+  @Get('p/:storeId/products/:productId')
+  @ResponseMessage(Constants.GetStoreProductDetailMessage)
+  @HttpCode(HttpStatus.OK)
+  @CustomOpenApiSuccessResponse(PublicStoreProductDetails)
+  @UseInterceptors(ApiResponseInterceptor)
+  public getPublicStoreProductDetail(
+    @Param() params: StoreProductDetailsDto,
+  ): Promise<PublicStoreProductDetails> {
+    return this.storesService.getPublicProductDetail(params.productId);
   }
 
   @ApiConsumes('multipart/form-data')

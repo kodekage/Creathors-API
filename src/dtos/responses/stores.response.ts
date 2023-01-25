@@ -265,3 +265,40 @@ export class StoreProductDetails extends PickType(CreateStoreProductResponse, [
   @ApiProperty({ description: 'Total product purchase volume' })
   public totalVolume: number;
 }
+
+export class PublicStoreProductDetails extends PickType(
+  CreateStoreProductResponse,
+  [
+    'id',
+    'description',
+    'name',
+    'description',
+    'inStock',
+    'productType',
+    'quantity',
+    'uniqueId',
+  ] as const,
+) {
+  @IsArray()
+  @Type(() => ProductAssets)
+  @IsNotEmpty()
+  @ApiProperty({ description: 'Store product image urls' })
+  public productImageUrls: ProductAssets[];
+
+  @IsString()
+  @IsNotEmpty()
+  @IsOptional()
+  @ApiProperty({ description: 'Product categories' })
+  public categories: string;
+
+  @IsNotEmptyObject()
+  @ValidateNested()
+  @Type(() => ProductPrice)
+  @ApiProperty({ description: 'product price' })
+  public price: ProductPrice;
+
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'Product store' })
+  public store: string;
+}
