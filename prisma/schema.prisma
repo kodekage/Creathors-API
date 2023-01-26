@@ -248,7 +248,7 @@ model StoreProducts {
   id          String       @id @default(uuid())
   name        String       @db.VarChar(200)
   price       Decimal
-  description String       @db.VarChar(200)
+  description String       @db.VarChar()
   uniqueId    String       @unique @db.VarChar(20)
   categories  String?      @db.VarChar()
   quantity    Int          @default(0) @db.Integer
