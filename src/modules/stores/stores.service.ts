@@ -427,6 +427,11 @@ export class StoresService implements IStoresService {
     );
     const totalVolume = numberOfPurchases * product.price.toNumber();
 
+    const productUrl = `${
+      this.configService.get<IServiceUrlsConfiguration>('serviceUrlConfig')
+        .storeServiceUrl
+    }/p/${product.uniqueId}`;
+
     return {
       id: product.id,
       name: product.name,
@@ -448,6 +453,7 @@ export class StoresService implements IStoresService {
       categories: product.categories,
       numberOfPurchases,
       totalVolume,
+      productUrl,
     };
   }
 

@@ -264,6 +264,11 @@ export class StoreProductDetails extends PickType(CreateStoreProductResponse, [
   @IsNotEmpty()
   @ApiProperty({ description: 'Total product purchase volume' })
   public totalVolume: number;
+
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'Product URL' })
+  public productUrl: string;
 }
 
 export class PublicStoreProductDetails extends PickType(
