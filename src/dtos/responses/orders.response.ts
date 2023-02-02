@@ -19,8 +19,9 @@ export class SaveOrderDetailsResponse {
   public readonly creathorId: string;
   public readonly currencyCode: string;
   public readonly currencyId: string;
-  public readonly orderTotalAmout: number;
+  public readonly orderTotalAmount: number;
   public readonly storeOrderId: string;
+  public readonly customerId: string;
 }
 
 export class GetStoreOrdersResponse {

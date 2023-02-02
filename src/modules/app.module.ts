@@ -31,6 +31,7 @@ import { BullModule } from '@nestjs/bull';
 import { QueueRedisConfig } from 'src/types/redis';
 import { MixPanelConfiguration } from 'src/configs/metrics';
 import { OrdersModule } from './orders/orders.module';
+import { CustomersModule } from './customers/customers.module';
 
 @Module({
   imports: [
@@ -76,6 +77,7 @@ import { OrdersModule } from './orders/orders.module';
     AnalyticsModule,
     StoresModule,
     OrdersModule,
+    CustomersModule,
   ],
 })
 export class AppModule {}
