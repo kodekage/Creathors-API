@@ -196,6 +196,7 @@ model Customer {
 
   tipTransactions TipTransaction[]
   StoreOrder      StoreOrder[]
+  storeTransactions StoreTransactions[]
 
   @@map("customers")
 }
@@ -349,6 +350,9 @@ model StoreTransactions {
 
   storeOrder   StoreOrder @relation(fields: [storeOrderId], references: [id], onDelete: Cascade)
   storeOrderId String
+
+  customer   Customer? @relation(fields: [customerId], references: [id])
+  customerId String?
 
   currency   Currency? @relation(fields: [currencyId], references: [id], onDelete: Cascade)
   currencyId String?

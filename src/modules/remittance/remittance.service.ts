@@ -150,7 +150,7 @@ export class RemittanceService implements IRemittanceService {
 
     const paymentLinkPayload: InitiatePaymentDTO = {
       transactionReference: this.helper.generateTransactionReference(),
-      amount: order.orderTotalAmout,
+      amount: order.orderTotalAmount,
       creathor: { username: order.creathorUserName },
       customer: {
         name: `${data.customer.firstName} ${data.customer.lastName}`,
@@ -161,10 +161,11 @@ export class RemittanceService implements IRemittanceService {
     };
 
     const transaction = {
-      amount: new Prisma.Decimal(order.orderTotalAmout),
+      amount: new Prisma.Decimal(order.orderTotalAmount),
       status: TipTransactionStatus.INITIATED, // TODO: rename tip transaction to something more generic
       storeOrderId: order.storeOrderId,
       reference: paymentLinkPayload.transactionReference,
+      customerId: order.customerId,
     };
 
     const result = await this.paymentProvider.createStoreOrderPaymentLink(
