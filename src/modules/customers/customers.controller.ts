@@ -3,6 +3,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Param,
   Query,
   UseGuards,
   UseInterceptors,
@@ -10,26 +11,29 @@ import {
 import { CustomersService } from './customers.service';
 import { ApiExtraModels, ApiTags } from '@nestjs/swagger';
 import { ApiResponseInterceptor } from '../../lib/interceptors/response.interceptor';
-import { GetCustomersResponse } from '../../dtos/responses/customers.response';
+import {
+  CustomerDetailResponse,
+  GetCustomersResponse,
+} from '../../dtos/responses/customers.response';
 import { ResponseMessage } from '../../lib/decorators/responseMessage.decorator';
 import { Constants } from '../../lib/constants';
 import { AccessTokenAuthGuard } from '../auth/guards/accessToken.guard';
 import { CustomOpenApiSuccessResponse } from '../../lib/decorators/customOpenApiSuccessResponse.decorator';
 import { RequestUser } from '../../lib/decorators/requestUser.docorator';
 import { DecodedJwt } from '../../types/auth';
-import { GetCustomersFilterDto } from '../../dtos/customer.dto';
+import { CustomerIdDTO, GetCustomersFilterDto } from '../../dtos/customer.dto';
 import { PaginationResponse } from '../../dtos/responses/pagination.response';
 import { CustomPaginationOpenApiSuccessResponse } from '../../lib/decorators/customPaginationOpenApiSuccessResponse.decorator';
 import { PaginationApiResponseInterceptor } from '../../lib/interceptors/paginationResponse.interceptor';
 
 @Controller('customers')
 @ApiTags('Customers')
-@ApiExtraModels(GetCustomersResponse)
+@ApiExtraModels(GetCustomersResponse, CustomerDetailResponse)
 export class CustomersController {
   constructor(private customerService: CustomersService) {}
 
   @Get('')
-  @ResponseMessage(Constants.UserInfoMessage)
+  @ResponseMessage(Constants.GetCustomersMessage)
   @UseGuards(AccessTokenAuthGuard)
   @HttpCode(HttpStatus.OK)
   @CustomPaginationOpenApiSuccessResponse(GetCustomersResponse)
@@ -39,5 +43,17 @@ export class CustomersController {
     @Query() filter: GetCustomersFilterDto,
   ): Promise<PaginationResponse<GetCustomersResponse[]>> {
     return this.customerService.getUserCustomers(user.sub, filter);
+  }
+
+  @Get(':customerId')
+  @ResponseMessage(Constants.CustomerDetailsMessage)
+  @UseGuards(AccessTokenAuthGuard)
+  @HttpCode(HttpStatus.OK)
+  @CustomOpenApiSuccessResponse(CustomerDetailResponse)
+  @UseInterceptors(ApiResponseInterceptor)
+  public getOrderDetails(
+    @Param() params: CustomerIdDTO,
+  ): Promise<CustomerDetailResponse> {
+    return this.customerService.getUserCustomerDetail(params.customerId);
   }
 }
