@@ -384,6 +384,7 @@ export class StoresService implements IStoresService {
       uniqueId: product.uniqueId,
       categories: product.categories,
       store: product.store.name,
+      storeUniqueId: product.store.uniqueId,
     };
   }
 

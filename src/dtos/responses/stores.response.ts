@@ -306,4 +306,9 @@ export class PublicStoreProductDetails extends PickType(
   @IsNotEmpty()
   @ApiProperty({ description: 'Product store' })
   public store: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'Product store id' })
+  public storeUniqueId: string;
 }
