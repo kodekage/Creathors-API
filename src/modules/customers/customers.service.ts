@@ -1,7 +1,10 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { ICustomersService } from '../../interfaces/ICustomersService';
 import { PrismaRepository } from '../../lib/repositories/prisma/prisma.repository';
-import { GetCustomersResponse } from '../../dtos/responses/customers.response';
+import {
+  CustomerDetailResponse,
+  GetCustomersResponse,
+} from '../../dtos/responses/customers.response';
 import { GetCustomersFilterDto } from '../../dtos/customer.dto';
 import { Helpers } from '../../lib/services/helpers';
 import { PaginationResponse } from '../../dtos/responses/pagination.response';
@@ -79,5 +82,39 @@ export class CustomersService implements ICustomersService {
     });
 
     return { data: result, count: result.length };
+  }
+
+  public async getUserCustomerDetail(
+    customerId: string,
+  ): Promise<CustomerDetailResponse> {
+    const customer = await this.prismaRepository.customer
+      .findFirstOrThrow({
+        where: { id: customerId },
+      })
+      .catch((e) => {
+        throw new NotFoundException('customer not found');
+      });
+
+    const storeTransactions =
+      await this.prismaRepository.storeTransactions.findMany({
+        where: {
+          customerId,
+          status: TipTransactionStatus.SUCCESSFUL,
+        },
+      });
+
+    const totalVolume = storeTransactions.reduce(
+      (prev, cur) => prev + cur.amount.toNumber(),
+      0,
+    );
+
+    return {
+      name: customer.name,
+      email: customer.email,
+      phone: customer.phoneNumber,
+      createdAt: customer.createdAt.toString(),
+      totalPurchases: storeTransactions.length,
+      totalVolume,
+    };
   }
 }

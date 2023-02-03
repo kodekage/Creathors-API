@@ -1,5 +1,5 @@
 import { PaginationFilterDto } from './pagination.dto';
-import { IsOptional, IsString } from 'class-validator';
+import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class GetCustomersFilterDto extends PaginationFilterDto {
@@ -8,4 +8,11 @@ export class GetCustomersFilterDto extends PaginationFilterDto {
   @IsOptional()
   @ApiProperty({ description: 'Customer search name' })
   public readonly search?: string;
+}
+
+export class CustomerIdDTO {
+  @ApiProperty({ description: 'Customer ID' })
+  @IsString()
+  @IsNotEmpty()
+  public readonly customerId: string;
 }
