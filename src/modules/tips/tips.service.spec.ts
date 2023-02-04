@@ -106,7 +106,9 @@ describe('TipsService', () => {
         slug: 'buy-me-beer',
         description: 'link for receiving payments',
       };
-      MockPrismaService.tipLink.findFirst.mockResolvedValueOnce(undefined);
+      MockPrismaService.tipLink.findFirstOrThrow.mockResolvedValueOnce(
+        undefined,
+      );
       MockPrismaService.tipLink.update.mockResolvedValueOnce({
         ...response,
         title: response.name,
@@ -116,7 +118,7 @@ describe('TipsService', () => {
       const result = await tipService.editTipLink(mockUser.sub, body);
 
       // Arrange
-      expect(MockPrismaService.tipLink.findFirst).toBeCalled();
+      expect(MockPrismaService.tipLink.findFirstOrThrow).toBeCalled();
       expect(MockPrismaService.tipLink.update).toBeCalled();
       expect(result).toEqual(response);
     });
@@ -134,7 +136,9 @@ describe('TipsService', () => {
         slug: 'buy-me-beer',
         description: 'link for receiving payments',
       };
-      MockPrismaService.tipLink.findFirst.mockResolvedValueOnce({});
+      MockPrismaService.tipLink.findFirstOrThrow.mockRejectedValueOnce(
+        new BadRequestException('Link not found'),
+      );
       MockPrismaService.tipLink.update.mockResolvedValueOnce({
         ...response,
         title: response.name,
@@ -144,9 +148,9 @@ describe('TipsService', () => {
       const result = tipService.editTipLink(mockUser.sub, body);
 
       // Arrange
-      expect(MockPrismaService.tipLink.findFirst).toBeCalled();
+      expect(MockPrismaService.tipLink.findFirstOrThrow).toBeCalled();
       expect(MockPrismaService.tipLink.update).not.toBeCalled();
-      expect(result).rejects.toThrowError('You already have this link');
+      expect(result).rejects.toThrowError('Link not found');
     });
   });
 

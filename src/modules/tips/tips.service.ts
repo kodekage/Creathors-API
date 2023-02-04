@@ -82,12 +82,13 @@ export class TipsService implements ITipService {
     const linkSlug = this.helper.sluggify(body.name, ' ');
 
     // Check to see if user already has the link slug
-    const userTipLinkExist = await this.prismaRepository.tipLink.findFirst({
-      where: { userId, slug: linkSlug },
-    });
-
-    if (userTipLinkExist)
-      throw new BadRequestException('You already have this link');
+    await this.prismaRepository.tipLink
+      .findFirstOrThrow({
+        where: { userId, slug: linkSlug },
+      })
+      .catch((e) => {
+        throw new BadRequestException('Link not found');
+      });
 
     const result = await this.prismaRepository.tipLink.update({
       where: { id: body.id },
