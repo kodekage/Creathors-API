@@ -86,8 +86,7 @@ export class TipsService implements ITipService {
       where: { userId, slug: linkSlug },
     });
 
-    if (userTipLinkExist)
-      throw new BadRequestException('You already have this link');
+    if (!userTipLinkExist) throw new BadRequestException('Link not found');
 
     const result = await this.prismaRepository.tipLink.update({
       where: { id: body.id },
