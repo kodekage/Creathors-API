@@ -13,6 +13,7 @@ import { ApiExtraModels, ApiTags } from '@nestjs/swagger';
 import { ApiResponseInterceptor } from '../../lib/interceptors/response.interceptor';
 import {
   CustomerDetailResponse,
+  CustomerTransactionsResponse,
   GetCustomersResponse,
 } from '../../dtos/responses/customers.response';
 import { ResponseMessage } from '../../lib/decorators/responseMessage.decorator';
@@ -21,10 +22,15 @@ import { AccessTokenAuthGuard } from '../auth/guards/accessToken.guard';
 import { CustomOpenApiSuccessResponse } from '../../lib/decorators/customOpenApiSuccessResponse.decorator';
 import { RequestUser } from '../../lib/decorators/requestUser.docorator';
 import { DecodedJwt } from '../../types/auth';
-import { CustomerIdDTO, GetCustomersFilterDto } from '../../dtos/customer.dto';
+import {
+  CustomerIdDTO,
+  CustomerTransactionsFilterDto,
+  GetCustomersFilterDto,
+} from '../../dtos/customer.dto';
 import { PaginationResponse } from '../../dtos/responses/pagination.response';
 import { CustomPaginationOpenApiSuccessResponse } from '../../lib/decorators/customPaginationOpenApiSuccessResponse.decorator';
 import { PaginationApiResponseInterceptor } from '../../lib/interceptors/paginationResponse.interceptor';
+import { SkipThrottle } from '@nestjs/throttler';
 
 @Controller('customers')
 @ApiTags('Customers')
@@ -55,5 +61,24 @@ export class CustomersController {
     @Param() params: CustomerIdDTO,
   ): Promise<CustomerDetailResponse> {
     return this.customerService.getUserCustomerDetail(params.customerId);
+  }
+
+  @Get(':customerId/transactions')
+  @SkipThrottle()
+  @ResponseMessage(Constants.CustomerTransactions)
+  @UseGuards(AccessTokenAuthGuard)
+  @HttpCode(HttpStatus.OK)
+  @CustomPaginationOpenApiSuccessResponse(CustomerTransactionsResponse)
+  @UseInterceptors(PaginationApiResponseInterceptor)
+  public getCustomerTransactions(
+    @RequestUser() user: DecodedJwt,
+    @Param() params: CustomerIdDTO,
+    @Query() filter: CustomerTransactionsFilterDto,
+  ): Promise<PaginationResponse<CustomerTransactionsResponse[]>> {
+    return this.customerService.getCustomerTransactions(
+      params.customerId,
+      user.sub,
+      filter,
+    );
   }
 }

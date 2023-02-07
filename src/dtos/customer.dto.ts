@@ -16,3 +16,5 @@ export class CustomerIdDTO {
   @IsNotEmpty()
   public readonly customerId: string;
 }
+
+export class CustomerTransactionsFilterDto extends PaginationFilterDto {}
