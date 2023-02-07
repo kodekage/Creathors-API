@@ -3,9 +3,13 @@ import { ICustomersService } from '../../interfaces/ICustomersService';
 import { PrismaRepository } from '../../lib/repositories/prisma/prisma.repository';
 import {
   CustomerDetailResponse,
+  CustomerTransactionsResponse,
   GetCustomersResponse,
 } from '../../dtos/responses/customers.response';
-import { GetCustomersFilterDto } from '../../dtos/customer.dto';
+import {
+  CustomerTransactionsFilterDto,
+  GetCustomersFilterDto,
+} from '../../dtos/customer.dto';
 import { Helpers } from '../../lib/services/helpers';
 import { PaginationResponse } from '../../dtos/responses/pagination.response';
 import { TipTransactionStatus } from '@prisma/client';
@@ -16,6 +20,41 @@ export class CustomersService implements ICustomersService {
     private prismaRepository: PrismaRepository,
     private readonly helper: Helpers,
   ) {}
+
+  public async getCustomerTransactions(
+    customerId: string,
+    userId: string,
+    filter: CustomerTransactionsFilterDto,
+  ): Promise<PaginationResponse<CustomerTransactionsResponse[]>> {
+    const pageNumber = this.helper.setPaginationPageNumber(filter?.pageNumber);
+    const pageSize = this.helper.setPaginationPageSize(filter?.pageSize);
+
+    const [count, transactions] = await this.prismaRepository.$transaction([
+      this.prismaRepository.storeTransactions.count({
+        where: { customerId, userId, status: TipTransactionStatus.SUCCESSFUL },
+      }),
+      this.prismaRepository.storeTransactions.findMany({
+        skip: this.helper.getPaginationOffset(pageNumber, pageSize),
+        take: pageSize,
+        where: { customerId, userId, status: TipTransactionStatus.SUCCESSFUL },
+        orderBy: { createdAt: 'desc' },
+        include: { customer: true, currency: true, storeOrder: true },
+      }),
+    ]);
+
+    const data = transactions.map((transaction) => ({
+      id: transaction.id,
+      reference: transaction.reference,
+      payment: {
+        amount: transaction.amount.toNumber(),
+        currency: transaction.currency.code,
+      },
+      orderReference: transaction.storeOrder.reference,
+      createdAt: transaction.createdAt.toString(),
+    }));
+
+    return { data, count };
+  }
 
   public async getUserCustomers(
     userId: string,

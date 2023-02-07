@@ -74,4 +74,5 @@ export class Constants {
 
   public static readonly GetCustomersMessage = 'Customers';
   public static readonly CustomerDetailsMessage = 'Customer details';
+  public static readonly CustomerTransactions = 'Customer transactions';
 }
