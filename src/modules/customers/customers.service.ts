@@ -65,7 +65,7 @@ export class CustomersService implements ICustomersService {
     const customers = new Set<string>();
 
     // Offset pagination
-    const [successfulStoreCustomers, successfulTipCustomers] =
+    const [successfulStoreCustomers, count] =
       await this.prismaRepository.$transaction([
         this.prismaRepository.storeTransactions.findMany({
           skip: this.helper.getPaginationOffset(pageNumber, pageSize),
@@ -77,32 +77,12 @@ export class CustomersService implements ICustomersService {
           orderBy: { createdAt: 'desc' },
           include: { customer: true },
         }),
-        this.prismaRepository.tipTransaction.findMany({
-          skip: this.helper.getPaginationOffset(pageNumber, pageSize),
-          take: pageSize,
-          where: {
-            userId,
-            status: TipTransactionStatus.SUCCESSFUL,
-          },
-          orderBy: { createdAt: 'desc' },
-          include: { customer: true },
+        this.prismaRepository.storeTransactions.count({
+          where: { userId, status: TipTransactionStatus.SUCCESSFUL },
         }),
       ]);
 
     successfulStoreCustomers.forEach((c) => {
-      if (c.customer !== null) {
-        const data = {
-          id: c.customer.id,
-          name: c.customer.name,
-          email: c.customer.email,
-          phone: c.customer.phoneNumber,
-        };
-
-        customers.add(JSON.stringify(data));
-      }
-    });
-
-    successfulTipCustomers.forEach((c) => {
       if (c.customer !== null) {
         const data = {
           id: c.customer.id,
@@ -120,7 +100,7 @@ export class CustomersService implements ICustomersService {
       else if (typeof item === 'object') return item;
     });
 
-    return { data: result, count: result.length };
+    return { data: result, count };
   }
 
   public async getUserCustomerDetail(
