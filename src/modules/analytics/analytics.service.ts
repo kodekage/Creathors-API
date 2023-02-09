@@ -34,8 +34,12 @@ export class AnalyticsService implements IAnalyticsService {
       defaultCurrency.id,
     );
 
-    const [storeOrderPercentageChange, totalStoreOrderAmount] =
-      await this.shopsAnalytics(userId, defaultCurrency.id);
+    const [
+      storeOrderPercentageChange,
+      totalStoreOrderAmount,
+      totalStores,
+      totalStoreTransactions,
+    ] = await this.shopsAnalytics(userId, defaultCurrency.id);
 
     const userWalletsSum = await this.prismaRepository.userWallet.aggregate({
       _sum: { balance: true },
@@ -61,6 +65,9 @@ export class AnalyticsService implements IAnalyticsService {
         totalAmount: totalStoreOrderAmount,
         currency: defaultCurrency.code,
         percentageChange: storeOrderPercentageChange,
+        stores: totalStores,
+        sales: totalStoreTransactions,
+        customers: totalStoreTransactions,
       },
       balance: {
         totalAmount: Number(userWalletsSum._sum.balance.toFixed(2)),
@@ -130,6 +137,10 @@ export class AnalyticsService implements IAnalyticsService {
         },
       });
 
+    const stores = await this.prismaRepository.store.findMany({
+      where: { userId },
+    });
+
     const lastMonthTipSum =
       successfulTransactions.reduce((prev, current) => {
         if (current.createdAt.getMonth() == lastMonth)
@@ -152,6 +163,11 @@ export class AnalyticsService implements IAnalyticsService {
         return prev + current.amount.toNumber();
       }, 0) || 0;
 
-    return [storeOrderPercentageChange, totalStoreOrderAmount];
+    return [
+      storeOrderPercentageChange,
+      totalStoreOrderAmount,
+      stores.length,
+      successfulTransactions.length,
+    ];
   }
 }
