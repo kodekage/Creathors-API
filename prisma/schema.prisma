@@ -15,7 +15,7 @@ model TipLink {
   id          String @id @default(uuid())
   title       String @db.VarChar(200)
   slug        String @db.VarChar(200)
-  description String
+  description String @db.VarChar()
   status      Status
   visits      Int?   @default(0)
 
@@ -194,8 +194,8 @@ model Customer {
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 
-  tipTransactions TipTransaction[]
-  StoreOrder      StoreOrder[]
+  tipTransactions   TipTransaction[]
+  StoreOrder        StoreOrder[]
   storeTransactions StoreTransactions[]
 
   @@map("customers")
@@ -217,7 +217,7 @@ model Currency {
   TipTransaction     TipTransaction[]
   TipLink            TipLink[]
   Store              Store[]
-  storeTransactions              StoreTransactions[]
+  storeTransactions  StoreTransactions[]
 
   @@map("currencies")
 }
@@ -343,7 +343,7 @@ model StoreTransactions {
   createdAt     DateTime             @default(now())
   updatedAt     DateTime             @updatedAt
 
-  paymentLink   String?              @db.VarChar()
+  paymentLink String? @db.VarChar()
 
   user   User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId String?
