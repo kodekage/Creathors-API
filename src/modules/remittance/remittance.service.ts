@@ -1,4 +1,8 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Prisma, TipTransactionStatus, WithdrawalStatus } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
@@ -205,6 +209,10 @@ export class RemittanceService implements IRemittanceService {
       data.password,
       userWallet.user.password,
     );
+
+    if (!userWallet.user.isEmailVerified) {
+      throw new ForbiddenException('Please verify your profile email');
+    }
 
     if (!confirmPassword) {
       throw new BadRequestException('Unauthorized withdrawal');
