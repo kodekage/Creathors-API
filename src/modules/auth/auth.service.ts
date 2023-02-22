@@ -160,7 +160,7 @@ export class AuthService implements IAuthService {
 
   public async signUp(body: AuthSignupDto): Promise<AuthUserSignupResponse> {
     this.logger.info(
-      { method: this.logContext('signUp') },
+      { method: this.logContext('signUp'), body },
       'Creating new user',
     );
     const hashPassword = await bcrypt.hash(body.password, 10);
