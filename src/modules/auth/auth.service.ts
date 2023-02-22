@@ -400,6 +400,11 @@ export class AuthService implements IAuthService {
         'email or username or phone number already exists',
       );
     }
+
+    this.logger.info(
+      { method: this.logContext('verifySignupDetails'), body },
+      'User is legible for signup',
+    );
   }
 
   public async blockUser(
