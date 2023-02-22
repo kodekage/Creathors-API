@@ -81,4 +81,9 @@ export class UserAnalyticsResponse {
   @IsNotEmpty()
   @ApiProperty({ description: 'total service amount' })
   public totalAmount: number;
+
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({ description: 'Amount currency code' })
+  public currency: string;
 }

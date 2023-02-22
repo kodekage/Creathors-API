@@ -75,6 +75,7 @@ export class AnalyticsService implements IAnalyticsService {
         percentageChange: Number(balancePercentageChange.toFixed(2)),
       },
       totalAmount: totalTipAmount + totalStoreOrderAmount,
+      currency: defaultCurrency.code,
     };
 
     return !!totalTipAmount || !!totalStoreOrderAmount ? analytics : null;
