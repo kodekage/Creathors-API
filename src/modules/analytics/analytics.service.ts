@@ -77,7 +77,7 @@ export class AnalyticsService implements IAnalyticsService {
       totalAmount: totalTipAmount + totalStoreOrderAmount,
     };
 
-    return userWalletsSum._sum.balance.toNumber() === 0 ? null : analytics;
+    return !!totalTipAmount || !!totalStoreOrderAmount ? analytics : null;
   }
 
   private async tipsAnalytics(
