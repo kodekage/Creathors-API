@@ -128,7 +128,7 @@ export class MailgunRepository implements IMailerService {
       .create(this.domain, {
         from: `Creathor <${this.adminEmail}>`,
         to: receiverEmail,
-        subject: subject,
+        subject: `Creathor - ${subject}`,
         template: 'invoice_template',
         'h:X-Mailgun-Variables': JSON.stringify(message),
       })
