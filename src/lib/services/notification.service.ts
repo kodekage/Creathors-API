@@ -119,7 +119,7 @@ export class NotificationService {
 
     await this.emailService.sendTransactionEmail(
       receiverEmail,
-      'Here’s Your Purchase Receipt',
+      `Order Acknowledgement - ${payload.storeName} Shop`,
       mailMessage,
     );
   }
