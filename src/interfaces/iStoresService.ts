@@ -28,6 +28,16 @@ export interface IStoresService {
 
   /**
    *
+   * @param storeId
+   * @param data
+   */
+  editStore(
+    storeId: string,
+    data: CreateStoreDto,
+  ): Promise<CreateStoreResponse>;
+
+  /**
+   *
    * @param userId
    */
   getStores(

@@ -184,6 +184,8 @@ export class PublicStoreProducts extends PickType(StoreProduct, [
 export class StoreDetailResponse extends PickType(CreateStoreResponse, [
   'uniqueId',
   'name',
+  'description',
+  'currencyId',
 ] as const) {
   @IsString()
   @IsNotEmpty()

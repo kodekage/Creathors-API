@@ -63,6 +63,7 @@ export class Constants {
 
   // Stores
   public static readonly CreateStoreMessage = 'Store created';
+  public static readonly EditStoreMessage = 'Store edited';
   public static readonly GetUserStoresMessage = 'User stores';
   public static readonly CreateStoreProductMessage = 'Store producted created';
   public static readonly GetStoreProductsMessage = 'Store products';
