@@ -85,6 +85,19 @@ export class StoresController {
     return this.storesService.createStore(user.sub, body);
   }
 
+  @Put(':storeId')
+  @ResponseMessage(Constants.EditStoreMessage)
+  @HttpCode(HttpStatus.OK)
+  @CustomOpenApiSuccessResponse(CreateStoreResponse, HttpStatus.OK)
+  @UseInterceptors(ApiResponseInterceptor)
+  @UseGuards(AccessTokenAuthGuard)
+  public editStoreDetail(
+    @Param() param: CreateStoreProductParamDto,
+    @Body() body: CreateStoreDto,
+  ): Promise<CreateStoreResponse> {
+    return this.storesService.editStore(param.storeId, body);
+  }
+
   @Get()
   @ResponseMessage(Constants.GetUserStoresMessage)
   @HttpCode(HttpStatus.OK)

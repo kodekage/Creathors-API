@@ -63,6 +63,30 @@ export class StoresService implements IStoresService {
     };
   }
 
+  public async editStore(
+    storeId: string,
+    data: CreateStoreDto,
+  ): Promise<CreateStoreResponse> {
+    const result = await this.prismaRepository.store.update({
+      where: { id: storeId },
+      data: {
+        name: data.name,
+        description: data.description,
+        currencyId: data.currencyId,
+      },
+    });
+
+    return {
+      id: result.id,
+      name: result.name,
+      description: result.description,
+      uniqueId: result.uniqueId,
+      currencyId: result.currencyId,
+      createdAt: result.createdAt,
+      updatedAt: result.updatedAt,
+    };
+  }
+
   public async getStores(
     userId: string,
     filter: StoresFilterDto,
@@ -301,6 +325,8 @@ export class StoresService implements IStoresService {
       uniqueId: store.uniqueId,
       name: store.name,
       storeUrl,
+      description: store.description,
+      currencyId: store.currencyId,
     };
   }
 
