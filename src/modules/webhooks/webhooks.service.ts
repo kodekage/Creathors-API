@@ -421,7 +421,7 @@ export class WebhooksService {
   /**
    * Some providers (e.g paystack) tend to send events we don't need to handle.
    * This method black lists all these events and prevent our system from
-   * processing such pevents
+   * processing such events
    *
    * @param event
    * @returns
